@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SONORA Orchestre, version enseignant</title>
+<meta name="robots" content="noindex"><meta name="description" content="Version enseignant : toutes les écritures (nuances, motifs, grappes, cadences avancées). Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
+<link rel="stylesheet" href="../studio/studio.css?v=7c3ed8446f">
+<link rel="stylesheet" href="orchestre.css?v=7c3ed8446f">
+</head>
+<body data-niveau="prof">
+<a class="saut" href="#contenu">Aller au contenu</a>
+<header class="haut">
+  <div class="marque"><a href="../../choix.html" class="retour" aria-label="Retour au cours">&#8249;</a><span class="nom">SONORA</span><span class="sous">Orchestre</span></div>
+  <a class="lien-bouton accueil-sonora" href="../index.html">Tous les outils</a>
+  <nav class="actions" aria-label="Espaces SONORA"><a class="lien-bouton" href="../decouverte/index.html">Découvertes</a><a class="lien-bouton" href="../academy/index.html">Apprendre</a><a class="lien-bouton" href="../harmonie/index.html">Harmonie</a><a class="lien-bouton" aria-current="page" href="index.html">Orchestre</a><a class="lien-bouton" href="../pistes/index.html">Pistes</a><a class="lien-bouton" href="../studio/index.html">Studio</a><a class="lien-bouton" href="../science/index.html">Science</a><a class="lien-bouton" href="../library/index.html">Library</a><a class="lien-bouton" href="../code/index.html">Code</a></nav>
+  <div class="etat" id="etat" role="status" aria-live="polite">prêt</div>
+</header>
+<main id="contenu" class="orchestre">
+  <section class="intro"><h1>L'orchestre, <span>instrument par instrument</span></h1><p>Un guide pour apprendre à reconnaître les quatre familles, puis chaque instrument : sa place, sa hauteur, son timbre. Un parcours en cinq étapes, qui mène à l'écoute du Guide de l'orchestre de Britten.</p></section>
+  <ol class="parcours" id="parcours" aria-label="Le parcours en cinq étapes"></ol>
+  <p class="parcours-desc" id="parcours-desc" aria-live="polite"></p>
+  <section id="explorer" aria-labelledby="t-explorer">
+    <h2 id="t-explorer">01 Explorer l'orchestre</h2>
+    <div class="outils">
+      <div class="vues" role="group" aria-label="Façon de regarder l'orchestre"><button type="button" id="v-plan" aria-pressed="true">Le plan</button><button type="button" id="v-gal" aria-pressed="false">La galerie</button><button type="button" id="v-tess" aria-pressed="false">Les tessitures</button></div>
+      <div class="familles" id="familles" role="group" aria-label="Mettre une famille en valeur"></div>
+    </div>
+    <div class="melange" id="melange" role="group" aria-label="Faire jouer des sections ensemble">
+      <span class="etq">Mélanger</span>
+      <p class="consigne" id="m-consigne">Touche sur le plan les instruments que tu veux entendre, puis clique sur « Écouter l'accord », ou choisis une cadence. Fais des combinaisons : change l'accord, le jeu des cordes (pizzicato, trémolo…), ajoute ou enlève des percussions, et écoute ce que ça donne.</p>
+      <button type="button" data-preset="cordes">Les cordes</button><button type="button" data-preset="bois">Les bois</button><button type="button" data-preset="cuivres">Les cuivres</button><button type="button" data-preset="percussions">Les percussions</button><button type="button" data-preset="tout">Tout l'orchestre</button>
+      <label class="m-etat">Jeu <select id="m-jeu"><option value="arco">à l'archet</option><option value="pizz">pizzicato</option><option value="trem">trémolo</option><option value="col">col legno</option><option value="hrm">harmoniques</option><option value="stacc">staccato</option><option value="marc">marcato</option><option value="battu" data-prof>battuto (archet frappé)</option><option value="sourdine" data-prof>avec sourdines (imitation)</option><option value="sulpont" data-prof>sul ponticello (imitation)</option></select></label>
+      <button type="button" id="m-roul" aria-pressed="false">Roulements</button>
+      <label class="m-etat">Accord <select id="m-accord"><option value="do">do majeur</option><option value="la">la mineur</option><option value="sol7">sol 7 (dominante)</option></select></label>
+      <label class="m-etat" data-prof>Disposition <select id="m-disp"><option value="ouvert">ouverte (registres naturels)</option><option value="moyen">moyenne</option><option value="serre">serrée (notes tenues ensemble)</option></select></label>
+      <label class="m-etat" data-prof>Nuance <select id="m-nuance"></select></label>
+      <label class="m-etat" data-prof>Motif <select id="m-motif"></select></label>
+      <label class="m-etat" data-prof>Tempo <input type="range" id="m-tempo" min="40" max="160" step="1" value="70" aria-describedby="m-tempo-val"> <span id="m-tempo-val" class="m-etat">♩ = 70</span></label>
+      <label class="m-etat" data-prof>Tenue <select id="m-tenue"><option value="2">2 temps</option><option value="4" selected>4 temps</option><option value="6">6 temps</option><option value="10">10 temps</option></select></label>
+      <label class="m-etat cascade" data-prof><input type="checkbox" id="m-cascade"> Entrées en cascade, de la flûte à la caisse claire</label>
+      <button type="button" class="principal" id="m-jouer">Écouter l'accord</button><button type="button" id="m-vider">Vider</button>
+      <label class="m-etat">Cadence <select id="m-cadence"></select></label>
+      <button type="button" id="m-cadence-jouer">Écouter la cadence</button>
+      <span class="m-etat" id="m-etat" role="status" aria-live="polite">Touche les instruments du plan pour les choisir.</span>
+      <div class="exemples" id="exemples" role="group" aria-label="Exemples d'orchestration à écouter"><span class="etq">Exemples</span></div>
+      <p class="m-etat" id="m-exemple" aria-live="polite"></p>
+    </div>
+    <div class="cadre">
+      <div class="scene">
+        <div id="plan" class="mode-melange"></div>
+        <div id="galerie" class="galerie" hidden></div>
+        <div id="tessitures" hidden></div>
+      </div>
+      <aside class="fiche" id="fiche" aria-live="polite" tabindex="-1"></aside>
+    </div>
+  </section>
+  <section id="timbres" aria-labelledby="t-timbres" hidden>
+    <h2 id="t-timbres">03 Reconnaître les timbres</h2>
+    <p class="chapeau">Le timbre, c'est ce qui distingue deux instruments qui jouent la même note. Compare d'abord, puis teste tes oreilles.</p>
+    <div class="cadre cadre-timbres"><div class="fiche" id="compare"></div><div class="fiche" id="quiz" aria-live="polite"></div><div class="fiche pleine" id="mots"></div></div>
+  </section>
+  <section id="fugue" aria-labelledby="t-fugue" hidden>
+    <h2 id="t-fugue">05 Construire une fugue</h2>
+    <p class="chapeau">Une fugue, c'est plusieurs voix qui reprennent la même phrase, le sujet, l'une après l'autre, chacune restant indépendante. Elle ne se réduit pas à des entrées successives : une vraie fugue passe par une exposition, des divertissements, une strette, une pédale et une conclusion. Écris ton sujet (et, si tu veux, un contre-sujet), choisis les voix et les instruments, puis ajoute les sections.</p>
+    <div class="fiche fiche-fugue" id="fugue-corps"></div>
+  </section>
+  <section id="britten" aria-labelledby="t-britten" hidden>
+    <h2 id="t-britten">02 Écouter Britten</h2>
+    <p class="chapeau">Le Guide de l'orchestre fait entendre l'orchestre instrument par instrument : un thème, treize variations, une fugue. Ce guide t'accompagne pendant l'écoute.</p>
+    <div class="fiche fiche-fugue" id="britten-corps"></div>
+  </section>
+  <section id="variations" aria-labelledby="t-variations" hidden>
+    <h2 id="t-variations">04 Comprendre les variations</h2>
+    <p class="chapeau">Une variation garde l'identité d'un thème en changeant sa forme ou sa couleur. Transforme ton thème de huit façons, puis écoute-le avec l'instrument de ton choix.</p>
+    <div class="fiche fiche-fugue" id="variations-corps"></div>
+  </section>
+</main>
+<script type="module" src="orchestre.js?v=7c3ed8446f"></script>
+<script src="../barre-cours.js?v=7c3ed8446f"></script>
+<script src="../retour.js?v=7c3ed8446f"></script>
+</body>
+</html>
