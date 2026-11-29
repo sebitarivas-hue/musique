@@ -1,18 +1,18 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=7c3ed8446f";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=7c3ed8446f";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=7c3ed8446f";
-import { EXEMPLES } from "./exemples.js?v=7c3ed8446f";
-import { CADENCES, voicerCadence } from "./cadences.js?v=7c3ed8446f";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=7c3ed8446f";
-import { monterTimbres } from "./timbres.js?v=7c3ed8446f";
-import { monterFugue } from "./fugue.js?v=7c3ed8446f";
-import { monterBritten } from "./britten.js?v=7c3ed8446f";
-import { monterVariations } from "./variations.js?v=7c3ed8446f";
-import { svgIcone, dessin } from "./icones.js?v=7c3ed8446f";
-import { PHOTOS } from "./photos.js?v=7c3ed8446f";
-import { FICHES } from "./fiches.js?v=7c3ed8446f";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=1652b60f44";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=1652b60f44";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=1652b60f44";
+import { EXEMPLES } from "./exemples.js?v=1652b60f44";
+import { CADENCES, voicerCadence } from "./cadences.js?v=1652b60f44";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=1652b60f44";
+import { monterTimbres } from "./timbres.js?v=1652b60f44";
+import { monterFugue } from "./fugue.js?v=1652b60f44";
+import { monterBritten } from "./britten.js?v=1652b60f44";
+import { monterVariations } from "./variations.js?v=1652b60f44";
+import { svgIcone, dessin } from "./icones.js?v=1652b60f44";
+import { PHOTOS } from "./photos.js?v=1652b60f44";
+import { FICHES } from "./fiches.js?v=1652b60f44";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -223,6 +223,8 @@ function niveauDesControles() {
     if (el.tagName === "OPTION") el.remove(); else el.hidden = true;
   });
 }
+// Branche un événement sur un contrôle s'il existe (une page en cache peut être plus ancienne que ce code).
+function on(id, ev, fn) { const el = document.getElementById(id); if (el) el[ev] = fn; }
 function brancherMelange() {
   niveauDesControles();
   $("m-cadence-jouer").onclick = jouerCadence;
@@ -234,16 +236,18 @@ function brancherMelange() {
   // Les accords ajoutés, en bas de la liste.
   const autres = Object.values(ACCORDS).filter(a => a.autre && (PROF || !a.prof));
   $("m-accord").insertAdjacentHTML("beforeend", '<optgroup label="Autres accords">' + autres.map(a => '<option value="' + a.id + '">' + esc(a.nom) + "</option>").join("") + "</optgroup>");
-  $("m-disp").onchange = e => { etat.disposition = e.target.value; };
-  $("m-nuance").innerHTML = Object.values(NUANCES).map(n => '<option value="' + n.id + '">' + esc(n.nom) + "</option>").join("");
-  $("m-nuance").onchange = e => { etat.nuance = e.target.value; };
-  $("m-motif").innerHTML = Object.values(MOTIFS).map(m => '<option value="' + m.id + '">' + esc(m.nom) + "</option>").join("");
-  $("m-motif").onchange = e => { etat.motif = e.target.value; };
-  $("m-tenue").onchange = e => { etat.tenue = Number(e.target.value); majTenues(); };
+  on("m-disp", "onchange", e => { etat.disposition = e.target.value; });
+  if ($("m-nuance")) $("m-nuance").innerHTML = Object.values(NUANCES).map(n => '<option value="' + n.id + '">' + esc(n.nom) + "</option>").join("");
+  on("m-nuance", "onchange", e => { etat.nuance = e.target.value; });
+  if ($("m-motif")) $("m-motif").innerHTML = Object.values(MOTIFS).map(m => '<option value="' + m.id + '">' + esc(m.nom) + "</option>").join("");
+  on("m-motif", "onchange", e => { etat.motif = e.target.value; });
+  on("m-tenue", "onchange", e => { etat.tenue = Number(e.target.value); majTenues(); });
   // Le tempo : un curseur de 40 à 160 noires par minute ; les tenues affichent leur durée réelle.
-  $("m-tempo").oninput = e => { etat.bpm = Number(e.target.value); $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")"; majTenues(); };
-  $("m-tempo").value = String(etat.bpm); $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")"; majTenues();
-  $("m-cascade").onchange = e => { etat.cascade = e.target.checked; };
+  on("m-tempo", "oninput", e => { etat.bpm = Number(e.target.value); if ($("m-tempo-val")) $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")"; majTenues(); });
+  if ($("m-tempo")) $("m-tempo").value = String(etat.bpm);
+  if ($("m-tempo-val")) $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")";
+  majTenues();
+  on("m-cascade", "onchange", e => { etat.cascade = e.target.checked; });
   $("m-jeu").onchange = e => setJeu(e.target.value);
   $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); };
   $("exemples").insertAdjacentHTML("beforeend", EXEMPLES.map(x => '<button type="button" data-exemple="' + x.id + '">' + esc(x.titre) + "</button>").join(""));
