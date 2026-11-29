@@ -1,7 +1,7 @@
 // SONORA Orchestre : les cadences, c'est-à-dire des enchaînements d'accords qui terminent une phrase (sans DOM, testé dans Node).
 // Les cadences en do majeur, puis les cadences en la mineur (mi majeur y joue la dominante, avec le sol dièse). Chaque accord est voicé avec la règle de accord.js (une note par instrument, pas d'unisson), et chaque instrument
 // garde une voix proche de sa note précédente d'un accord à l'autre : l'enchaînement sonne comme une suite de voix, pas une suite de sauts.
-import { voicerAccord, ACCORDS } from "./accord.js?v=0e75ee115d";
+import { voicerAccord, ACCORDS } from "./accord.js?v=7c3ed8446f";
 
 export const CADENCES = [
   { id: "parfaite", nom: "Cadence parfaite (V–I)", accords: ["sol", "do"],
@@ -24,14 +24,40 @@ export const CADENCES = [
     explication: "Le mi majeur appelle le la, mais le fa majeur arrive : la phrase rebondit." },
   { id: "mineure-complete", nom: "Cadence complète en la mineur (i–iv–V–i)", accords: ["la", "re", "mi", "la"],
     explication: "La progression classique, transposée en mineur : la mineur, ré mineur, mi majeur, puis retour au la mineur." },
+  // Cadences plus complexes (ajoutées pour l'écriture : progressions longues, accords de septième, dominantes secondaires).
+  { id: "pachelbel", nom: "Progression de Pachelbel (do sol la mi fa do fa sol)", accords: ["do", "sol", "la", "mi_m", "fa", "do", "fa", "sol"], prof: true,
+    explication: "Huit accords qui tournent sans s'arrêter : la basse descend par quintes et l'oreille attend toujours le suivant. Une progression de canon, très répétée." },
+  { id: "andalouse", nom: "Cadence andalouse (la–sol–fa–mi–la)", accords: ["la", "sol", "fa", "mi", "la"], prof: true,
+    explication: "Les accords descendent d'un degré à chaque fois, du la mineur jusqu'au mi majeur, avant de revenir au la : la couleur espagnole du flamenco." },
+  { id: "double-ii-v", nom: "Enchaînement ii–V–I–IV–V–I", accords: ["re", "sol", "do", "fa", "sol", "do"], prof: true,
+    explication: "Deux fois le même mouvement : ii–V–I, puis IV–V–I. Une phrase qui se construit en deux temps et se referme." },
+  { id: "septieme-do", nom: "Accord de septième de do, puis retour (I7–IV–V7–I)", accords: ["do7", "fa", "sol7", "do"], prof: true,
+    explication: "Le do 7 tend l'oreille (le si bémol appelle le fa), puis la dominante avec septième (sol 7) ramène au do : une tension plus riche qu'une cadence simple." },
+  { id: "mineure-cadence-trompeuse", nom: "Cadence trompeuse puis résolution (V–vi–iv–i)", accords: ["mi", "fa", "re", "la"], prof: true,
+    explication: "Le mi majeur attend le la, le fa arrive à la place, puis le ré mineur redescend au la : la phrase est allongée avant la fin." },
+  { id: "mineure-sol-m", nom: "Enchaînement de sol mineur (i–iv–VII–III)", accords: ["la", "re", "sol", "do"], prof: true,
+    explication: "Cette progression ne quitte pas l'ambiance du la mineur et ouvre sur un do majeur : un passage de la couleur sombre à la couleur claire." },
+  // Cadences avancées (niveau enseignant).
+  { id: "napolitaine", nom: "Sixte napolitaine (i–N6–V–i, en la mineur)", accords: ["la", "sib", "mi", "la"], prof: true,
+    explication: "Le si bémol majeur, à la place du fa, est la sixte napolitaine : une couleur chromatique qui précède la dominante et la tonique." },
+  { id: "cycle-quintes", nom: "Cycle de quintes (la–ré–sol–do–fa–si♭–mi–la)", accords: ["la", "re", "sol", "do", "fa", "sib", "mi", "la"], prof: true,
+    explication: "Chaque accord monte une quinte juste (ou descend d'une quinte) : le mouvement le plus fort de l'harmonie tonale, avec une dominante qui résout toujours." },
+  { id: "dominante-secondaire", nom: "Dominante secondaire (V/V, ré 7 vers sol)", accords: ["do", "re7", "sol", "do"], prof: true,
+    explication: "Le ré 7 est la dominante du sol : il tonicise provisoirement le sol avant qu'il ne conduise au do. Une modulation passagère." },
+  { id: "chromatique", nom: "Descente chromatique (do–do7–fa–fa mineur–do)", accords: ["do", "do7", "fa", "fa_m", "do", "sol7", "do"], prof: true,
+    explication: "La basse descend note à note, chaque accord glisse vers le suivant : une couleur de chromatisme, typique du romantisme." },
+  { id: "coltrane", nom: "Mouvement de type Coltrane (do–mi 7–la–ré 7–sol–do)", accords: ["do", "mi7", "la", "re7", "sol", "do"], prof: true,
+    explication: "Des centres tonals qui se succèdent par tierces : le mi 7 mène au la, le ré 7 au sol, le sol au do. Le mouvement est fort et n'est pas une cadence simple." },
+  { id: "trompeuse-cycle", nom: "Cadence trompeuse et cycle (do–sol–la–fa–sol–do)", accords: ["do", "sol", "la", "fa", "sol", "do"], prof: true,
+    explication: "La dominante va au la (trompeur), le fa rebondit, le sol reprend : l'attente est allongée avant la tonique." },
 ];
 
 // Renvoie, pour chaque accord de la cadence, { accord, parts : [{ inst, m }] }. Les voix suivent d'un accord à l'autre.
-export function voicerCadence(instruments, cadence, zoneDe = undefined) {
+export function voicerCadence(instruments, cadence, zoneDe = undefined, disposition = undefined) {
   const precedent = new Map();
   return cadence.accords.map(cle => {
     const accord = ACCORDS[cle];
-    const parts = voicerAccord(instruments, zoneDe, accord, precedent);
+    const parts = voicerAccord(instruments, zoneDe, accord, precedent, disposition);
     precedent.clear(); for (const p of parts) precedent.set(p.inst.id, p.m);
     return { accord, parts };
   });

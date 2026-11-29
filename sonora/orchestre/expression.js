@@ -1,0 +1,94 @@
+// SONORA Orchestre : l'expression (sans DOM, testé dans Node).
+// Trois choses que l'élève règle sur tout l'orchestre choisi : la nuance (pp à ff, les accents « sfz », les crescendos et decrescendos),
+// le motif (la note tenue, la pulsation, les croches, le pointé) et l'entrée en cascade, de la flûte à la caisse claire, dans l'ordre du plan.
+import { INSTRUMENTS, jouables } from "./donnees.js?v=7c3ed8446f";
+
+// Une nuance donne une vitesse de jeu entre 0 et 1 (le son se règle par elle, sans écrêtage).
+// `de` et `a` : pour un crescendo ou un decrescendo, la vitesse passe linéairement de l'une à l'autre sur toute la phrase.
+// `accent` : la première note est frappée plus fort (sfz : un accent, puis le son revient à la nuance de départ).
+export const NUANCES = {
+  pp: { id: "pp", nom: "pianissimo (pp)", v: 0.3 },
+  p: { id: "p", nom: "piano (p)", v: 0.5 },
+  mf: { id: "mf", nom: "mezzo-forte (mf)", v: 0.75 },
+  f: { id: "f", nom: "forte (f)", v: 0.9 },
+  ff: { id: "ff", nom: "fortissimo (ff)", v: 1.0 },
+  sfz: { id: "sfz", nom: "sforzando (sfz, accent puis piano)", v: 0.5, accent: 1.0 },
+  fp: { id: "fp", nom: "forte puis piano (fp)", v: 0.45, accent: 0.95 },
+  cres: { id: "cres", nom: "crescendo (du pp au ff)", de: 0.3, a: 1.0 },
+  decr: { id: "decr", nom: "decrescendo (du ff au pp)", de: 1.0, a: 0.3 },
+  dim: { id: "dim", nom: "diminuendo (du f au niente)", de: 0.9, a: 0.05 },
+  niente: { id: "niente", nom: "niente (du silence au mf, de plus en plus fort)", de: 0.05, a: 0.75 },
+};
+
+// Les durées des motifs sont en temps (noires) : elles suivent le tempo réglé (`pulse`, en secondes par noire).
+// PULSE_DEFAUT : 60 / 70, soit 0,857 s par noire (tempo 70).
+export const TEMPO_DEFAUT = 70;
+export const pulseDe = bpm => 60 / bpm;
+export const PULSE_DEFAUT = pulseDe(TEMPO_DEFAUT);
+// Un motif : la longueur de chaque attaque (en temps), en boucle. `sonore` : la durée tenue de chaque attaque (plus courte = détachée).
+// tenu : une seule note tenue sur toute la phrase (aucune attaque répétée).
+export const MOTIFS = {
+  tenu: { id: "tenu", nom: "Notes tenues", attaques: null, sonore: null, explication: "Une note tenue sur toute la phrase." },
+  pulsation: { id: "pulsation", nom: "Pulsation (noires détachées)", attaques: [1], sonore: [0.7], explication: "La même note frappée à chaque temps, détachée : un battement régulier." },
+  croches: { id: "croches", nom: "Croches (double pulsation)", attaques: [0.5], sonore: [0.35], explication: "Deux attaques par temps : le mouvement ne s'arrête plus." },
+  pointe: { id: "pointe", nom: "Pointé (long, court)", attaques: [0.75, 0.25], sonore: [0.7, 0.22], explication: "Une note longue puis une courte, en boucle : le rythme pointé des marches et des fanfares." },
+  // Arpège : l'instrument parcourt les notes de l'accord dans sa tessiture (montée puis descente). Calculé par arpege(), pas par evenementsMotif().
+  arpege: { id: "arpege", nom: "Arpège (notes de l'accord, montée et descente)", attaques: null, sonore: null, explication: "Chaque section égrène les notes de l'accord dans sa tessiture : un arpège, comme aux harpes et aux cordes." },
+};
+
+// Les notes de l'accord (classes) dans la zone jouable de l'instrument, du grave à l'aigu.
+export function notesDuRegistre(inst, classes) {
+  const z = jouables(inst); if (!z) return [];
+  const out = []; for (let m = z[0]; m <= z[1]; m++) if (classes.includes(m % 12)) out.push(m);
+  return out;
+}
+// L'arpège d'une section : montée puis descente sur ses notes, une attaque toutes les `pas` secondes, sur duree secondes.
+export function arpege(inst, classes, debut, duree, pulse = PULSE_DEFAUT) {
+  const pas = pulse / 3;   // trois notes d'arpège par temps
+  const notes = notesDuRegistre(inst, classes); if (!notes.length) return [];
+  const boucle = notes.length > 2 ? [...notes, ...notes.slice(1, -1).reverse()] : notes;
+  const ev = []; for (let k = 0, t = debut; t < debut + duree - 0.05; k++, t += pas) ev.push({ t, duree: pas * 0.9, notes: [boucle[k % boucle.length]], vitesse: 1 });
+  return ev;
+}
+
+// Les vitesses d'une phrase de n attaques, pour une nuance.
+export function vitesses(nuanceId, n) {
+  const N = NUANCES[nuanceId] || NUANCES.mf, out = [];
+  for (let k = 0; k < n; k++) {
+    if (N.de != null) out.push(N.de + (N.a - N.de) * (n > 1 ? k / (n - 1) : 1));
+    else if (N.accent != null && k === 0) out.push(N.accent);
+    else out.push(N.v);
+  }
+  return out;
+}
+
+// Les attaques d'une note répétée sur une durée, à partir de debut. Renvoie [{ t, duree, notes, vitesse }] : la vitesse reste à régler par appliquerNuance.
+export function evenementsMotif(motifId, debut, duree, m, pulse = PULSE_DEFAUT) {
+  const M = MOTIFS[motifId] || MOTIFS.tenu, ev = [];
+  if (!M.attaques) return [{ t: debut, duree, notes: [m], vitesse: 1 }];
+  let t = debut, k = 0;
+  while (t < debut + duree - 0.05) {
+    const pas = M.attaques[k % M.attaques.length] * pulse, son = Math.min(M.sonore[k % M.sonore.length] * pulse, debut + duree - t);
+    ev.push({ t, duree: son, notes: [m], vitesse: 1 });
+    t += pas; k++;
+  }
+  return ev;
+}
+
+// Pose la nuance sur les attaques d'un instrument (la phrase entière, pas attaque par attaque : un crescendo traverse les accords d'une cadence).
+export function appliquerNuance(evenements, nuanceId) {
+  const vs = vitesses(nuanceId, evenements.length);
+  return evenements.map((e, k) => ({ ...e, vitesse: vs[k] }));
+}
+
+// L'entrée en cascade : les sections entrent l'une après l'autre, dans l'ordre du plan (de la flûte à la caisse claire, comme sur la partition).
+// Renvoie les identifiants dans cet ordre, sans doublon ; les identifiants inconnus sont écartés.
+export const ORDRE_PLAN = INSTRUMENTS.map(i => i.id);
+export function ordreCascade(ids) {
+  return [...new Set(ids)].filter(id => ORDRE_PLAN.includes(id)).sort((a, b) => ORDRE_PLAN.indexOf(a) - ORDRE_PLAN.indexOf(b));
+}
+// Décalage d'entrée de chaque section : 0 pour la première, delai secondes pour la suivante, etc. Sans cascade, tous entrent ensemble.
+export function decalages(ids, cascade, delai = 0.4) {
+  const ordre = cascade ? ordreCascade(ids) : [];
+  return new Map(ids.map(id => [id, cascade ? ordre.indexOf(id) * delai : 0]));
+}

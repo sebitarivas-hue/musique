@@ -1,7 +1,7 @@
 // SONORA Orchestre : lecture des échantillons de la banque du site, partagée par les espaces 01 (explorer) et 03 (timbres).
 // Chaque lecture est rendue à l'avance (mixer) puis jouée : une seule lecture à la fois, `arreter` coupe tout.
-import { nomNote } from "./donnees.js?v=0e75ee115d";
-import { mixer, preparer } from "../harmonie/echantillons.js?v=0e75ee115d";
+import { nomNote } from "./donnees.js?v=7c3ed8446f";
+import { mixer, preparer } from "../harmonie/echantillons.js?v=7c3ed8446f";
 
 let ctx = null, sources = [], jeton = 0, sortie = null, salle = null;   // salle : la réverbération, une seule par contexte   // sortie : le seul nœud de gain en service (un par lecture, retiré à l'arrêt)
 // Une seule lecture compte : la dernière demandée. Chaque demande prend un numéro (`debut`) ; arrêter, ou demander autre chose, rend périmées celles qui sont encore en préparation.
@@ -108,3 +108,20 @@ export async function jouer(inst, notes, pas) {
   const buf = await rendre(inst, notes, pas, j); if (perimee(j)) return; if (!buf) { message("les sons ne sont pas disponibles ici"); return; }
   lire([{ buf }], () => message("prêt")); message(pas ? "gamme : " + nomNote(notes[0]) + " à " + nomNote(notes[notes.length - 1]) : nomNote(notes[0]));
 }
+
+// Approximations par filtre (aucun enregistrement de sourdine ni de sul ponticello dans la banque) : le son est assombri ou rendu plus brillant.
+// Ce sont des imitations, l'écran le dit. Une passe de filtre à un pôle, sur chaque canal ; la sortie est nouvelle, l'entrée n'est pas modifiée.
+export function filtrerLr(lr, mode) {
+  if (!mode || !lr) return lr;
+  return lr.map(canal => {
+    const out = new Float32Array(canal.length);
+    let lp = 0;
+    if (mode === "sourdine") {                      // sourdine : moins de hautes fréquences, un peu moins fort
+      for (let k = 0; k < canal.length; k++) { lp += 0.2 * (canal[k] - lp); out[k] = lp * 0.7; }
+    } else if (mode === "sulpont") {                // sul ponticello : les aigus ressortent, son mordant
+      for (let k = 0; k < canal.length; k++) { lp += 0.15 * (canal[k] - lp); out[k] = 0.9 * (canal[k] + 0.8 * (canal[k] - lp)); }
+    } else return lr;
+    return out;
+  });
+}
+

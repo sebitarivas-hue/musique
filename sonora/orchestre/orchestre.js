@@ -1,17 +1,18 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=0e75ee115d";
-import { ACCORDS, voicerAccord } from "./accord.js?v=0e75ee115d";
-import { EXEMPLES } from "./exemples.js?v=0e75ee115d";
-import { CADENCES, voicerCadence } from "./cadences.js?v=0e75ee115d";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer } from "./audio.js?v=0e75ee115d";
-import { monterTimbres } from "./timbres.js?v=0e75ee115d";
-import { monterFugue } from "./fugue.js?v=0e75ee115d";
-import { monterBritten } from "./britten.js?v=0e75ee115d";
-import { monterVariations } from "./variations.js?v=0e75ee115d";
-import { svgIcone, dessin } from "./icones.js?v=0e75ee115d";
-import { PHOTOS } from "./photos.js?v=0e75ee115d";
-import { FICHES } from "./fiches.js?v=0e75ee115d";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=7c3ed8446f";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=7c3ed8446f";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=7c3ed8446f";
+import { EXEMPLES } from "./exemples.js?v=7c3ed8446f";
+import { CADENCES, voicerCadence } from "./cadences.js?v=7c3ed8446f";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=7c3ed8446f";
+import { monterTimbres } from "./timbres.js?v=7c3ed8446f";
+import { monterFugue } from "./fugue.js?v=7c3ed8446f";
+import { monterBritten } from "./britten.js?v=7c3ed8446f";
+import { monterVariations } from "./variations.js?v=7c3ed8446f";
+import { svgIcone, dessin } from "./icones.js?v=7c3ed8446f";
+import { PHOTOS } from "./photos.js?v=7c3ed8446f";
+import { FICHES } from "./fiches.js?v=7c3ed8446f";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -23,7 +24,7 @@ function visuel(id, t, titre) {
   return '<img class="photo" src="photos/' + p.f + '" width="' + Math.round(p.w * k) + '" height="' + Math.round(p.h * k) + '" alt="' + esc(titre || "") + '">';
 }
 function imageSvg(id) { const p = PHOTOS[id], k = 100 / Math.max(p.w, p.h), w = p.w * k, h = p.h * k; return '<image class="photo-svg" href="photos/' + p.f + '" x="' + (50 - w / 2).toFixed(1) + '" y="' + (50 - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
-const etat = { melange: [], accord: "do", jeu: "arco", roul: false, choix: null, famille: null, vue: "plan", note: null };
+const etat = { melange: [], accord: "do", jeu: "arco", roul: false, nuance: "mf", motif: "tenu", disposition: "ouvert", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
 // ---------------------------------------------------------------- le plan
 // Les dessins d'une section, posés en grille polaire dans son secteur, debout, la tête vers l'extérieur (les musiciens font face au chef).
 function iconesDuSecteur(i) {
@@ -78,28 +79,32 @@ function dessinerTessitures() {
 const PRESETS = { cordes: i => i.fam === "cordes", bois: i => i.fam === "bois", cuivres: i => i.fam === "cuivres", percussions: i => i.fam === "percussions", tout: () => true };
 const aUnSon = i => !!(jouables(i) || i.coup);
 // La version jouée d'un instrument : à l'archet, son enregistrement ; en pizzicato ou en trémolo, sa banque particulière (ou rien, s'il n'en a pas).
-const JEUX = { pizz: PIZZICATO, trem: TREMOLO, col: COL_LEGNO, hrm: HARMONIQUES, stacc: STACCATO, marc: MARCATO };
+const JEUX = { pizz: PIZZICATO, trem: TREMOLO, col: COL_LEGNO, hrm: HARMONIQUES, stacc: STACCATO, marc: MARCATO, battu: COL_LEGNO };
 // Une technique de jeu ne concerne que les cordes frottées : les bois, les cuivres, la harpe et les percussions jouent normalement avec elles.
 // Une corde frottée sans la technique demandée est laissée de côté (et signalée), plutôt que de jouer à l'archet au milieu d'un pizzicato.
 const CORDES_FROTTEES = ["violons1", "violons2", "altos", "violoncelles", "contrebasses"];
+// Sourdine et sul ponticello : pas de banque dédiée, le son de l'archet (ou du jeu normal) passe par un filtre (voir audio.js, filtrerLr).
+const FILTRES_JEU = { sourdine: "sourdine", sulpont: "sulpont" };
 // Staccato et marcato sont des articulations pour tout l'orchestre : les cordes ont leurs échantillons dédiés,
 // les autres instruments à hauteur précise jouent des notes courtes (staccato) ou accentuées et plus brèves (marcato).
 function articulation(dureeBase) {
   if (etat.jeu === "stacc") return { duree: 0.22, vitesse: 0.8 };
+  // Battuto : l'archet frappe la corde (le bois de l'archet). Approché par le col legno, plus court et plus sec.
+  if (etat.jeu === "battu") return { duree: 0.32, vitesse: 0.9 };
   if (etat.jeu === "marc") return { duree: Math.min(dureeBase, 0.9), vitesse: 1.0 };
   return { duree: dureeBase, vitesse: 0.8 };
 }
 function versionJeu(i) {
   if (!i) return null;
-  if (etat.jeu === "arco" || !CORDES_FROTTEES.includes(i.id)) return jouables(i) ? i : null;
+  if (etat.jeu === "arco" || FILTRES_JEU[etat.jeu] || !CORDES_FROTTEES.includes(i.id)) return jouables(i) ? i : null;
   const t = (JEUX[etat.jeu] || {})[i.id];
   return t ? { ...i, banque: t.banque, echant: t.echant } : null;
 }
-const NOM_JEU = { arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", marc: " en marcato" };
-const MANQUE_JEU = { arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", marc: " sans marcato" };
+const NOM_JEU = { arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", marc: " en marcato", battu: " en battuto", sourdine: " avec sourdines (imitation par filtre)", sulpont: " sul ponticello (imitation par filtre)" };
+const MANQUE_JEU = { arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", marc: " sans marcato", battu: " sans battuto", sourdine: "", sulpont: "" };
 function jouable(i) { const v = versionJeu(i); return !!(v && jouables(v)); }
 function accordDeLaSelection() {   // les instruments choisis, du grave à l'aigu : chacun joue une note de l'accord choisi, jamais à l'unisson d'un autre
-  return voicerAccord(INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu), undefined, ACCORDS[etat.accord]);
+  return voicerAccord(INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu), undefined, ACCORDS[etat.accord], null, DISPOSITIONS[etat.disposition]);
 }
 function majMelange() {
   const n = etat.melange.length, sansHauteur = etat.melange.filter(id => !parId(id)?.tess), muets = etat.melange.filter(id => parId(id)?.tess && !jouable(parId(id)));
@@ -131,19 +136,33 @@ async function roulementSeul(inst, z) {
   const lr = await Promise.all(pistes); if (perimee(j)) return;
   lire([{ buf: sommer(lr, duree) }], () => message("prêt")); message("roulement de " + inst.nom.toLowerCase());
 }
+// Le motif effectif : un crescendo ou un decrescendo n'existe que sur des attaques répétées, donc sur une note tenue on prend la pulsation.
+// Le filtre d'une section : la sourdine vaut pour tous les instruments (cordes et cuivres), le sul ponticello seulement pour les cordes à archet.
+function filtreDe(id) { if (etat.jeu === "sourdine") return "sourdine"; if (etat.jeu === "sulpont" && CORDES_FROTTEES.includes(id)) return "sulpont"; return null; }
+// Le tempo : etat.bpm noires par minute. Les durées (tenue, motifs, cadence, décalage de cascade) sont en temps et se convertissent ici.
+const pulse = () => pulseDe(etat.bpm);
+const tenueSecondes = () => etat.tenue * pulse();
+function motifEffectif() { return (etat.nuance === "cres" || etat.nuance === "decr") && etat.motif === "tenu" ? "pulsation" : etat.motif; }
+// Les événements d'une section jouant un accord : note tenue ou motif, à partir de son décalage d'entrée (cascade), nuance posée.
+function partition(m, t0, duree, motif = motifEffectif(), inst = null) {
+  const ev = motif === "tenu" ? [{ t: t0, duree: articulation(duree).duree, notes: [m], vitesse: 1 }] : motif === "arpege" ? arpege(inst, ACCORDS[etat.accord].classes, t0, duree, pulse()) : evenementsMotif(motif, t0, duree, m, pulse());
+  return appliquerNuance(ev, etat.nuance);
+}
 async function jouerMelange() {
   // Les percussions sans hauteur jouent leur coup (do4) avec l'accord, au même instant : elles ne sont pas séparées de l'accord.
   const parts = accordDeLaSelection(), percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!parts.length && !percs.length) { message(etat.melange.length ? "un accord a besoin d'un instrument à hauteur précise" : "choisis d'abord des instruments sur le plan"); return; }
-  const j = debut(); message("chargement…"); const duree = 4.6;
-  const finales = etat.roul ? percs.map(i => frappeFinale(i, 3.4)).filter(Boolean) : [];
+  const base = tenueSecondes(), dec = decalages(etat.melange, etat.cascade, pulse() / 2), retard = Math.max(0, ...dec.values());
+  const duree = base + 1.2 + retard, d0 = id => dec.get(id) || 0;
+  const j = debut(); message("chargement…");
+  const finales = etat.roul ? percs.map(i => frappeFinale(i, base + d0(i.id))).filter(Boolean) : [];
   const insts = [...parts.map(p => p.inst), ...percs, ...percs.filter(i => etat.roul && FIN_ACCENTUEE.includes(i.id))];
   const brut = await Promise.all([
     // les timbales roulent sur leur note de l'accord si l'option est active
-    ...parts.map(p => { const a = articulation(3.4); return rendreMelodie(p.inst, etat.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id) ? roulement(0, 3.4, p.m) : [{ t: 0, duree: a.duree, notes: [p.m], vitesse: a.vitesse }], duree, j); }),
-    // sans roulement, chaque percussion sans hauteur frappe une fois, avec l'accord
-    ...percs.map(i => { const r = piste_percu(i, [0], 3.4); return r ? rendreMelodie(r.inst, r.ev, duree, j) : rendreMelodie({ banque: i.coup.banque, nom: i.nom }, [{ t: 0, duree: 0.9, notes: [60], vitesse: 0.8 }], duree, j); }),
-    ...finales.map(f => rendreMelodie(f.inst, f.ev, duree, j)),
+    ...parts.map(p => rendreMelodie(p.inst, etat.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id) ? appliquerNuance(roulement(d0(p.inst.id), base, p.m), etat.nuance) : partition(p.m, d0(p.inst.id), base, motifEffectif(), p.inst), duree, j).then(lr => filtrerLr(lr, filtreDe(p.inst.id)))),
+    // sans roulement, chaque percussion sans hauteur frappe une fois, avec l'accord (ou roule)
+    ...percs.map(i => { const r = piste_percu(i, [d0(i.id)], base); return r ? rendreMelodie(r.inst, appliquerNuance(r.ev, etat.nuance), duree, j).then(lr => filtrerLr(lr, filtreDe(i.id))) : rendreMelodie({ banque: i.coup.banque, nom: i.nom }, appliquerNuance([{ t: d0(i.id), duree: 0.9, notes: [60], vitesse: 1 }], etat.nuance), duree, j).then(lr => filtrerLr(lr, filtreDe(i.id))); }),
+    ...finales.map(f => rendreMelodie(f.inst, appliquerNuance(f.ev, etat.nuance), duree, j)),
   ]);
   if (perimee(j)) return;
   const muets = insts.filter((_, k) => !brut[k]).map(i => i.nom.toLowerCase());
@@ -151,7 +170,7 @@ async function jouerMelange() {
   if (muets.length) message("son non chargé pour " + muets.join(", ") + " : choisis-les à nouveau pour réessayer");
   const txt = parts.length ? "accord de " + ACCORDS[etat.accord].nom + NOM_JEU[etat.jeu] + " : " + parts.map(p => (p.inst.id === "violons2" ? "seconds violons" : p.inst.nom.toLowerCase()) + " " + nomNote(p.m)).join(", ") : "percussions seules";
   const sans = INSTRUMENTS.filter(i => i.tess && etat.melange.indexOf(i.id) >= 0 && !parts.some(p => p.inst.id === i.id)).map(i => i.nom.toLowerCase());
-  message(txt + (percs.length ? ". Avec les percussions" + (etat.roul ? " (avec roulements)" : "") + " : " + percs.map(i => i.nom.toLowerCase()).join(", ") : "") + (sans.length ? ". Sans note dans l'accord, faute de hauteur libre sans unisson : " + sans.join(", ") : ""));
+  message(txt + (percs.length ? ". Avec les percussions" + (etat.roul ? " (avec roulements)" : "") + " : " + percs.map(i => i.nom.toLowerCase()).join(", ") : "") + ". Disposition " + DISPOSITIONS[etat.disposition].nom + "." + (etat.cascade ? " Entrées en cascade, de la flûte à la caisse claire." : "") + (sans.length ? ". Sans note dans l'accord, faute de hauteur libre sans unisson : " + sans.join(", ") : ""));
 }
 function setJeu(jeu) { etat.jeu = jeu; $("m-jeu").value = jeu; majMelange(); }
 // Une cadence : la suite des accords jouée par les instruments choisis, voix conduites d'un accord à l'autre ; les percussions frappent leur coup à chaque accord.
@@ -160,26 +179,71 @@ async function jouerCadence() {
   const instruments = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu);
   const percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!instruments.length && !percs.length) { message("choisis d'abord des instruments sur le plan"); return; }
-  const v = voicerCadence(instruments, c), T = 1.8, duree = v.length * T + 1.2, j = debut();
+  const v = voicerCadence(instruments, c, undefined, DISPOSITIONS[etat.disposition]), T = 2 * pulse(), dec = decalages(etat.melange, etat.cascade, pulse() / 2), retard = Math.max(0, ...dec.values());
+  const duree = v.length * T + 1.2 + retard, j = debut(), motif = motifEffectif(), d0 = id => dec.get(id) || 0;
   message("chargement de la cadence…");
+  // Chaque section garde toutes ses attaques de la cadence ; la nuance court sur la phrase entière (un crescendo traverse les accords).
   const parIns = new Map();
-  v.forEach((acc, k) => acc.parts.forEach(p => { if (!parIns.has(p.inst.id)) parIns.set(p.inst.id, { inst: p.inst, ev: [] }); const e = parIns.get(p.inst.id).ev; if (etat.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(k * T, T * 0.95, p.m)); else { const a = articulation(T * 0.95); e.push({ t: k * T, duree: a.duree, notes: [p.m], vitesse: a.vitesse }); } }));
-  const pistes = [...parIns.values()].map(x => rendreMelodie(x.inst, x.ev, duree, j));
+  v.forEach((acc, k) => acc.parts.forEach(p => {
+    if (!parIns.has(p.inst.id)) parIns.set(p.inst.id, { inst: p.inst, ev: [] });
+    const e = parIns.get(p.inst.id).ev, t0 = k * T + d0(p.inst.id);
+    if (etat.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, T * 0.95, p.m));
+    else if (motif === "tenu") { const a = articulation(T * 0.95); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
+    else if (motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, pulse()));
+    else e.push(...evenementsMotif(motif, t0, T * 0.95, p.m, pulse()));
+  }));
+  const pistes = [...parIns.values()].map(x => rendreMelodie(x.inst, appliquerNuance(x.ev, etat.nuance), duree, j).then(lr => filtrerLr(lr, filtreDe(x.inst.id))));
   const insts = [...parIns.values()].map(x => x.inst);
-  for (const i of percs) { const f = etat.roul ? frappeFinale(i, (v.length - 1) * T + T * 0.95) : null; if (f) { pistes.push(rendreMelodie(f.inst, f.ev, duree, j)); insts.push(i); } const r = piste_percu(i, v.map((_, k) => k * T), T * 0.95); pistes.push(r ? rendreMelodie(r.inst, r.ev, duree, j) : rendreMelodie({ banque: i.coup.banque, nom: i.nom }, v.map((_, k) => ({ t: k * T, duree: 0.9, notes: [60], vitesse: 0.8 })), duree, j)); insts.push(i); }
+  for (const i of percs) {
+    if (etat.roul && FIN_ACCENTUEE.includes(i.id)) { const f = frappeFinale(i, (v.length - 1) * T + T * 0.95 + d0(i.id)); pistes.push(rendreMelodie(f.inst, appliquerNuance(f.ev, etat.nuance), duree, j)); insts.push(i); }
+    const r = piste_percu(i, v.map((_, k) => k * T + d0(i.id)), T * 0.95);
+    pistes.push(r ? rendreMelodie(r.inst, appliquerNuance(r.ev, etat.nuance), duree, j) : rendreMelodie({ banque: i.coup.banque, nom: i.nom }, appliquerNuance(v.map((_, k) => ({ t: k * T + d0(i.id), duree: 0.9, notes: [60], vitesse: 1 })), etat.nuance), duree, j)); insts.push(i);
+  }
   const lr = await Promise.all(pistes);
   if (perimee(j)) return;
   const buf = sommer(equilibrer(lr, insts.map(i => i.id)).map((x, k) => placer(x, insts[k])), duree); lire([{ buf }], () => message("prêt"));
-  message(c.nom + " : " + v.map(x => x.accord.nom).join(", ") + ".");
+  message(c.nom + " : " + v.map(x => x.accord.nom).join(", ") + ". " + DISPOSITIONS[etat.disposition].nom + ", " + NUANCES[etat.nuance].nom + ".");
   $("m-exemple").textContent = c.nom + ". " + c.explication;
 }
+// Les noms de tempo d'usage (indicatifs, selon la noire par minute).
+function nomTempo(bpm) {
+  if (bpm < 60) return "largo"; if (bpm < 76) return "andante"; if (bpm < 108) return "moderato"; if (bpm < 132) return "allegro"; return "presto";
+}
+// Les tenues en temps, avec leur durée réelle au tempo courant.
+function majTenues() {
+  const sel = $("m-tenue"); if (!sel) return;
+  [...sel.options].forEach(o => { const n = Number(o.value); o.textContent = n + " temps (" + (n * pulse()).toFixed(1).replace(".", ",") + " s)"; });
+}
+// Deux versions, un même code : index.html (élèves) n'a que la base ; prof.html (enseignant) a tout. Les contrôles marqués data-prof sont masqués
+// côté élève, et les accords ou cadences avancés (prof: true) ne sont proposés qu'à l'enseignant. Les paramètres restent ceux par défaut.
+const PROF = document.body.dataset.niveau === "prof";
+function niveauDesControles() {
+  document.querySelectorAll("[data-prof]").forEach(el => {
+    if (PROF) return;
+    if (el.tagName === "OPTION") el.remove(); else el.hidden = true;
+  });
+}
 function brancherMelange() {
+  niveauDesControles();
   $("m-cadence-jouer").onclick = jouerCadence;
-  $("m-cadence").innerHTML = CADENCES.map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
+  $("m-cadence").innerHTML = CADENCES.filter(c => PROF || !c.prof).map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
   document.querySelectorAll("[data-preset]").forEach(b => { b.onclick = () => { etat.melange = INSTRUMENTS.filter(PRESETS[b.dataset.preset]).filter(aUnSon).map(i => i.id); majMelange(); jouerMelange(); }; });
   $("m-vider").onclick = () => { etat.melange = []; majMelange(); arreter(); };
   $("m-jouer").onclick = jouerMelange;
   $("m-accord").onchange = e => { etat.accord = e.target.value; };
+  // Les accords ajoutés, en bas de la liste.
+  const autres = Object.values(ACCORDS).filter(a => a.autre && (PROF || !a.prof));
+  $("m-accord").insertAdjacentHTML("beforeend", '<optgroup label="Autres accords">' + autres.map(a => '<option value="' + a.id + '">' + esc(a.nom) + "</option>").join("") + "</optgroup>");
+  $("m-disp").onchange = e => { etat.disposition = e.target.value; };
+  $("m-nuance").innerHTML = Object.values(NUANCES).map(n => '<option value="' + n.id + '">' + esc(n.nom) + "</option>").join("");
+  $("m-nuance").onchange = e => { etat.nuance = e.target.value; };
+  $("m-motif").innerHTML = Object.values(MOTIFS).map(m => '<option value="' + m.id + '">' + esc(m.nom) + "</option>").join("");
+  $("m-motif").onchange = e => { etat.motif = e.target.value; };
+  $("m-tenue").onchange = e => { etat.tenue = Number(e.target.value); majTenues(); };
+  // Le tempo : un curseur de 40 à 160 noires par minute ; les tenues affichent leur durée réelle.
+  $("m-tempo").oninput = e => { etat.bpm = Number(e.target.value); $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")"; majTenues(); };
+  $("m-tempo").value = String(etat.bpm); $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")"; majTenues();
+  $("m-cascade").onchange = e => { etat.cascade = e.target.checked; };
   $("m-jeu").onchange = e => setJeu(e.target.value);
   $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); };
   $("exemples").insertAdjacentHTML("beforeend", EXEMPLES.map(x => '<button type="button" data-exemple="' + x.id + '">' + esc(x.titre) + "</button>").join(""));
