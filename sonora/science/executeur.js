@@ -1,9 +1,9 @@
 // Exécution d'une expérience : compile le programme SONORA, le rend hors ligne avec les réglages demandés (le même noyau que le moteur temps réel),
 // puis mesure le signal obtenu. Sans DOM : tourne dans Node (tests) comme dans le navigateur.
-import { compiler } from "../src/index.js?v=394160b9ea";
-import { rendre } from "../src/rendu.js?v=394160b9ea";
-import { SR } from "./experiences.js?v=394160b9ea";
-import * as A from "./mesure-signal.js?v=394160b9ea";
+import { compiler } from "../src/index.js?v=0ff99fa43f";
+import { rendre } from "../src/rendu.js?v=0ff99fa43f";
+import { SR } from "./experiences.js?v=0ff99fa43f";
+import * as A from "./mesure-signal.js?v=0ff99fa43f";
 
 export function preparer(programme) {
   const r = compiler(programme);

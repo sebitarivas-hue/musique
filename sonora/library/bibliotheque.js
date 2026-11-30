@@ -1,16 +1,16 @@
 // SONORA Library : catalogue d'instruments et d'effets, recherche, écoute, mesure, ouverture dans le Studio, enregistrement dans les projets.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=394160b9ea";
-import { MODULES } from "../src/index.js?v=394160b9ea";
-import { Editeur } from "../studio/editeur.js?v=394160b9ea";
-import { Projets } from "../studio/projets.js?v=394160b9ea";
-import { encoder } from "../studio/partage.js?v=394160b9ea";
-import { ENTREES } from "./catalogue.js?v=394160b9ea";
-import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=394160b9ea";
-import { trouver } from "./recherche.js?v=394160b9ea";
-import { preparer } from "../science/executeur.js?v=394160b9ea";
-import { heros, etatBouton } from "../studio/heros.js?v=394160b9ea";
-import { dessinerOscillo } from "../studio/visuels.js?v=394160b9ea";
-import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=394160b9ea";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=0ff99fa43f";
+import { MODULES } from "../src/index.js?v=0ff99fa43f";
+import { Editeur } from "../studio/editeur.js?v=0ff99fa43f";
+import { Projets } from "../studio/projets.js?v=0ff99fa43f";
+import { encoder } from "../studio/partage.js?v=0ff99fa43f";
+import { ENTREES } from "./catalogue.js?v=0ff99fa43f";
+import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=0ff99fa43f";
+import { trouver } from "./recherche.js?v=0ff99fa43f";
+import { preparer } from "../science/executeur.js?v=0ff99fa43f";
+import { heros, etatBouton } from "../studio/heros.js?v=0ff99fa43f";
+import { dessinerOscillo } from "../studio/visuels.js?v=0ff99fa43f";
+import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=0ff99fa43f";
 
 const TOUS = [...ENTREES];
 const $ = id => document.getElementById(id);
