@@ -210,4 +210,18 @@ select.juste { background: #CDEFB4; border-color: #3FA34D; } select.faux { backg
 .situer caption { text-align: left; font-weight: 600; padding: 6px 0; }
 .situer th, .situer td { border-bottom: 1px solid #d8d4c6; padding: 5px 6px; text-align: left; vertical-align: top; }
 .situer .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #111; }
+/* Mode projection (vidéoprojecteur) : le plan au centre, les commandes essentielles en haut, en gros ; le reste est masqué. */
+body.projection .intro, body.projection .parcours, body.projection .parcours-desc, body.projection .familles,
+body.projection .fiche, body.projection .galerie, body.projection #galerie, body.projection #tessitures,
+body.projection .melange > :not(.p-garde), body.projection .fam-expr, body.projection .exemples-menu,
+body.projection .actions, body.projection .accueil-sonora, body.projection .cinquieme p { display: none !important; }
+body.projection .vues button:not(#m-projo) { display: none !important; }
+body.projection #explorer { display: flex; flex-direction: column; gap: 10px; }
+body.projection .outils { order: -2; }
+body.projection .melange { order: -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+body.projection .melange button, body.projection .melange select { font-size: 1.1rem; min-height: 48px; }
+body.projection .cadre { display: block; }
+body.projection .scene { width: 100%; }
+body.projection #plan { width: 100%; }
+body.projection .haut { position: sticky; top: 0; }
 

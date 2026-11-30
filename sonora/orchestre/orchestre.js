@@ -1,20 +1,20 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=221c2a73a3";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=221c2a73a3";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=221c2a73a3";
-import { EXEMPLES } from "./exemples.js?v=221c2a73a3";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=221c2a73a3";
-import { CADENCES, voicerCadence } from "./cadences.js?v=221c2a73a3";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=221c2a73a3";
-import { monterTimbres } from "./timbres.js?v=221c2a73a3";
-import { monterFugue } from "./fugue.js?v=221c2a73a3";
-import { monterBritten } from "./britten.js?v=221c2a73a3";
-import { monterVariations } from "./variations.js?v=221c2a73a3";
-import { svgIcone, dessin } from "./icones.js?v=221c2a73a3";
-import { PHOTOS } from "./photos.js?v=221c2a73a3";
-import { FICHES } from "./fiches.js?v=221c2a73a3";
-import { lignesSituer } from "./registres.js?v=221c2a73a3";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=1c53700bb9";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=1c53700bb9";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=1c53700bb9";
+import { EXEMPLES } from "./exemples.js?v=1c53700bb9";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=1c53700bb9";
+import { CADENCES, voicerCadence } from "./cadences.js?v=1c53700bb9";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=1c53700bb9";
+import { monterTimbres } from "./timbres.js?v=1c53700bb9";
+import { monterFugue } from "./fugue.js?v=1c53700bb9";
+import { monterBritten } from "./britten.js?v=1c53700bb9";
+import { monterVariations } from "./variations.js?v=1c53700bb9";
+import { svgIcone, dessin } from "./icones.js?v=1c53700bb9";
+import { PHOTOS } from "./photos.js?v=1c53700bb9";
+import { FICHES } from "./fiches.js?v=1c53700bb9";
+import { lignesSituer } from "./registres.js?v=1c53700bb9";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -278,8 +278,16 @@ function niveauDesControles() {
 }
 // Branche un événement sur un contrôle s'il existe (une page en cache peut être plus ancienne que ce code).
 function on(id, ev, fn) { const el = document.getElementById(id); if (el) el[ev] = fn; }
+// Le mode projection : le plan et les commandes essentielles, en gros, pour le vidéoprojecteur. S'active aussi avec ?projection dans l'adresse.
+function modeProjection(on) {
+  document.body.classList.toggle("projection", on);
+  const b = $("m-projo"); if (b) { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Quitter le mode projection" : "Mode projection"; }
+  try { const u = new URL(location.href); if (on) u.searchParams.set("projection", "1"); else u.searchParams.delete("projection"); history.replaceState(history.state, "", u); } catch (e) {}
+}
 function brancherMelange() {
   niveauDesControles();
+  if ($("m-projo")) $("m-projo").onclick = () => modeProjection(!document.body.classList.contains("projection"));
+  if (/[?&]projection(=|&|$)/.test(location.search)) modeProjection(true);
   // Le tableau par famille : chaque réglage garde sa famille, et prévient la boucle.
   const optsJeu = $("m-jeu") ? $("m-jeu").innerHTML : "";
   const optsNuance = Object.values(NUANCES).map(n => '<option value="' + n.id + '">' + esc(n.nom) + "</option>").join("");
