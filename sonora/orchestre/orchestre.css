@@ -192,3 +192,16 @@ select.juste { background: #CDEFB4; border-color: #3FA34D; } select.faux { backg
 #m-roul[aria-pressed="true"] { background: var(--noir); color: var(--papier); }
 .consigne { flex-basis: 100%; margin: 2px 0 6px; padding: 8px 10px; background: var(--papier); border-left: 4px solid var(--acide); font-size: .92rem; line-height: 1.4; }
 @media (max-width: 520px) { .melange > .consigne { grid-column: 1 / -1; } }
+/* Expression par famille (orchestre) : un tableau compact, lisible sur téléphone. */
+.fam-expr { margin: 8px 0; }
+.fam-table { border-collapse: collapse; margin: 4px 0; width: 100%; table-layout: fixed; font-size: 0.92em; }
+.fam-table th, .fam-table td { padding: 4px 4px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+.fam-table th { width: 26%; }
+.fam-table select { width: 100%; min-width: 0; max-width: 100%; padding: 4px; font-size: 0.92em; }
+.fam-expr { max-width: 100%; }
+/* Menu des exemples : une liste repliable, fermée par défaut, pour que le plan reste visible. */
+.exemples-menu { margin: 6px 0; }
+.exemples-menu > summary { cursor: pointer; font-weight: 600; padding: 8px 4px; list-style: revert; }
+.exemples-menu .exemples { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.exemples-menu .exemples button { text-align: left; padding: 8px 10px; min-height: 40px; }
+
