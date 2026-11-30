@@ -1,5 +1,5 @@
 // TIMBRE : la logique du jeu, sans DOM (testée dans Node) : niveaux, questions, points, étoiles.
-import { alea } from "../orchestre/timbres_logique.js?v=5d32d64081";
+import { alea } from "../orchestre/timbres_logique.js?v=221c2a73a3";
 export { alea };
 
 export const MANCHES = 10;

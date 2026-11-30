@@ -204,4 +204,10 @@ select.juste { background: #CDEFB4; border-color: #3FA34D; } select.faux { backg
 .exemples-menu > summary { cursor: pointer; font-weight: 600; padding: 8px 4px; list-style: revert; }
 .exemples-menu .exemples { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .exemples-menu .exemples button { text-align: left; padding: 8px 10px; min-height: 40px; }
+/* Le tableau « Situer » sous les tessitures : une ligne par instrument, lisible sur téléphone. */
+.situer-table { overflow-x: auto; margin-top: 10px; }
+.situer { border-collapse: collapse; width: 100%; font-size: 0.9em; }
+.situer caption { text-align: left; font-weight: 600; padding: 6px 0; }
+.situer th, .situer td { border-bottom: 1px solid #d8d4c6; padding: 5px 6px; text-align: left; vertical-align: top; }
+.situer .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #111; }
 

@@ -3,10 +3,10 @@
 // d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
 // joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
 // au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
-import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=5d32d64081";
-import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=5d32d64081";
-import { voicerCadence } from "./cadences.js?v=5d32d64081";
-import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=5d32d64081";
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=221c2a73a3";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=221c2a73a3";
+import { voicerCadence } from "./cadences.js?v=221c2a73a3";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=221c2a73a3";
 
 // Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
 export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
@@ -35,28 +35,33 @@ export function pisteRoulement(i, debuts, duree, roul) {
 export function planifierCadence(o) {
   const T = o.T, v = voicerCadence(o.instruments, o.cadence, undefined, o.disposition);
   const d0 = id => o.dec.get(id) || 0, retard = Math.max(0, ...o.dec.values());
+  // Les deux sens de la cascade, à ne pas mélanger :
+  //  harmonie : l'accord se construit. Chaque section entre à son décalage sur le premier accord, puis la cadence joue ensemble (pas de décalage ensuite).
+  //  imitation : un canon. Chaque section reprend le même dessin (un arpège si le motif est tenu), décalé de son entrée, sur toute la cadence.
+  const entree = (id, k) => o.cascadeType === "imitation" ? d0(id) : (o.cascadeType === "harmonie" && k === 0 ? d0(id) : 0);
   const X = inst => o.expr(inst);   // les réglages d'expression de la section : motif, nuance, rapport, articulation, filtre
   const parIns = new Map();
   // Chaque section garde toutes ses attaques ; la nuance court sur la phrase entière (un crescendo traverse les accords).
   v.forEach((acc, k) => acc.parts.forEach(p => {
     if (!parIns.has(p.inst.id)) parIns.set(p.inst.id, { inst: p.inst, ev: [] });
-    const e = parIns.get(p.inst.id).ev, t0 = k * T + d0(p.inst.id), x = X(p.inst);
-    if (o.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, T * 0.95, p.m));
-    else if (x.motif === "tenu") { const a = x.art(T * 0.95); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
-    else if (x.motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, o.pulse, x.ratio));
-    else e.push(...evenementsMotif(x.motif, t0, T * 0.95, p.m, o.pulse, x.ratio));
+    const e = parIns.get(p.inst.id).ev, dk = entree(p.inst.id, k), t0 = k * T + dk, fin = T * 0.95 - dk, x = X(p.inst);
+    let mot = x.motif; if (o.cascadeType === "imitation" && mot === "tenu") mot = "arpege";   // le canon reprend un dessin, pas une note tenue
+    if (o.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, fin, p.m));
+    else if (mot === "tenu") { const a = x.art(fin); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
+    else if (mot === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, fin, o.pulse, x.ratio));
+    else e.push(...evenementsMotif(mot, t0, fin, p.m, o.pulse, x.ratio));
   }));
   const pistes = [...parIns.values()].map(q => { const x = X(q.inst); return { meta: q.inst, inst: q.inst, ev: appliquerNuance(q.ev, x.nuance), filtre: x.filtre }; });
   for (const i of o.percs) {
     const x = X(i);
     if (o.roul && FIN_ACCENTUEE.includes(i.id)) {
-      const f = frappeFinale(i, (v.length - 1) * T + T * 0.95 + d0(i.id));
+      const f = frappeFinale(i, (v.length - 1) * T + T * 0.95 + entree(i.id, v.length - 1));
       pistes.push({ meta: i, inst: f.inst, ev: appliquerNuance(f.ev, x.nuance), filtre: null });
     }
-    const r = pisteRoulement(i, v.map((_, k) => k * T + d0(i.id)), T * 0.95, o.roul);
+    const r = pisteRoulement(i, v.map((_, k) => k * T + entree(i.id, k)), T * 0.95, o.roul);
     pistes.push(r
       ? { meta: i, inst: r.inst, ev: appliquerNuance(r.ev, x.nuance), filtre: null }
-      : { meta: i, inst: { banque: i.coup.banque, nom: i.nom }, ev: appliquerNuance(v.map((_, k) => ({ t: k * T + d0(i.id), duree: 0.9, notes: [60], vitesse: 1 })), x.nuance), filtre: null });
+      : { meta: i, inst: { banque: i.coup.banque, nom: i.nom }, ev: appliquerNuance(v.map((_, k) => ({ t: k * T + entree(i.id, k), duree: 0.9, notes: [60], vitesse: 1 })), x.nuance), filtre: null });
   }
   return { L: v.length * T, retard, accords: v.map(x => x.accord.nom), pistes };
 }
