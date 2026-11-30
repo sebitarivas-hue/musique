@@ -1,20 +1,20 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=1c6be41eb1";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=1c6be41eb1";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=1c6be41eb1";
-import { EXEMPLES } from "./exemples.js?v=1c6be41eb1";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=1c6be41eb1";
-import { CADENCES, voicerCadence } from "./cadences.js?v=1c6be41eb1";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=1c6be41eb1";
-import { monterTimbres } from "./timbres.js?v=1c6be41eb1";
-import { monterFugue } from "./fugue.js?v=1c6be41eb1";
-import { monterBritten } from "./britten.js?v=1c6be41eb1";
-import { monterVariations } from "./variations.js?v=1c6be41eb1";
-import { svgIcone, dessin } from "./icones.js?v=1c6be41eb1";
-import { PHOTOS } from "./photos.js?v=1c6be41eb1";
-import { FICHES } from "./fiches.js?v=1c6be41eb1";
-import { lignesSituer } from "./registres.js?v=1c6be41eb1";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=2f6da55ae5";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=2f6da55ae5";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=2f6da55ae5";
+import { EXEMPLES } from "./exemples.js?v=2f6da55ae5";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=2f6da55ae5";
+import { CADENCES, voicerCadence } from "./cadences.js?v=2f6da55ae5";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=2f6da55ae5";
+import { monterTimbres } from "./timbres.js?v=2f6da55ae5";
+import { monterFugue } from "./fugue.js?v=2f6da55ae5";
+import { monterBritten } from "./britten.js?v=2f6da55ae5";
+import { monterVariations } from "./variations.js?v=2f6da55ae5";
+import { svgIcone, dessin } from "./icones.js?v=2f6da55ae5";
+import { PHOTOS } from "./photos.js?v=2f6da55ae5";
+import { FICHES } from "./fiches.js?v=2f6da55ae5";
+import { lignesSituer } from "./registres.js?v=2f6da55ae5";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -154,13 +154,15 @@ function partition(m, t0, duree, inst) {
   return appliquerNuance(ev, r.nuance);
 }
 // Le délai d'entrée entre deux sections : une demi-noire pour l'harmonie, une noire pour l'imitation (les attaques d'un arpège tombent alors sur la même grille).
-const delaiCascade = () => etat.cascadeType === "imitation" ? pulse() : pulse() / 2;
+// Harmonie : toutes les sections doivent entrer dans le premier accord (environ deux noires, au plus 1,6 noire d'entrée au total) ;
+// sinon, avec beaucoup d'instruments, l'orchestre complet n'arrive qu'après l'accord. Imitation : une noire entre deux entrées (un canon).
+const delaiCascade = (n = 12) => etat.cascadeType === "imitation" ? pulse() : Math.min(pulse() / 2, 1.6 * pulse() / Math.max(1, n - 1));
 async function jouerMelange() {
   arreterBoucleEcoute();
   // Les percussions sans hauteur jouent leur coup (do4) avec l'accord, au même instant : elles ne sont pas séparées de l'accord.
   const parts = accordDeLaSelection(), percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!parts.length && !percs.length) { message(etat.melange.length ? "un accord a besoin d'un instrument à hauteur précise" : "choisis d'abord des instruments sur le plan"); return; }
-  const base = tenueSecondes(), dec = decalages(etat.melange, etat.cascade, delaiCascade()), retard = Math.max(0, ...dec.values());
+  const base = tenueSecondes(), dec = decalages(etat.melange, etat.cascade, delaiCascade(etat.melange.length)), retard = Math.max(0, ...dec.values());
   const duree = base + 1.2 + retard, d0 = id => dec.get(id) || 0;
   const j = debut(); message("chargement…");
   const finales = etat.roul ? percs.map(i => ({ f: frappeFinale(i, base + d0(i.id)), nuance: reglage(i).nuance })).filter(x => x.f) : [];
@@ -227,7 +229,7 @@ function planCadenceEcran(c) {
   const instruments = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu);
   const percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!instruments.length && !percs.length) return null;
-  const dec = decalages(etat.melange, etat.cascade, delaiCascade());
+  const dec = decalages(etat.melange, etat.cascade, delaiCascade(etat.melange.length));
   return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], expr: exprDe, roul: etat.roul, pulse: pulse(), cascadeType: etat.cascade ? etat.cascadeType : null });
 }
 async function jouerCadence() {
