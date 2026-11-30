@@ -1,7 +1,7 @@
 // SONORA Orchestre : l'expression (sans DOM, testé dans Node).
 // Trois choses que l'élève règle sur tout l'orchestre choisi : la nuance (pp à ff, les accents « sfz », les crescendos et decrescendos),
 // le motif (la note tenue, la pulsation, les croches, le pointé) et l'entrée en cascade, de la flûte à la caisse claire, dans l'ordre du plan.
-import { INSTRUMENTS, jouables } from "./donnees.js?v=1c53700bb9";
+import { INSTRUMENTS, jouables } from "./donnees.js?v=67d5c73f1d";
 
 // Une nuance donne une vitesse de jeu entre 0 et 1 (le son se règle par elle, sans écrêtage).
 // `de` et `a` : pour un crescendo ou un decrescendo, la vitesse passe linéairement de l'une à l'autre sur toute la phrase.

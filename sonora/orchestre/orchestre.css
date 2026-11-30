@@ -213,11 +213,12 @@ select.juste { background: #CDEFB4; border-color: #3FA34D; } select.faux { backg
 /* Mode projection (vidéoprojecteur) : le plan au centre, les commandes essentielles en haut, en gros ; le reste est masqué. */
 body.projection .intro, body.projection .parcours, body.projection .parcours-desc, body.projection .familles,
 body.projection .fiche, body.projection .galerie, body.projection #galerie, body.projection #tessitures,
-body.projection .melange > :not(.p-garde), body.projection .fam-expr, body.projection .exemples-menu,
+body.projection .melange > :not(.p-garde),
 body.projection .actions, body.projection .accueil-sonora, body.projection .cinquieme p { display: none !important; }
 body.projection .vues button:not(#m-projo) { display: none !important; }
 body.projection #explorer { display: flex; flex-direction: column; gap: 10px; }
 body.projection .outils { order: -2; }
+body.projection .reglages summary, body.projection .exemples-menu summary { font-size: 1.1rem; padding: 6px 0; }
 body.projection .melange { order: -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 body.projection .melange button, body.projection .melange select { font-size: 1.1rem; min-height: 48px; }
 body.projection .cadre { display: block; }
