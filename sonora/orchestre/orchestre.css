@@ -231,3 +231,16 @@ body.projection .reglages { flex: 1 1 100%; min-width: 0; max-width: 100%; }
 body.projection .melange > * { max-width: 100%; }
 body.projection .reglages .fam-table { width: 100%; table-layout: fixed; }
 body.projection #plan svg { max-width: 100%; height: auto; }
+/* L'accueil de l'orchestre : la photo d'abord, puis les instruments par famille. */
+.accueil-orchestre { margin: 0 0 18px; }
+.hero-orchestre { margin: 0; }
+.hero-orchestre img { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: cover; border: 2px solid #111; }
+.hero-orchestre figcaption { font-size: .8rem; color: #444; margin-top: 4px; }
+.accueil-familles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+.accueil-famille { border: 2px solid #111; border-left: 12px solid var(--c); padding: 8px 12px; background: #fff; }
+.accueil-famille h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.accueil-famille ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.accueil-famille a { display: inline-block; padding: 4px 8px; border: 1px solid #111; color: #111; text-decoration: none; font-size: .92rem; }
+.accueil-famille a:hover, .accueil-famille a:focus-visible { background: var(--c); }
+body.projection .accueil-orchestre { display: none; }
+

@@ -1,12 +1,12 @@
 // SONORA Orchestre, espace 02 : écouter Britten. Un guide d'écoute : l'œuvre est protégée, aucun enregistrement n'est fourni ici. On écoute ailleurs (en classe, en bibliothèque, sur une plateforme autorisée)
 // et ce guide indique, section après section, qui joue, avec le timbre de l'instrument enregistré dans la banque du site et un jeu pour remettre les entrées de la fugue dans l'ordre.
-import { FAMILLES, parId } from "./donnees.js?v=7c51ac26f9";
-import { liensEcoute } from "./ecoutes.js?v=7c51ac26f9";
-import { htmlGlossaire } from "./fugue_glossaire.js?v=7c51ac26f9";
-import { RECHERCHE_OEUVRE, RECHERCHE_PURCELL, rechercheSection, OEUVRE, CONTEXTE, EFFECTIF, THEME, VARIATIONS, FUGUE, parcoursOeuvre, melangeFugue, trous, banqueDeMots, CARACTERES, NOMS_EXPOSITION, ATTENDU, verifierTableau } from "./britten_logique.js?v=7c51ac26f9";
-import { alea } from "./timbres_logique.js?v=7c51ac26f9";
-import { registresDe_ } from "./audio_aide.js?v=7c51ac26f9";
-import { jouer, message } from "./audio.js?v=7c51ac26f9";
+import { FAMILLES, parId } from "./donnees.js?v=eb1fcc12ba";
+import { liensEcoute } from "./ecoutes.js?v=eb1fcc12ba";
+import { htmlGlossaire } from "./fugue_glossaire.js?v=eb1fcc12ba";
+import { RECHERCHE_OEUVRE, RECHERCHE_PURCELL, rechercheSection, OEUVRE, CONTEXTE, EFFECTIF, THEME, VARIATIONS, FUGUE, parcoursOeuvre, melangeFugue, trous, banqueDeMots, CARACTERES, NOMS_EXPOSITION, ATTENDU, verifierTableau } from "./britten_logique.js?v=eb1fcc12ba";
+import { alea } from "./timbres_logique.js?v=eb1fcc12ba";
+import { registresDe_ } from "./audio_aide.js?v=eb1fcc12ba";
+import { jouer, message } from "./audio.js?v=eb1fcc12ba";
 
 const $ = id => document.getElementById(id), CLE = "sonora.orchestre.britten";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
