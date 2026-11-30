@@ -226,3 +226,8 @@ body.projection .scene { width: 100%; }
 body.projection #plan { width: 100%; }
 body.projection .haut { position: sticky; top: 0; }
 
+/* Mode projection sur ordinateur : le menu des réglages prend toute la largeur ; rien ne déborde de sa case. */
+body.projection .reglages { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+body.projection .melange > * { max-width: 100%; }
+body.projection .reglages .fam-table { width: 100%; table-layout: fixed; }
+body.projection #plan svg { max-width: 100%; height: auto; }
