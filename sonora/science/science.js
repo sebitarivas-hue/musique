@@ -1,16 +1,16 @@
 // SONORA Science : fiches d'expériences. Le programme de chaque fiche est du SONORA ; l'écoute passe par le moteur (AudioWorklet),
 // la mesure par le même noyau rendu hors ligne ; tous les chiffres affichés sont calculés sur ces signaux.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=394160b9ea";
-import { formater, vers, depuis } from "../studio/reglages-commun.js?v=394160b9ea";
-import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=394160b9ea";
-import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=394160b9ea";
-import { EXEMPLES } from "../studio/exemples.js?v=394160b9ea";
-import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=394160b9ea";
-import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=394160b9ea";
-import { Escalier } from "./psychophysique.js?v=394160b9ea";
-import { heros, etatBouton } from "../studio/heros.js?v=394160b9ea";
-import * as A from "./mesure-signal.js?v=394160b9ea";
-import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=394160b9ea";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=0ff99fa43f";
+import { formater, vers, depuis } from "../studio/reglages-commun.js?v=0ff99fa43f";
+import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=0ff99fa43f";
+import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=0ff99fa43f";
+import { EXEMPLES } from "../studio/exemples.js?v=0ff99fa43f";
+import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=0ff99fa43f";
+import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=0ff99fa43f";
+import { Escalier } from "./psychophysique.js?v=0ff99fa43f";
+import { heros, etatBouton } from "../studio/heros.js?v=0ff99fa43f";
+import * as A from "./mesure-signal.js?v=0ff99fa43f";
+import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=0ff99fa43f";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)

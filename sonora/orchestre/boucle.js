@@ -3,10 +3,10 @@
 // d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
 // joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
 // au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
-import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=394160b9ea";
-import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=394160b9ea";
-import { voicerCadence } from "./cadences.js?v=394160b9ea";
-import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=394160b9ea";
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=0ff99fa43f";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=0ff99fa43f";
+import { voicerCadence } from "./cadences.js?v=0ff99fa43f";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=0ff99fa43f";
 
 // Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
 export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
@@ -62,63 +62,86 @@ export function planifierCadence(o) {
 // Rend une piste sur la durée d'un tour : les événements au-delà de la durée sont ramenés au début (la boucle est fermée).
 function surUnTour(ev, L) { return ev.map(e => ({ ...e, t: ((e.t % L) + L) % L })); }
 
-// La boucle en direct. `cfg.planifier()` renvoie le planifierCadence de l'écran au moment de la demande, ou null s'il n'y a rien à jouer.
-// `cfg.statut(texte)` affiche l'état. Les modifications sont regroupées (un court délai), et prennent effet au tour suivant.
+// La boucle en direct. `cfg.planifier()` renvoie le planifierCadence de l'écran au moment de la demande, ou null s'il n'y a rien à jouer ;
+// `cfg.ids()` renvoie les identifiants des sections qui doivent jouer (pour couper tout de suite celles qu'on retire) ; `cfg.statut(texte)` affiche l'état.
+// Règles : une section retirée s'éteint immédiatement (fondu de 40 ms) ; toute autre modification (ajout, pizzicato, roulement, nuance…) est
+// rendue, puis mise en place au tour suivant, en même temps pour toutes les sections. Chaque source passe par son propre gain. Aucun tampon ne survit
+// à la mise en place suivante : tous les anciens sont coupés à la même frontière (ou tout de suite s'ils n'ont pas encore commencé).
 export class Boucle {
   constructor(cfg) {
-    this.cfg = cfg; this.actif = false; this.version = 0; this.sources = []; this.t0 = 0; this.L = 0; this.master = null; this.minuteur = null;
+    this.cfg = cfg; this.actif = false; this.version = 0; this.vivants = new Set(); this.t0 = 0; this.L = 0;
+    this.master = null; this.minuteur = null; this.derniere = null;
   }
-  get tourne() { return this.actif && this.sources.length > 0; }
   demarrer() {
     if (this.actif) return; this.actif = true; this.version++;
     const c = contexte();
     if (!this.master) { this.master = c.createGain(); this.master.gain.value = 0.8; this.master.connect(c.destination); this.master.connect(reverberation(c)); }
-    this.reconstruire(); this.cfg.statut("Boucle lancée : la mise en place arrive dans un instant.");
+    this.cfg.statut("Boucle lancée : la mise en place arrive dans un instant.");
+    this.reconstruire();
   }
   arreter() {
     if (!this.actif) return;
     this.actif = false; this.version++; clearTimeout(this.minuteur);
-    const c = contexte(); const fin = c.currentTime;
-    for (const s of this.sources) { try { s.src.stop(fin); } catch (e) {} }
-    this.sources = []; this.t0 = 0; this.L = 0;
+    const t = contexte().currentTime;
+    for (const v of this.vivants) this.eteindre(v, t);
+    this.vivants.clear(); this.t0 = 0; this.L = 0; this.derniere = null;
     this.cfg.statut("Boucle arrêtée.");
   }
-  // Une modification de l'écran : rendu refait après un court délai, puis mise en place au tour suivant.
+  // Une modification de l'écran : les sections retirées s'éteignent tout de suite ; le reste est rendu après un court délai.
   demander() {
     if (!this.actif) return;
+    this.eteindreRetirees();
     clearTimeout(this.minuteur);
     this.minuteur = setTimeout(() => this.reconstruire(), 120);
     this.cfg.statut("Boucle : modification prise en compte, elle joue au tour suivant.");
   }
+  eteindreRetirees() {
+    if (!this.cfg.ids) return;
+    const garder = new Set(this.cfg.ids()), t = contexte().currentTime;
+    for (const v of [...this.vivants]) if (!garder.has(v.id)) { this.vivants.delete(v); this.eteindre(v, t); }
+  }
+  // Fondu de 40 ms puis arrêt de la source.
+  eteindre(v, t) {
+    try {
+      v.gain.gain.cancelScheduledValues(t); v.gain.gain.setValueAtTime(v.gain.gain.value, t); v.gain.gain.linearRampToValueAtTime(0, t + 0.04);
+      v.src.stop(t + 0.05);
+    } catch (e) {}
+  }
   async reconstruire() {
     const v = ++this.version, p = this.cfg.planifier();
     if (!this.actif || v !== this.version) return;
-    if (!p || !p.pistes.length || !(p.L > 0)) {
-      this.poser([], 0, v); this.cfg.statut("Boucle : rien à jouer. Choisis des instruments sur le plan."); return;
-    }
+    if (!p || !p.pistes.length || !(p.L > 0)) { this.poser([], 0, v, null, []); this.cfg.statut("Boucle : rien à jouer. Choisis des instruments sur le plan."); return; }
     const L = p.L;
-    const rendus = await Promise.all(p.pistes.map(q => rendreMelodie(q.inst, surUnTour(q.ev, L), L).then(lr => filtrerLr(lr, q.filtre))));
+    const rendus = await Promise.all(p.pistes.map(q => rendreMelodie(q.inst, surUnTour(q.ev, L), L).then(lr => filtrerLr(lr, q.filtre)).catch(() => null)));
     if (!this.actif || v !== this.version) return;   // une modification plus récente a pris la place
     const valides = p.pistes.map((q, k) => ({ q, lr: rendus[k] })).filter(x => x.lr);
-    if (!valides.length) { this.cfg.statut("Boucle : les sons ne sont pas encore chargés. Réessaie dans un instant."); return; }
+    const manques = p.pistes.length - valides.length;
+    if (!valides.length) { this.poser([], 0, v, null, []); this.cfg.statut("Boucle : les sons de ces sections ne sont pas encore chargés. Réessaie dans un instant."); return; }
     const eq = equilibrer(valides.map(x => x.lr), valides.map(x => x.q.meta.id));
-    const bufs = valides.map((x, k) => ({ buf: sommer([placer(eq[k], x.q.meta)], L) }));
-    this.poser(bufs, L, v, p.accords);
+    const bufs = valides.map((x, k) => ({ id: x.q.meta.id, banque: x.q.inst.banque, buf: sommer([placer(eq[k], x.q.meta)], L) }));
+    this.poser(bufs, L, v, p.accords, manques);
   }
-  // Pose les tampons : tous commencent et s'arrêtent au même instant (le prochain tour), pour rester calés sur la cadence.
-  poser(bufs, L, v, accords) {
+  // Pose les tampons : tous commencent au même instant B (le prochain tour, ou tout de suite si l'ancien tour n'a pas encore commencé).
+  poser(bufs, L, v, accords, manques = 0) {
     if (!this.actif || v !== this.version) return;
-    const c = contexte(), maintenant = c.currentTime, marge = 0.25;
+    const c = contexte(), maintenant = c.currentTime, marge = 0.2;
     let B;
-    if (!this.sources.length || !this.L) B = maintenant + marge;
-    else { const k = Math.ceil((maintenant + marge - this.t0) / this.L); B = this.t0 + Math.max(1, k) * this.L; }
-    for (const s of this.sources) { try { s.src.stop(B); } catch (e) {} }
-    const nouvelles = bufs.map(({ buf }) => {
-      const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(this.master); src.start(B);
-      return { src };
-    });
-    this.sources = nouvelles; this.t0 = B; this.L = L;
-    const attente = (B - maintenant).toFixed(1).replace(".", ",");
-    this.cfg.statut("Boucle en cours : " + (accords && accords.length ? accords.join(", ") + ". " : "") + nouvelles.length + " section" + (nouvelles.length > 1 ? "s" : "") + ". Changement au prochain tour (dans " + attente + " s).");
+    if (!this.vivants.size || !this.L) B = maintenant + marge;
+    else if (this.t0 >= maintenant + marge) B = this.t0;                       // l'ancien tour n'a pas commencé : on le remplace tout de suite
+    else B = this.t0 + Math.max(1, Math.ceil((maintenant + marge - this.t0) / this.L)) * this.L;
+    for (const old of this.vivants) {                                          // coupure propre à la frontière, sans clic
+      try { old.gain.gain.cancelScheduledValues(B - 0.03); old.gain.gain.setValueAtTime(1, B - 0.03); old.gain.gain.linearRampToValueAtTime(0, B); old.src.stop(B); } catch (e) {}
+    }
+    this.vivants = new Set();
+    for (const { id, buf } of bufs) {
+      const src = c.createBufferSource(), gain = c.createGain();
+      src.buffer = buf; src.loop = true; src.connect(gain); gain.connect(this.master); src.start(B);
+      this.vivants.add({ id, src, gain });
+    }
+    this.t0 = B; this.L = L;
+    this.derniere = { ids: bufs.map(b => b.id), banques: bufs.map(b => b.banque), L };
+    const n = bufs.length, attente = Math.max(0, B - maintenant).toFixed(1).replace(".", ",");
+    this.cfg.statut(n ? "Boucle en cours : " + (accords && accords.length ? accords.join(", ") + ". " : "") + n + " section" + (n > 1 ? "s" : "") + ". Changement au prochain tour (dans " + attente + " s)." + (manques ? " " + manques + " son(s) pas encore chargé(s)." : "")
+                      : "Boucle : silence, aucune section ne joue.");
   }
 }
