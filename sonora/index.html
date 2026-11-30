@@ -47,13 +47,15 @@ h1 { margin: 4px 0 2px; font: 900 clamp(1.9rem, 9vw, 3.6rem)/.92 "Archivo Variab
     <li data-espace="code"><div class="texte"><h2>Code</h2><p>Programmer ses propres sons.</p></div><div class="liens"><a class="entree" href="code/index.html">Ouvrir</a></div></li>
   </ol>
   <script>/* Resonancias vit dans le site du cours : on ouvre l'espace d'où l'on vient (élève ou professeur). */ try { if (localStorage.getItem("cours:espace") === "eleves") document.getElementById("lien-resonancias").href = "../eleves/index.html#resonancias"; } catch (e) {}</script>
-  <div class="plus"><a href="orchestre/index.html">L'orchestre</a><a href="voir/index.html">Voir la musique</a><a href="pistes/index.html#projets">Mes projets</a><a href="../atlas/index.html">Atlas des musiques</a><a href="../#monde">Carte du monde</a></div>
+  <div class="plus"><a href="orchestre/index.html" id="lien-orchestre">L'orchestre</a><a href="voir/index.html">Voir la musique</a><a href="pistes/index.html#projets">Mes projets</a><a href="../atlas/index.html">Atlas des musiques</a><a href="../#monde">Carte du monde</a></div>
 </main>
-<script src="barre-cours.js?v=f8f19f5b95"></script>
+<script src="barre-cours.js?v=1c6be41eb1"></script>
 <script>
 // Pour un élève dont la classe n'a pas encore l'outil, l'étape reste visible et dit à partir de quand (décision du 09/11/2026 : tout est visible).
 (function () { var P = window.SONORA_PEUT; if (!P) return; document.querySelectorAll(".parcours li[data-espace]").forEach(function (li) { var e = li.dataset.espace; if (P(e)) return; li.classList.add("ferme"); var m = (window.SONORA_MIN || {})[e];
   var p = li.querySelector("p"); if (p) p.textContent = "À partir de la " + m + "."; li.querySelectorAll(".liens a").forEach(function (a) { a.setAttribute("aria-disabled", "true"); a.setAttribute("tabindex", "-1"); }); }); })();
 </script>
+<script>/* Depuis l'espace enseignant (?prof), la carte mène à la version complète de l'orchestre ; sinon, à la version élève. */
+try { if (/[?&]prof(\b|=|&|$)/.test(location.search)) { const l = document.getElementById("lien-orchestre"); if (l) l.setAttribute("href", "orchestre/prof.html"); } } catch (e) {}</script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 // L'accompagnement par genre d'Harmonie : on choisit un genre (rap boom bap, trap, pop, rock, reggae, blues, bossa nova, house, valse), et les accords de la progression sont joués
 // avec une batterie, une basse et une façon de jouer les accords qui ressemblent à ce genre, au bon tempo. Chaque genre a trois variations (le beat de base, une variante, un roulement
 // toutes les quatre mesures) et renvoie à son entrée de l'Atlas des musiques. Sans DOM, sans hasard : testé dans Node.
-import { rendreSuite } from "./son.js?v=f8f19f5b95";
-import { rendreBatterie } from "./batterie.js?v=f8f19f5b95";
-import { rendreSuiteEch } from "./echantillons.js?v=f8f19f5b95";
+import { rendreSuite } from "./son.js?v=1c6be41eb1";
+import { rendreBatterie } from "./batterie.js?v=1c6be41eb1";
+import { rendreSuiteEch } from "./echantillons.js?v=1c6be41eb1";
 
 // Instruments enregistrés de l'accompagnement (la basse électrique de outils/banque_basses.py). Tant qu'ils ne sont pas chargés, la basse de synthèse du genre joue à leur place.
 const REELS = {};
