@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONORA Orchestre, version enseignant</title>
 <meta name="robots" content="noindex"><meta name="description" content="Version enseignant : toutes les écritures (nuances, motifs, grappes, cadences avancées). Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
-<link rel="stylesheet" href="../studio/studio.css?v=1c53700bb9">
-<link rel="stylesheet" href="orchestre.css?v=1c53700bb9">
+<link rel="stylesheet" href="../studio/studio.css?v=67d5c73f1d">
+<link rel="stylesheet" href="orchestre.css?v=67d5c73f1d">
 </head>
 <body data-niveau="prof">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -38,6 +38,7 @@
       <span class="etq">Mélanger</span>
       <p class="consigne" id="m-consigne">Touche sur le plan les instruments que tu veux entendre, puis clique sur « Écouter l'accord », ou choisis une cadence. Fais des combinaisons : change l'accord, le jeu des cordes (pizzicato, trémolo…), ajoute ou enlève des percussions, et écoute ce que ça donne.</p>
       <button type="button" class="p-garde" data-preset="cordes">Les cordes</button><button type="button" class="p-garde" data-preset="bois">Les bois</button><button type="button" class="p-garde" data-preset="cuivres">Les cuivres</button><button type="button" class="p-garde" data-preset="percussions">Les percussions</button><button type="button" class="p-garde" data-preset="tout">Tout l'orchestre</button>
+      <details class="reglages p-garde" open><summary>Réglages, expression et techniques</summary>
       <label class="m-etat">Jeu <select id="m-jeu"><option value="arco">à l'archet</option><option value="pizz">pizzicato</option><option value="trem">trémolo</option><option value="col">col legno</option><option value="hrm">harmoniques</option><option value="stacc">staccato</option><option value="marc">marcato</option><option value="staccatissimo">staccatissimo (très détaché)</option><option value="portato">portato (demi-détaché)</option><option value="legato">legato (notes liées)</option><option value="tenuto">tenuto (note soutenue)</option><option value="battu" data-prof>battuto (archet frappé)</option><option value="sourdine" data-prof>avec sourdines (imitation)</option><option value="sulpont" data-prof>sul ponticello (imitation)</option></select></label>
       <div class="fam-expr" id="fam-expr" role="group" aria-label="Expression par famille">
         <p class="m-etat">Par famille : chaque famille a son jeu, sa nuance et son motif. Les commandes Jeu, Nuance et Motif règlent les quatre familles d'un coup.</p>
@@ -60,6 +61,7 @@
       <label class="m-etat" data-prof>Tenue <select id="m-tenue"><option value="2">2 temps</option><option value="4" selected>4 temps</option><option value="6">6 temps</option><option value="10">10 temps</option></select></label>
       <label class="m-etat cascade" data-prof><input type="checkbox" id="m-cascade"> Entrées en cascade, de la flûte à la caisse claire</label>
       <label class="m-etat" data-prof>Sens de la cascade <select id="m-cascade-type"><option value="harmonie">harmonie : l'accord se construit et tient</option><option value="imitation">imitation : un canon, chaque section reprend le dessin</option></select></label>
+      </details>
       <button type="button" class="principal p-garde" id="m-jouer">Écouter l'accord</button><button type="button" class="p-garde" id="m-vider">Vider</button>
       <label class="m-etat p-garde">Cadence <select id="m-cadence"></select></label>
       <button type="button" class="p-garde" id="m-cadence-jouer">Écouter la cadence</button>
@@ -69,7 +71,7 @@
         <button type="button" id="m-cinquieme" class="principal">Ta ta ta taaa : la 5e de Beethoven</button>
         <p class="m-etat">Sol, sol, sol, mi bémol : trois fois court, une fois long. Quatre groupes : les cordes, les bois, les cuivres, puis tout l'orchestre, chacun deux fois.</p>
       </div>
-      <details class="exemples-menu"><summary>Exemples d'orchestration : ouvrir la liste</summary><div class="exemples" id="exemples" role="group" aria-label="Exemples d'orchestration à écouter"></div></details>
+      <details class="exemples-menu p-garde"><summary>Exemples d'orchestration : ouvrir la liste</summary><div class="exemples" id="exemples" role="group" aria-label="Exemples d'orchestration à écouter"></div></details>
       <p class="m-etat" id="m-exemple" aria-live="polite"></p>
     </div>
   </section>
@@ -94,8 +96,8 @@
     <div class="fiche fiche-fugue" id="variations-corps"></div>
   </section>
 </main>
-<script type="module" src="orchestre.js?v=1c53700bb9"></script>
-<script src="../barre-cours.js?v=1c53700bb9"></script>
-<script src="../retour.js?v=1c53700bb9"></script>
+<script type="module" src="orchestre.js?v=67d5c73f1d"></script>
+<script src="../barre-cours.js?v=67d5c73f1d"></script>
+<script src="../retour.js?v=67d5c73f1d"></script>
 </body>
 </html>
