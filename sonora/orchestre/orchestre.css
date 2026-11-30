@@ -234,7 +234,7 @@ body.projection #plan svg { max-width: 100%; height: auto; }
 /* L'accueil de l'orchestre : la photo d'abord, puis les instruments par famille. */
 .accueil-orchestre { margin: 0 0 18px; }
 .hero-orchestre { margin: 0; }
-.hero-orchestre img { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: cover; border: 2px solid #111; }
+.hero-orchestre img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; border: 2px solid #111; }   /* l'image entière, sans rognage */
 .hero-orchestre figcaption { font-size: .8rem; color: #444; margin-top: 4px; }
 .accueil-familles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
 .accueil-famille { border: 2px solid #111; border-left: 12px solid var(--c); padding: 8px 12px; background: #fff; }

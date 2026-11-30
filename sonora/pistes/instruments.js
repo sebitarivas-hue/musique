@@ -3,14 +3,14 @@
 // Maintenant : un seul mécanisme pour tout. Chaque instrument est un jeu de notes (des « tampons ») : des enregistrements réels de la banque du site, ou des notes rendues
 // une fois par SONORA (synthèse) à plusieurs hauteurs. Le clavier les joue en direct par transposition (Sampleur) et le clip est mixé avec les mêmes tampons (mixer) :
 // ce qu'on entend est ce qui est mis sur la piste. Plus de dépendance au moteur temps réel : si le son sort ailleurs sur la page, il sort ici.
-import { compiler } from "../src/index.js?v=eb1fcc12ba";
-import { rendre } from "../src/rendu.js?v=eb1fcc12ba";
-import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=eb1fcc12ba";
-import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=eb1fcc12ba";
-import { ENTREES } from "../library/catalogue.js?v=eb1fcc12ba";
-import { preparer, choisir, NIVEAU, RELACHE } from "../harmonie/echantillons.js?v=eb1fcc12ba";
-import { INSTRUMENTS_ECH } from "./bibliotheque.js?v=eb1fcc12ba";
-import { INSTRUMENTS_BATTERIE, tamponsBatterieAsync, kitDe } from "./batterie_midi.js?v=eb1fcc12ba";
+import { compiler } from "../src/index.js?v=f8f19f5b95";
+import { rendre } from "../src/rendu.js?v=f8f19f5b95";
+import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=f8f19f5b95";
+import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=f8f19f5b95";
+import { ENTREES } from "../library/catalogue.js?v=f8f19f5b95";
+import { preparer, choisir, NIVEAU, RELACHE } from "../harmonie/echantillons.js?v=f8f19f5b95";
+import { INSTRUMENTS_ECH } from "./bibliotheque.js?v=f8f19f5b95";
+import { INSTRUMENTS_BATTERIE, tamponsBatterieAsync, kitDe } from "./batterie_midi.js?v=f8f19f5b95";
 
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 export const GROUPES = ["Claviers", "Cordes", "Orchestre", "Batteries", "Vents", "Voix", "Percussions à hauteurs", "Percussions du monde", "Synthés et basses", "Effets sonores"];
