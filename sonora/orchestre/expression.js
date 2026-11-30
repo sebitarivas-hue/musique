@@ -1,7 +1,7 @@
 // SONORA Orchestre : l'expression (sans DOM, testé dans Node).
 // Trois choses que l'élève règle sur tout l'orchestre choisi : la nuance (pp à ff, les accents « sfz », les crescendos et decrescendos),
 // le motif (la note tenue, la pulsation, les croches, le pointé) et l'entrée en cascade, de la flûte à la caisse claire, dans l'ordre du plan.
-import { INSTRUMENTS, jouables } from "./donnees.js?v=0ff99fa43f";
+import { INSTRUMENTS, jouables } from "./donnees.js?v=41a87ea52a";
 
 // Une nuance donne une vitesse de jeu entre 0 et 1 (le son se règle par elle, sans écrêtage).
 // `de` et `a` : pour un crescendo ou un decrescendo, la vitesse passe linéairement de l'une à l'autre sur toute la phrase.
@@ -43,11 +43,11 @@ export function notesDuRegistre(inst, classes) {
   return out;
 }
 // L'arpège d'une section : montée puis descente sur ses notes, une attaque toutes les `pas` secondes, sur duree secondes.
-export function arpege(inst, classes, debut, duree, pulse = PULSE_DEFAUT) {
+export function arpege(inst, classes, debut, duree, pulse = PULSE_DEFAUT, ratio = 1) {
   const pas = pulse / 3;   // trois notes d'arpège par temps
   const notes = notesDuRegistre(inst, classes); if (!notes.length) return [];
   const boucle = notes.length > 2 ? [...notes, ...notes.slice(1, -1).reverse()] : notes;
-  const ev = []; for (let k = 0, t = debut; t < debut + duree - 0.05; k++, t += pas) ev.push({ t, duree: pas * 0.9, notes: [boucle[k % boucle.length]], vitesse: 1 });
+  const ev = []; for (let k = 0, t = debut; t < debut + duree - 0.05; k++, t += pas) ev.push({ t, duree: pas * 0.9 * ratio, notes: [boucle[k % boucle.length]], vitesse: 1 });
   return ev;
 }
 
@@ -63,12 +63,30 @@ export function vitesses(nuanceId, n) {
 }
 
 // Les attaques d'une note répétée sur une durée, à partir de debut. Renvoie [{ t, duree, notes, vitesse }] : la vitesse reste à régler par appliquerNuance.
-export function evenementsMotif(motifId, debut, duree, m, pulse = PULSE_DEFAUT) {
+// Les articulations : la durée d'une note tenue (tenue), la vitesse, et le rapport appliqué à la durée de chaque attaque d'un motif
+// (ratio : 1 = la durée du motif ; plus de 1 = les notes se lient à la suivante ; moins de 1 = détaché).
+// Pour les cordes, les banques dédiées (pizzicato, staccato, marcato…) sont choisies dans orchestre.js ; le legato, le portato et le tenuto
+// jouent la même banque que l'archet, et seule la durée change (c'est une imitation, pas un enregistrement).
+const ARTICULATION = {
+  arco: { ratio: 1, vitesse: 0.8, tenue: b => b },
+  legato: { ratio: 1.5, vitesse: 0.8, tenue: b => b * 1.05 },
+  tenuto: { ratio: 1, vitesse: 1, tenue: b => b },
+  portato: { ratio: 0.7, vitesse: 0.8, tenue: b => b * 0.7 },
+  stacc: { ratio: 0.4, vitesse: 0.8, tenue: () => 0.22 },
+  staccatissimo: { ratio: 0.2, vitesse: 0.9, tenue: () => 0.12 },
+  marc: { ratio: 0.6, vitesse: 1, tenue: b => Math.min(b, 0.9) },
+  battu: { ratio: 0.5, vitesse: 0.9, tenue: () => 0.32 },
+};
+// La durée et la vitesse d'une note tenue pour une articulation ; les autres modes (pizzicato, trémolo…) gardent la durée de base.
+export function articulationJeu(jeu, base) { const a = ARTICULATION[jeu] || ARTICULATION.arco; return { duree: a.tenue(base), vitesse: a.vitesse }; }
+export function ratioJeu(jeu) { return (ARTICULATION[jeu] || ARTICULATION.arco).ratio; }
+
+export function evenementsMotif(motifId, debut, duree, m, pulse = PULSE_DEFAUT, ratio = 1) {
   const M = MOTIFS[motifId] || MOTIFS.tenu, ev = [];
   if (!M.attaques) return [{ t: debut, duree, notes: [m], vitesse: 1 }];
   let t = debut, k = 0;
   while (t < debut + duree - 0.05) {
-    const pas = M.attaques[k % M.attaques.length] * pulse, son = Math.min(M.sonore[k % M.sonore.length] * pulse, debut + duree - t);
+    const pas = M.attaques[k % M.attaques.length] * pulse, son = Math.min(M.sonore[k % M.sonore.length] * pulse * ratio, debut + duree - t);
     ev.push({ t, duree: son, notes: [m], vitesse: 1 });
     t += pas; k++;
   }
