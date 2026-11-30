@@ -1,0 +1,124 @@
+// SONORA Orchestre : la cadence en boucle, modifiable pendant qu'elle joue.
+// Deux parties. 1) `planifierCadence` : les événements de chaque section pour une cadence (sans DOM, testé dans Node) ; la lecture
+// d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
+// joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
+// au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=394160b9ea";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=394160b9ea";
+import { voicerCadence } from "./cadences.js?v=394160b9ea";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=394160b9ea";
+
+// Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
+export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
+export function roulement(t0, duree, note) {
+  const ev = []; for (let k = 0, t = t0; t < t0 + duree; k++, t += 1 / 13) ev.push({ t, duree: 0.3, notes: [note], vitesse: NUANCES_ROUL[k % NUANCES_ROUL.length] });
+  return ev;
+}
+// La frappe d'accent qui termine un roulement de caisse claire.
+export const FIN_ACCENTUEE = ["caisseClaire"];
+export function frappeFinale(i, t) {
+  return FIN_ACCENTUEE.includes(i.id) ? { inst: { banque: i.coup.banque, nom: i.nom }, ev: [{ t, duree: 0.6, notes: [60], vitesse: 0.95 }] } : null;
+}
+// Les événements d'une percussion sans hauteur : un roulement (enregistré ou reconstitué) si roul, sinon null (des frappes).
+export function pisteRoulement(i, debuts, duree, roul) {
+  if (roul && ROULEMENTS[i.id]) return { inst: { banque: ROULEMENTS[i.id], nom: i.nom }, ev: debuts.map(t => ({ t, duree, notes: [60], vitesse: 0.8 })) };
+  if (roul && ROULEMENTS_RECONSTITUES.includes(i.id)) return { inst: { banque: i.coup.banque, nom: i.nom }, ev: debuts.flatMap(t => roulement(t, duree, 60)) };
+  return null;
+}
+
+// La cadence, une fois : `o` décrit l'état de l'écran (voir orchestre.js, planifierCadenceEcran).
+//   instruments : les sections à hauteur précise (déjà dans leur version de jeu) ; percs : les percussions sans hauteur choisies
+//   cadence, disposition, motif (déjà résolu), nuance, roul, dec (Map : décalage d'entrée par section), pulse (secondes par noire),
+//   art(duree) -> { duree, vitesse } (l'articulation de l'écran), filtre(id) -> nom du filtre ou null, T (secondes par accord)
+// Renvoie { L, retard, accords, pistes }. Chaque piste : { meta (l'instrument de l'écran, pour la place et le niveau), inst (le son), ev, filtre }.
+// Le tampon d'une cadence dure L = nombre d'accords × T ; les décalages d'entrée (retard) s'ajoutent à la fin d'une lecture unique.
+export function planifierCadence(o) {
+  const T = o.T, v = voicerCadence(o.instruments, o.cadence, undefined, o.disposition);
+  const d0 = id => o.dec.get(id) || 0, retard = Math.max(0, ...o.dec.values());
+  const parIns = new Map();
+  // Chaque section garde toutes ses attaques ; la nuance court sur la phrase entière (un crescendo traverse les accords).
+  v.forEach((acc, k) => acc.parts.forEach(p => {
+    if (!parIns.has(p.inst.id)) parIns.set(p.inst.id, { inst: p.inst, ev: [] });
+    const e = parIns.get(p.inst.id).ev, t0 = k * T + d0(p.inst.id);
+    if (o.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, T * 0.95, p.m));
+    else if (o.motif === "tenu") { const a = o.art(T * 0.95); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
+    else if (o.motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, o.pulse));
+    else e.push(...evenementsMotif(o.motif, t0, T * 0.95, p.m, o.pulse));
+  }));
+  const pistes = [...parIns.values()].map(x => ({ meta: x.inst, inst: x.inst, ev: appliquerNuance(x.ev, o.nuance), filtre: o.filtre(x.inst.id) }));
+  for (const i of o.percs) {
+    if (o.roul && FIN_ACCENTUEE.includes(i.id)) {
+      const f = frappeFinale(i, (v.length - 1) * T + T * 0.95 + d0(i.id));
+      pistes.push({ meta: i, inst: f.inst, ev: appliquerNuance(f.ev, o.nuance), filtre: null });
+    }
+    const r = pisteRoulement(i, v.map((_, k) => k * T + d0(i.id)), T * 0.95, o.roul);
+    pistes.push(r
+      ? { meta: i, inst: r.inst, ev: appliquerNuance(r.ev, o.nuance), filtre: null }
+      : { meta: i, inst: { banque: i.coup.banque, nom: i.nom }, ev: appliquerNuance(v.map((_, k) => ({ t: k * T + d0(i.id), duree: 0.9, notes: [60], vitesse: 1 })), o.nuance), filtre: null });
+  }
+  return { L: v.length * T, retard, accords: v.map(x => x.accord.nom), pistes };
+}
+
+// Rend une piste sur la durée d'un tour : les événements au-delà de la durée sont ramenés au début (la boucle est fermée).
+function surUnTour(ev, L) { return ev.map(e => ({ ...e, t: ((e.t % L) + L) % L })); }
+
+// La boucle en direct. `cfg.planifier()` renvoie le planifierCadence de l'écran au moment de la demande, ou null s'il n'y a rien à jouer.
+// `cfg.statut(texte)` affiche l'état. Les modifications sont regroupées (un court délai), et prennent effet au tour suivant.
+export class Boucle {
+  constructor(cfg) {
+    this.cfg = cfg; this.actif = false; this.version = 0; this.sources = []; this.t0 = 0; this.L = 0; this.master = null; this.minuteur = null;
+  }
+  get tourne() { return this.actif && this.sources.length > 0; }
+  demarrer() {
+    if (this.actif) return; this.actif = true; this.version++;
+    const c = contexte();
+    if (!this.master) { this.master = c.createGain(); this.master.gain.value = 0.8; this.master.connect(c.destination); this.master.connect(reverberation(c)); }
+    this.reconstruire(); this.cfg.statut("Boucle lancée : la mise en place arrive dans un instant.");
+  }
+  arreter() {
+    if (!this.actif) return;
+    this.actif = false; this.version++; clearTimeout(this.minuteur);
+    const c = contexte(); const fin = c.currentTime;
+    for (const s of this.sources) { try { s.src.stop(fin); } catch (e) {} }
+    this.sources = []; this.t0 = 0; this.L = 0;
+    this.cfg.statut("Boucle arrêtée.");
+  }
+  // Une modification de l'écran : rendu refait après un court délai, puis mise en place au tour suivant.
+  demander() {
+    if (!this.actif) return;
+    clearTimeout(this.minuteur);
+    this.minuteur = setTimeout(() => this.reconstruire(), 120);
+    this.cfg.statut("Boucle : modification prise en compte, elle joue au tour suivant.");
+  }
+  async reconstruire() {
+    const v = ++this.version, p = this.cfg.planifier();
+    if (!this.actif || v !== this.version) return;
+    if (!p || !p.pistes.length || !(p.L > 0)) {
+      this.poser([], 0, v); this.cfg.statut("Boucle : rien à jouer. Choisis des instruments sur le plan."); return;
+    }
+    const L = p.L;
+    const rendus = await Promise.all(p.pistes.map(q => rendreMelodie(q.inst, surUnTour(q.ev, L), L).then(lr => filtrerLr(lr, q.filtre))));
+    if (!this.actif || v !== this.version) return;   // une modification plus récente a pris la place
+    const valides = p.pistes.map((q, k) => ({ q, lr: rendus[k] })).filter(x => x.lr);
+    if (!valides.length) { this.cfg.statut("Boucle : les sons ne sont pas encore chargés. Réessaie dans un instant."); return; }
+    const eq = equilibrer(valides.map(x => x.lr), valides.map(x => x.q.meta.id));
+    const bufs = valides.map((x, k) => ({ buf: sommer([placer(eq[k], x.q.meta)], L) }));
+    this.poser(bufs, L, v, p.accords);
+  }
+  // Pose les tampons : tous commencent et s'arrêtent au même instant (le prochain tour), pour rester calés sur la cadence.
+  poser(bufs, L, v, accords) {
+    if (!this.actif || v !== this.version) return;
+    const c = contexte(), maintenant = c.currentTime, marge = 0.25;
+    let B;
+    if (!this.sources.length || !this.L) B = maintenant + marge;
+    else { const k = Math.ceil((maintenant + marge - this.t0) / this.L); B = this.t0 + Math.max(1, k) * this.L; }
+    for (const s of this.sources) { try { s.src.stop(B); } catch (e) {} }
+    const nouvelles = bufs.map(({ buf }) => {
+      const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(this.master); src.start(B);
+      return { src };
+    });
+    this.sources = nouvelles; this.t0 = B; this.L = L;
+    const attente = (B - maintenant).toFixed(1).replace(".", ",");
+    this.cfg.statut("Boucle en cours : " + (accords && accords.length ? accords.join(", ") + ". " : "") + nouvelles.length + " section" + (nouvelles.length > 1 ? "s" : "") + ". Changement au prochain tour (dans " + attente + " s).");
+  }
+}

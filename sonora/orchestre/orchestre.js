@@ -1,18 +1,19 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=9259263312";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=9259263312";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=9259263312";
-import { EXEMPLES } from "./exemples.js?v=9259263312";
-import { CADENCES, voicerCadence } from "./cadences.js?v=9259263312";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=9259263312";
-import { monterTimbres } from "./timbres.js?v=9259263312";
-import { monterFugue } from "./fugue.js?v=9259263312";
-import { monterBritten } from "./britten.js?v=9259263312";
-import { monterVariations } from "./variations.js?v=9259263312";
-import { svgIcone, dessin } from "./icones.js?v=9259263312";
-import { PHOTOS } from "./photos.js?v=9259263312";
-import { FICHES } from "./fiches.js?v=9259263312";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=394160b9ea";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=394160b9ea";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=394160b9ea";
+import { EXEMPLES } from "./exemples.js?v=394160b9ea";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=394160b9ea";
+import { CADENCES, voicerCadence } from "./cadences.js?v=394160b9ea";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=394160b9ea";
+import { monterTimbres } from "./timbres.js?v=394160b9ea";
+import { monterFugue } from "./fugue.js?v=394160b9ea";
+import { monterBritten } from "./britten.js?v=394160b9ea";
+import { monterVariations } from "./variations.js?v=394160b9ea";
+import { svgIcone, dessin } from "./icones.js?v=394160b9ea";
+import { PHOTOS } from "./photos.js?v=394160b9ea";
+import { FICHES } from "./fiches.js?v=394160b9ea";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -114,19 +115,10 @@ function majMelange() {
   $("m-etat").textContent = n ? n + (n > 1 ? " sections choisies" : " section choisie") + (bouts.length ? " (" + bouts.join(" ; ") + ")" : "") + "." : "Aucune section choisie.";
   document.querySelectorAll(".sect").forEach(g => g.classList.toggle("dans-melange", etat.melange.indexOf(g.dataset.id) >= 0));
   document.querySelectorAll(".sect").forEach(g => g.setAttribute("aria-pressed", String(etat.melange.indexOf(g.dataset.id) >= 0)));
+  miseAJourBoucle();
 }
-// Un roulement reconstitué : des coups réels rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
-const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
-function roulement(t0, duree, note) { const ev = []; for (let k = 0, t = t0; t < t0 + duree; k++, t += 1 / 13) ev.push({ t, duree: 0.3, notes: [note], vitesse: NUANCES_ROUL[k % NUANCES_ROUL.length] }); return ev; }
 // Les événements d'une percussion sans hauteur sur une durée : un roulement (enregistré ou reconstitué) si l'option est active, sinon des frappes.
-function piste_percu(i, debuts, duree) {
-  if (etat.roul && ROULEMENTS[i.id]) return { inst: { banque: ROULEMENTS[i.id], nom: i.nom }, ev: debuts.map(t => ({ t, duree, notes: [60], vitesse: 0.8 })) };
-  if (etat.roul && ROULEMENTS_RECONSTITUES.includes(i.id)) return { inst: { banque: i.coup.banque, nom: i.nom }, ev: debuts.flatMap(t => roulement(t, duree, 60)) };
-  return null;
-}
-// La frappe d'accent qui termine un roulement de caisse claire, comme à l'orchestre.
-const FIN_ACCENTUEE = ["caisseClaire"];
-function frappeFinale(i, t) { return FIN_ACCENTUEE.includes(i.id) ? { inst: { banque: i.coup.banque, nom: i.nom }, ev: [{ t, duree: 0.6, notes: [60], vitesse: 0.95 }] } : null; }
+function piste_percu(i, debuts, duree) { return pisteRoulement(i, debuts, duree, etat.roul); }
 // Le roulement d'un instrument seul, depuis sa fiche : 2,6 s, avec la frappe finale pour la caisse claire ; les timbales roulent sur une note de leur zone.
 async function roulementSeul(inst, z) {
   const j = debut(), duree = 3.8, pistes = [];
@@ -174,37 +166,34 @@ async function jouerMelange() {
 }
 function setJeu(jeu) { etat.jeu = jeu; $("m-jeu").value = jeu; majMelange(); }
 // Une cadence : la suite des accords jouée par les instruments choisis, voix conduites d'un accord à l'autre ; les percussions frappent leur coup à chaque accord.
-async function jouerCadence() {
-  const c = CADENCES.find(x => x.id === $("m-cadence").value); if (!c) return;
+// La plan de la cadence pour l'écran (les sections choisies, les réglages courants). null s'il n'y a rien à jouer.
+function planCadenceEcran(c) {
   const instruments = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu);
   const percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
-  if (!instruments.length && !percs.length) { message("choisis d'abord des instruments sur le plan"); return; }
-  const v = voicerCadence(instruments, c, undefined, DISPOSITIONS[etat.disposition]), T = 2 * pulse(), dec = decalages(etat.melange, etat.cascade, pulse() / 2), retard = Math.max(0, ...dec.values());
-  const duree = v.length * T + 1.2 + retard, j = debut(), motif = motifEffectif(), d0 = id => dec.get(id) || 0;
+  if (!instruments.length && !percs.length) return null;
+  const dec = decalages(etat.melange, etat.cascade, pulse() / 2);
+  return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], motif: motifEffectif(), nuance: etat.nuance, roul: etat.roul, pulse: pulse(), art: articulation, filtre: filtreDe });
+}
+async function jouerCadence() {
+  const c = CADENCES.find(x => x.id === $("m-cadence").value); if (!c) return;
+  const p = planCadenceEcran(c);
+  if (!p) { message("choisis d'abord des instruments sur le plan"); return; }
+  const duree = p.L + 1.2 + p.retard, j = debut();
   message("chargement de la cadence…");
-  // Chaque section garde toutes ses attaques de la cadence ; la nuance court sur la phrase entière (un crescendo traverse les accords).
-  const parIns = new Map();
-  v.forEach((acc, k) => acc.parts.forEach(p => {
-    if (!parIns.has(p.inst.id)) parIns.set(p.inst.id, { inst: p.inst, ev: [] });
-    const e = parIns.get(p.inst.id).ev, t0 = k * T + d0(p.inst.id);
-    if (etat.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, T * 0.95, p.m));
-    else if (motif === "tenu") { const a = articulation(T * 0.95); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
-    else if (motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, pulse()));
-    else e.push(...evenementsMotif(motif, t0, T * 0.95, p.m, pulse()));
-  }));
-  const pistes = [...parIns.values()].map(x => rendreMelodie(x.inst, appliquerNuance(x.ev, etat.nuance), duree, j).then(lr => filtrerLr(lr, filtreDe(x.inst.id))));
-  const insts = [...parIns.values()].map(x => x.inst);
-  for (const i of percs) {
-    if (etat.roul && FIN_ACCENTUEE.includes(i.id)) { const f = frappeFinale(i, (v.length - 1) * T + T * 0.95 + d0(i.id)); pistes.push(rendreMelodie(f.inst, appliquerNuance(f.ev, etat.nuance), duree, j)); insts.push(i); }
-    const r = piste_percu(i, v.map((_, k) => k * T + d0(i.id)), T * 0.95);
-    pistes.push(r ? rendreMelodie(r.inst, appliquerNuance(r.ev, etat.nuance), duree, j) : rendreMelodie({ banque: i.coup.banque, nom: i.nom }, appliquerNuance(v.map((_, k) => ({ t: k * T + d0(i.id), duree: 0.9, notes: [60], vitesse: 1 })), etat.nuance), duree, j)); insts.push(i);
-  }
-  const lr = await Promise.all(pistes);
+  const lr = await Promise.all(p.pistes.map(q => rendreMelodie(q.inst, q.ev, duree, j).then(x => filtrerLr(x, q.filtre))));
   if (perimee(j)) return;
-  const buf = sommer(equilibrer(lr, insts.map(i => i.id)).map((x, k) => placer(x, insts[k])), duree); lire([{ buf }], () => message("prêt"));
-  message(c.nom + " : " + v.map(x => x.accord.nom).join(", ") + ". " + DISPOSITIONS[etat.disposition].nom + ", " + NUANCES[etat.nuance].nom + ".");
+  const buf = sommer(equilibrer(lr, p.pistes.map(q => q.meta.id)).map((x, k) => placer(x, p.pistes[k].meta)), duree); lire([{ buf }], () => message("prêt"));
+  message(c.nom + " : " + p.accords.join(", ") + ". " + DISPOSITIONS[etat.disposition].nom + ", " + NUANCES[etat.nuance].nom + ".");
   $("m-exemple").textContent = c.nom + ". " + c.explication;
 }
+// La boucle en direct : la cadence choisie, jouée sans fin ; chaque changement de l'écran prend effet au tour suivant.
+const boucle = new Boucle({
+  planifier: () => { const c = CADENCES.find(x => x.id === $("m-cadence").value); return c ? planCadenceEcran(c) : null; },
+  statut: t => { message(t); const e = $("m-boucle-etat"); if (e) e.textContent = t; },
+});
+function majBoutonBoucle() { const b = $("m-boucle"); if (!b) return; b.textContent = boucle.actif ? "Arrêter la boucle" : "Lancer la boucle"; b.setAttribute("aria-pressed", String(boucle.actif)); }
+// Toute modification de l'écran (sections, jeu, roulements, nuance, tempo, cadence…) est prise en compte par la boucle si elle tourne.
+function miseAJourBoucle() { boucle.demander(); }
 // Les noms de tempo d'usage (indicatifs, selon la noire par minute).
 function nomTempo(bpm) {
   if (bpm < 60) return "largo"; if (bpm < 76) return "andante"; if (bpm < 108) return "moderato"; if (bpm < 132) return "allegro"; return "presto";
@@ -227,6 +216,8 @@ function niveauDesControles() {
 function on(id, ev, fn) { const el = document.getElementById(id); if (el) el[ev] = fn; }
 function brancherMelange() {
   niveauDesControles();
+  // Les commandes qui changent le rendu préviennent la boucle (sans rien arrêter).
+  ["m-accord", "m-disp", "m-nuance", "m-motif", "m-tenue", "m-tempo", "m-cascade", "m-cadence", "m-jeu"].forEach(id => { const el = $(id); if (el) { el.addEventListener("change", miseAJourBoucle); el.addEventListener("input", miseAJourBoucle); } });
   $("m-cadence-jouer").onclick = jouerCadence;
   $("m-cadence").innerHTML = CADENCES.filter(c => PROF || !c.prof).map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
   document.querySelectorAll("[data-preset]").forEach(b => { b.onclick = () => { etat.melange = INSTRUMENTS.filter(PRESETS[b.dataset.preset]).filter(aUnSon).map(i => i.id); majMelange(); jouerMelange(); }; });
@@ -249,7 +240,9 @@ function brancherMelange() {
   majTenues();
   on("m-cascade", "onchange", e => { etat.cascade = e.target.checked; });
   $("m-jeu").onchange = e => setJeu(e.target.value);
-  $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); };
+  $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); miseAJourBoucle(); };
+  // La boucle : lancer ou arrêter (le geste de l'utilisateur ouvre le son).
+  if ($("m-boucle")) $("m-boucle").onclick = () => { if (boucle.actif) boucle.arreter(); else boucle.demarrer(); majBoutonBoucle(); };
   $("exemples").insertAdjacentHTML("beforeend", EXEMPLES.map(x => '<button type="button" data-exemple="' + x.id + '">' + esc(x.titre) + "</button>").join(""));
   document.querySelectorAll("[data-exemple]").forEach(b => { b.onclick = () => {
     const ex = EXEMPLES.find(x => x.id === b.dataset.exemple); if (!ex) return;
