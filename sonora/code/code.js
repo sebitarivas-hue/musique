@@ -1,8 +1,8 @@
 // SONORA Code : le laboratoire de programmation musicale. Faust, Csound et Pure Data, compilés et joués dans la page (aucun envoi, aucun serveur).
 // Les moteurs et les exemples sont ceux de SONORA Pistes (../pistes/moteurs.js) ; ici, on les travaille un par un, avec de quoi apprendre.
-import * as MO from "../pistes/moteurs.js?v=eb1fcc12ba";
-import { assemblerCanaux } from "../pistes/projet.js?v=eb1fcc12ba";
-import { Stockage as RangementPistes } from "../pistes/stockage.js?v=eb1fcc12ba";
+import * as MO from "../pistes/moteurs.js?v=f8f19f5b95";
+import { assemblerCanaux } from "../pistes/projet.js?v=f8f19f5b95";
+import { Stockage as RangementPistes } from "../pistes/stockage.js?v=f8f19f5b95";
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LANGAGES = {
