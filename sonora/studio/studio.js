@@ -1,15 +1,15 @@
 // SONORA Studio : l'interface de programmation. Elle ne calcule aucun son : elle compile (Worker), envoie au moteur (AudioWorklet),
 // et affiche ce que le moteur renvoie.
-import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=2f6da55ae5";
-import { compiler, MODULES, MATHS } from "../src/index.js?v=2f6da55ae5";
-import { MOTS } from "../src/lexeur.js?v=2f6da55ae5";
-import { Editeur, inserer } from "./editeur.js?v=2f6da55ae5";
-import { formater, vers, depuis } from "./reglages-commun.js?v=2f6da55ae5";
-import { EXEMPLES } from "./exemples.js?v=2f6da55ae5";
-import { Projets } from "./projets.js?v=2f6da55ae5";
-import { installerCreation } from "./creation.js?v=2f6da55ae5";
-import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=2f6da55ae5";
-import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=2f6da55ae5";
+import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=4686d75904";
+import { compiler, MODULES, MATHS } from "../src/index.js?v=4686d75904";
+import { MOTS } from "../src/lexeur.js?v=4686d75904";
+import { Editeur, inserer } from "./editeur.js?v=4686d75904";
+import { formater, vers, depuis } from "./reglages-commun.js?v=4686d75904";
+import { EXEMPLES } from "./exemples.js?v=4686d75904";
+import { Projets } from "./projets.js?v=4686d75904";
+import { installerCreation } from "./creation.js?v=4686d75904";
+import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=4686d75904";
+import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=4686d75904";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
