@@ -1,7 +1,7 @@
 // SONORA Orchestre : l'expression (sans DOM, testé dans Node).
 // Trois choses que l'élève règle sur tout l'orchestre choisi : la nuance (pp à ff, les accents « sfz », les crescendos et decrescendos),
 // le motif (la note tenue, la pulsation, les croches, le pointé) et l'entrée en cascade, de la flûte à la caisse claire, dans l'ordre du plan.
-import { INSTRUMENTS, jouables } from "./donnees.js?v=5d32d64081";
+import { INSTRUMENTS, jouables } from "./donnees.js?v=221c2a73a3";
 
 // Une nuance donne une vitesse de jeu entre 0 et 1 (le son se règle par elle, sans écrêtage).
 // `de` et `a` : pour un crescendo ou un decrescendo, la vitesse passe linéairement de l'une à l'autre sur toute la phrase.
@@ -110,3 +110,20 @@ export function decalages(ids, cascade, delai = 0.4) {
   const ordre = cascade ? ordreCascade(ids) : [];
   return new Map(ids.map(id => [id, cascade ? ordre.indexOf(id) * delai : 0]));
 }
+
+// Le motif de la 5e de Beethoven : ta ta ta taaa, c'est-à-dire sol, sol, sol, mi bémol (trois attaques courtes, puis une longue).
+// Durées en temps (noires) : une attaque courte vaut une demi-noire, la longue deux noires. Hauteurs en MIDI : sol4 = 67, mi bémol4 = 63.
+export const MOTIF_5E = { notes: [67, 67, 67, 63], durees: [0.5, 0.5, 0.5, 2] };
+// Un passage du motif, à partir de debut (en secondes), avec un décalage de hauteur en demi-tons (pour caler sur la tessiture d'une section).
+export function motifCinquieme(debut, pulse, decalage = 0) {
+  const ev = []; let t = debut;
+  MOTIF_5E.notes.forEach((m, k) => { const d = MOTIF_5E.durees[k] * pulse; ev.push({ t, duree: d * 0.9, notes: [m + decalage], vitesse: 1 }); t += d; });
+  return ev;
+}
+// Les quatre groupes distincts : les cordes, les bois, les cuivres, puis tout l'orchestre (avec les nuances de la 5e : forte, puis très forte).
+export const GROUPES_5E = [
+  { id: "cordes", nom: "les cordes", familles: ["cordes"], nuance: "f" },
+  { id: "bois", nom: "les bois", familles: ["bois"], nuance: "f" },
+  { id: "cuivres", nom: "les cuivres", familles: ["cuivres"], nuance: "ff" },
+  { id: "tutti", nom: "tout l'orchestre", familles: ["cordes", "bois", "cuivres"], nuance: "ff" },
+];

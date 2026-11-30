@@ -1,19 +1,20 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=5d32d64081";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=5d32d64081";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu } from "./expression.js?v=5d32d64081";
-import { EXEMPLES } from "./exemples.js?v=5d32d64081";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=5d32d64081";
-import { CADENCES, voicerCadence } from "./cadences.js?v=5d32d64081";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=5d32d64081";
-import { monterTimbres } from "./timbres.js?v=5d32d64081";
-import { monterFugue } from "./fugue.js?v=5d32d64081";
-import { monterBritten } from "./britten.js?v=5d32d64081";
-import { monterVariations } from "./variations.js?v=5d32d64081";
-import { svgIcone, dessin } from "./icones.js?v=5d32d64081";
-import { PHOTOS } from "./photos.js?v=5d32d64081";
-import { FICHES } from "./fiches.js?v=5d32d64081";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=221c2a73a3";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=221c2a73a3";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=221c2a73a3";
+import { EXEMPLES } from "./exemples.js?v=221c2a73a3";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=221c2a73a3";
+import { CADENCES, voicerCadence } from "./cadences.js?v=221c2a73a3";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=221c2a73a3";
+import { monterTimbres } from "./timbres.js?v=221c2a73a3";
+import { monterFugue } from "./fugue.js?v=221c2a73a3";
+import { monterBritten } from "./britten.js?v=221c2a73a3";
+import { monterVariations } from "./variations.js?v=221c2a73a3";
+import { svgIcone, dessin } from "./icones.js?v=221c2a73a3";
+import { PHOTOS } from "./photos.js?v=221c2a73a3";
+import { FICHES } from "./fiches.js?v=221c2a73a3";
+import { lignesSituer } from "./registres.js?v=221c2a73a3";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -25,7 +26,7 @@ function visuel(id, t, titre) {
   return '<img class="photo" src="photos/' + p.f + '" width="' + Math.round(p.w * k) + '" height="' + Math.round(p.h * k) + '" alt="' + esc(titre || "") + '">';
 }
 function imageSvg(id) { const p = PHOTOS[id], k = 100 / Math.max(p.w, p.h), w = p.w * k, h = p.h * k; return '<image class="photo-svg" href="photos/' + p.f + '" x="' + (50 - w / 2).toFixed(1) + '" y="' + (50 - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
-const etat = { melange: [], accord: "do", roul: false, fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
+const etat = { melange: [], accord: "do", roul: false, cascadeType: "harmonie", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
 // ---------------------------------------------------------------- le plan
 // Les dessins d'une section, posés en grille polaire dans son secteur, debout, la tête vers l'extérieur (les musiciens font face au chef).
 function iconesDuSecteur(i) {
@@ -59,8 +60,9 @@ function dessinerGalerie() {
 }
 
 // ---------------------------------------------------------------- les tessitures : toutes les étendues sur un même axe de hauteurs
+// Les tessitures : les graves à droite, comme sur le plan (les contrebasses sont à droite). Un tableau sous le graphique situe chaque instrument.
 function dessinerTessitures() {
-  const X0 = 150, X1 = 985, M0 = 21, M1 = 108, H = 25, x = m => X0 + (m - M0) / (M1 - M0) * (X1 - X0);
+  const X0 = 150, X1 = 985, M0 = 21, M1 = 108, H = 25, x = m => X1 - (m - M0) / (M1 - M0) * (X1 - X0);
   const lignes = []; for (const f of ORDRE_FAMILLES) for (const i of INSTRUMENTS) if (i.fam === f) lignes.push(i);
   const haut = 34 + lignes.length * H + 6;
   let s = '<svg viewBox="0 0 1000 ' + haut + '" role="group" aria-label="Tessitures des instruments sur un même axe de hauteurs"><g class="tess-axe">';
@@ -69,10 +71,15 @@ function dessinerTessitures() {
   lignes.forEach((i, k) => {
     const y = 34 + k * H, f = FAMILLES[i.fam];
     s += '<g class="tess-ligne" data-id="' + i.id + '" data-fam="' + i.fam + '" role="button" tabindex="0" aria-pressed="false" style="--c:' + f.couleur + '" aria-label="' + esc(i.nom + (i.tess ? ", de " + nomNote(i.tess[0]) + " à " + nomNote(i.tess[1]) : ", sans hauteur précise")) + '"><rect x="0" y="' + y + '" width="1000" height="' + (H - 2) + '" fill="transparent"/><text x="6" y="' + (y + 16) + '">' + esc(i.nom) + "</text>";
-    s += i.tess ? '<rect class="barre" x="' + x(i.tess[0]).toFixed(1) + '" y="' + (y + 3) + '" width="' + (x(i.tess[1] + 1) - x(i.tess[0])).toFixed(1) + '" height="' + (H - 8) + '"/>' : '<text class="tess-sans" x="' + X0 + '" y="' + (y + 16) + '">sans hauteur précise</text>';
+    s += i.tess ? '<rect class="barre" x="' + x(i.tess[1] + 1).toFixed(1) + '" y="' + (y + 3) + '" width="' + (x(i.tess[0]) - x(i.tess[1] + 1)).toFixed(1) + '" height="' + (H - 8) + '"/>' : '<text class="tess-sans" x="' + X0 + '" y="' + (y + 16) + '">sans hauteur précise</text>';
     s += "</g>";
   });
-  $("tessitures").innerHTML = s + "</svg>";
+  $("tessitures").innerHTML = s + "</svg>" + tableauSituer();
+}
+// Le tableau « Situer » : pour chaque instrument, sa famille, sa place sur le plan, son registre et ses mots de timbre.
+function tableauSituer() {
+  const lignes = lignesSituer().map(l => '<tr><th scope="row"><span class="pastille" style="background:' + FAMILLES[l.fam].couleur + '"></span>' + esc(l.nom) + "</th><td>" + esc(l.famille) + "</td><td>" + esc(l.place) + "</td><td>" + esc(l.registre) + "</td><td>" + esc(l.mots.join(", ")) + "</td></tr>").join("");
+  return '<div class="situer-table"><table class="situer"><caption>Situer chaque instrument : place sur le plan, registre, timbre</caption><thead><tr><th scope="col">Instrument</th><th scope="col">Famille</th><th scope="col">Sur le plan</th><th scope="col">Registre</th><th scope="col">Timbre</th></tr></thead><tbody>' + lignes + "</tbody></table></div>";
 }
 
 // ---------------------------------------------------------------- le mélange : des sections choisies sur le plan jouent ensemble un accord de do majeur
@@ -138,16 +145,22 @@ const tenueSecondes = () => etat.tenue * pulse();
 function motifEffectif(i) { const r = reglage(i); return (r.nuance === "cres" || r.nuance === "decr") && r.motif === "tenu" ? "pulsation" : r.motif; }
 // Les événements d'une section jouant un accord : note tenue ou motif, à partir de son décalage d'entrée (cascade), nuance posée.
 function partition(m, t0, duree, inst) {
-  const r = reglage(inst), motif = motifEffectif(inst), ratio = ratioJeu(r.jeu);
-  const ev = motif === "tenu" ? [{ t: t0, duree: articulationDe(inst, duree).duree, notes: [m], vitesse: 1 }] : motif === "arpege" ? arpege(inst, ACCORDS[etat.accord].classes, t0, duree, pulse(), ratio) : evenementsMotif(motif, t0, duree, m, pulse(), ratio);
+  const r = reglage(inst), ratio = ratioJeu(r.jeu), fin = Math.max(0.1, duree - t0);
+  // Cascade harmonique : l'accord se construit, la note tient jusqu'à la fin. Cascade en imitation : un canon, chaque section reprend un dessin.
+  let motif = motifEffectif(inst);
+  if (etat.cascade && etat.cascadeType === "harmonie") motif = "tenu";
+  else if (etat.cascade && etat.cascadeType === "imitation" && motif === "tenu") motif = "arpege";
+  const ev = motif === "tenu" ? [{ t: t0, duree: articulationDe(inst, fin).duree, notes: [m], vitesse: 1 }] : motif === "arpege" ? arpege(inst, ACCORDS[etat.accord].classes, t0, fin, pulse(), ratio) : evenementsMotif(motif, t0, fin, m, pulse(), ratio);
   return appliquerNuance(ev, r.nuance);
 }
+// Le délai d'entrée entre deux sections : une demi-noire pour l'harmonie, une noire pour l'imitation (les attaques d'un arpège tombent alors sur la même grille).
+const delaiCascade = () => etat.cascadeType === "imitation" ? pulse() : pulse() / 2;
 async function jouerMelange() {
   arreterBoucleEcoute();
   // Les percussions sans hauteur jouent leur coup (do4) avec l'accord, au même instant : elles ne sont pas séparées de l'accord.
   const parts = accordDeLaSelection(), percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!parts.length && !percs.length) { message(etat.melange.length ? "un accord a besoin d'un instrument à hauteur précise" : "choisis d'abord des instruments sur le plan"); return; }
-  const base = tenueSecondes(), dec = decalages(etat.melange, etat.cascade, pulse() / 2), retard = Math.max(0, ...dec.values());
+  const base = tenueSecondes(), dec = decalages(etat.melange, etat.cascade, delaiCascade()), retard = Math.max(0, ...dec.values());
   const duree = base + 1.2 + retard, d0 = id => dec.get(id) || 0;
   const j = debut(); message("chargement…");
   const finales = etat.roul ? percs.map(i => ({ f: frappeFinale(i, base + d0(i.id)), nuance: reglage(i).nuance })).filter(x => x.f) : [];
@@ -185,14 +198,37 @@ function exprDe(i) {
   const r = reglage(i);
   return { motif: motifEffectif(i), nuance: r.nuance, ratio: ratioJeu(r.jeu), art: d => articulationJeu(r.jeu, d), filtre: filtreDe(i.id) };
 }
+// Le motif de la 5e de Beethoven, en quatre groupes distincts : les cordes, les bois, les cuivres, puis tout l'orchestre.
+// Chaque groupe joue le motif deux fois, à sa propre hauteur (sol 4, ou l'octave qui tient dans la tessiture de la section).
+async function jouerCinquieme() {
+  arreterBoucleEcoute();
+  const pu = pulse(), cycle = (3 * 0.5 + 2) * pu, groupe = 2 * cycle;
+  const j = debut(); message("la 5e de Beethoven se prépare…");
+  const pistes = [];
+  GROUPES_5E.forEach((g, gi) => {
+    const t0 = gi * groupe;
+    INSTRUMENTS.filter(i => g.familles.includes(i.fam) && jouables(i)).forEach(i => {
+      const z = jouables(i); let h = 67; while (h < z[0]) h += 12; while (h > z[1]) h -= 12;   // l'octave de sol qui tient dans la section
+      const dec = h - 67, ev = [...motifCinquieme(t0, pu, dec), ...motifCinquieme(t0 + cycle, pu, dec)];
+      pistes.push({ inst: i, ev: appliquerNuance(ev, g.nuance) });
+    });
+  });
+  const total = GROUPES_5E.length * groupe + 0.6;
+  const lr = await Promise.all(pistes.map(p => rendreMelodie(p.inst, p.ev, total, j)));
+  if (perimee(j)) return;
+  const ok = pistes.map((p, k) => ({ p, x: lr[k] })).filter(o => o.x);
+  const buf = sommer(equilibrer(ok.map(o => o.x), ok.map(o => o.p.inst.id)).map((x, k) => placer(x, ok[k].p.inst)), total);
+  lire([{ buf }], () => message("prêt"));
+  message("La 5e de Beethoven : ta ta ta taaa (sol, sol, sol, mi bémol). Les cordes, puis les bois, les cuivres, enfin tout l'orchestre.");
+}
 // Une cadence : la suite des accords jouée par les instruments choisis, voix conduites d'un accord à l'autre ; les percussions frappent leur coup à chaque accord.
 // La plan de la cadence pour l'écran (les sections choisies, les réglages courants). null s'il n'y a rien à jouer.
 function planCadenceEcran(c) {
   const instruments = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu);
   const percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!instruments.length && !percs.length) return null;
-  const dec = decalages(etat.melange, etat.cascade, pulse() / 2);
-  return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], expr: exprDe, roul: etat.roul, pulse: pulse() });
+  const dec = decalages(etat.melange, etat.cascade, delaiCascade());
+  return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], expr: exprDe, roul: etat.roul, pulse: pulse(), cascadeType: etat.cascade ? etat.cascadeType : null });
 }
 async function jouerCadence() {
   arreterBoucleEcoute();
@@ -256,8 +292,9 @@ function brancherMelange() {
   }
   syncFamilles();
   // Les commandes qui changent le rendu préviennent la boucle (sans rien arrêter).
-  ["m-accord", "m-disp", "m-nuance", "m-motif", "m-tenue", "m-tempo", "m-cascade", "m-cadence", "m-jeu"].forEach(id => { const el = $(id); if (el) { el.addEventListener("change", miseAJourBoucle); el.addEventListener("input", miseAJourBoucle); } });
+  ["m-accord", "m-disp", "m-nuance", "m-motif", "m-tenue", "m-tempo", "m-cascade", "m-cascade-type", "m-cadence", "m-jeu"].forEach(id => { const el = $(id); if (el) { el.addEventListener("change", miseAJourBoucle); el.addEventListener("input", miseAJourBoucle); } });
   $("m-cadence-jouer").onclick = jouerCadence;
+  if ($("m-cinquieme")) $("m-cinquieme").onclick = jouerCinquieme;
   $("m-cadence").innerHTML = CADENCES.filter(c => PROF || !c.prof).map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
   document.querySelectorAll("[data-preset]").forEach(b => { b.onclick = () => { etat.melange = INSTRUMENTS.filter(PRESETS[b.dataset.preset]).filter(aUnSon).map(i => i.id); majMelange(); jouerMelange(); }; });
   $("m-vider").onclick = () => { etat.melange = []; majMelange(); arreter(); arreterBoucleEcoute(); };
@@ -278,6 +315,7 @@ function brancherMelange() {
   if ($("m-tempo-val")) $("m-tempo-val").textContent = "♩ = " + etat.bpm + " (" + nomTempo(etat.bpm) + ")";
   majTenues();
   on("m-cascade", "onchange", e => { etat.cascade = e.target.checked; });
+  on("m-cascade-type", "onchange", e => { etat.cascadeType = e.target.value; majMelange(); });
   $("m-jeu").onchange = e => setJeu(e.target.value);
   $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); miseAJourBoucle(); };
   // La boucle : lancer ou arrêter (le geste de l'utilisateur ouvre le son).

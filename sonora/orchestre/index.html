@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONORA Orchestre</title>
 <meta name="description" content="Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
-<link rel="stylesheet" href="../studio/studio.css?v=5d32d64081">
-<link rel="stylesheet" href="orchestre.css?v=5d32d64081">
+<link rel="stylesheet" href="../studio/studio.css?v=221c2a73a3">
+<link rel="stylesheet" href="orchestre.css?v=221c2a73a3">
 </head>
 <body data-niveau="eleve">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -59,11 +59,16 @@
       <label class="m-etat" data-prof>Tempo <input type="range" id="m-tempo" min="40" max="160" step="1" value="70" aria-describedby="m-tempo-val"> <span id="m-tempo-val" class="m-etat">♩ = 70</span></label>
       <label class="m-etat" data-prof>Tenue <select id="m-tenue"><option value="2">2 temps</option><option value="4" selected>4 temps</option><option value="6">6 temps</option><option value="10">10 temps</option></select></label>
       <label class="m-etat cascade" data-prof><input type="checkbox" id="m-cascade"> Entrées en cascade, de la flûte à la caisse claire</label>
+      <label class="m-etat" data-prof>Sens de la cascade <select id="m-cascade-type"><option value="harmonie">harmonie : l'accord se construit et tient</option><option value="imitation">imitation : un canon, chaque section reprend le dessin</option></select></label>
       <button type="button" class="principal" id="m-jouer">Écouter l'accord</button><button type="button" id="m-vider">Vider</button>
       <label class="m-etat">Cadence <select id="m-cadence"></select></label>
       <button type="button" id="m-cadence-jouer">Écouter la cadence</button>
       <button type="button" id="m-boucle" aria-pressed="false">Lancer la boucle</button><span class="m-etat" id="m-boucle-etat" aria-live="polite">La boucle joue la cadence choisie sans arrêt : ajoute ou retire des sections, change le jeu ou les roulements, la boucle suit au tour suivant.</span>
       <span class="m-etat" id="m-etat" role="status" aria-live="polite">Touche les instruments du plan pour les choisir.</span>
+      <div class="cinquieme">
+        <button type="button" id="m-cinquieme" class="principal">Ta ta ta taaa : la 5e de Beethoven</button>
+        <p class="m-etat">Sol, sol, sol, mi bémol : trois fois court, une fois long. Quatre groupes : les cordes, les bois, les cuivres, puis tout l'orchestre, chacun deux fois.</p>
+      </div>
       <details class="exemples-menu"><summary>Exemples d'orchestration : ouvrir la liste</summary><div class="exemples" id="exemples" role="group" aria-label="Exemples d'orchestration à écouter"></div></details>
       <p class="m-etat" id="m-exemple" aria-live="polite"></p>
     </div>
@@ -89,8 +94,8 @@
     <div class="fiche fiche-fugue" id="variations-corps"></div>
   </section>
 </main>
-<script type="module" src="orchestre.js?v=5d32d64081"></script>
-<script src="../barre-cours.js?v=5d32d64081"></script>
-<script src="../retour.js?v=5d32d64081"></script>
+<script type="module" src="orchestre.js?v=221c2a73a3"></script>
+<script src="../barre-cours.js?v=221c2a73a3"></script>
+<script src="../retour.js?v=221c2a73a3"></script>
 </body>
 </html>
