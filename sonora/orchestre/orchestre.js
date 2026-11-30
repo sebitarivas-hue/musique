@@ -1,19 +1,19 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=0ff99fa43f";
-import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=0ff99fa43f";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe } from "./expression.js?v=0ff99fa43f";
-import { EXEMPLES } from "./exemples.js?v=0ff99fa43f";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=0ff99fa43f";
-import { CADENCES, voicerCadence } from "./cadences.js?v=0ff99fa43f";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=0ff99fa43f";
-import { monterTimbres } from "./timbres.js?v=0ff99fa43f";
-import { monterFugue } from "./fugue.js?v=0ff99fa43f";
-import { monterBritten } from "./britten.js?v=0ff99fa43f";
-import { monterVariations } from "./variations.js?v=0ff99fa43f";
-import { svgIcone, dessin } from "./icones.js?v=0ff99fa43f";
-import { PHOTOS } from "./photos.js?v=0ff99fa43f";
-import { FICHES } from "./fiches.js?v=0ff99fa43f";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=41a87ea52a";
+import { ACCORDS, DISPOSITIONS, voicerAccord } from "./accord.js?v=41a87ea52a";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu } from "./expression.js?v=41a87ea52a";
+import { EXEMPLES } from "./exemples.js?v=41a87ea52a";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=41a87ea52a";
+import { CADENCES, voicerCadence } from "./cadences.js?v=41a87ea52a";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=41a87ea52a";
+import { monterTimbres } from "./timbres.js?v=41a87ea52a";
+import { monterFugue } from "./fugue.js?v=41a87ea52a";
+import { monterBritten } from "./britten.js?v=41a87ea52a";
+import { monterVariations } from "./variations.js?v=41a87ea52a";
+import { svgIcone, dessin } from "./icones.js?v=41a87ea52a";
+import { PHOTOS } from "./photos.js?v=41a87ea52a";
+import { FICHES } from "./fiches.js?v=41a87ea52a";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -80,29 +80,25 @@ function dessinerTessitures() {
 const PRESETS = { cordes: i => i.fam === "cordes", bois: i => i.fam === "bois", cuivres: i => i.fam === "cuivres", percussions: i => i.fam === "percussions", tout: () => true };
 const aUnSon = i => !!(jouables(i) || i.coup);
 // La version jouée d'un instrument : à l'archet, son enregistrement ; en pizzicato ou en trémolo, sa banque particulière (ou rien, s'il n'en a pas).
-const JEUX = { pizz: PIZZICATO, trem: TREMOLO, col: COL_LEGNO, hrm: HARMONIQUES, stacc: STACCATO, marc: MARCATO, battu: COL_LEGNO };
+const JEUX = { pizz: PIZZICATO, trem: TREMOLO, col: COL_LEGNO, hrm: HARMONIQUES, stacc: STACCATO, staccatissimo: STACCATO, marc: MARCATO, battu: COL_LEGNO };
+// Les modes qui jouent la banque de l'archet (la durée seule change pour legato, portato et tenuto).
+const SANS_BANQUE = ["arco", "legato", "portato", "tenuto", "sourdine", "sulpont"];
 // Une technique de jeu ne concerne que les cordes frottées : les bois, les cuivres, la harpe et les percussions jouent normalement avec elles.
 // Une corde frottée sans la technique demandée est laissée de côté (et signalée), plutôt que de jouer à l'archet au milieu d'un pizzicato.
 const CORDES_FROTTEES = ["violons1", "violons2", "altos", "violoncelles", "contrebasses"];
 // Sourdine et sul ponticello : pas de banque dédiée, le son de l'archet (ou du jeu normal) passe par un filtre (voir audio.js, filtrerLr).
-const FILTRES_JEU = { sourdine: "sourdine", sulpont: "sulpont" };
 // Staccato et marcato sont des articulations pour tout l'orchestre : les cordes ont leurs échantillons dédiés,
 // les autres instruments à hauteur précise jouent des notes courtes (staccato) ou accentuées et plus brèves (marcato).
-function articulation(dureeBase) {
-  if (etat.jeu === "stacc") return { duree: 0.22, vitesse: 0.8 };
-  // Battuto : l'archet frappe la corde (le bois de l'archet). Approché par le col legno, plus court et plus sec.
-  if (etat.jeu === "battu") return { duree: 0.32, vitesse: 0.9 };
-  if (etat.jeu === "marc") return { duree: Math.min(dureeBase, 0.9), vitesse: 1.0 };
-  return { duree: dureeBase, vitesse: 0.8 };
-}
+// La durée et la vitesse d'une note tenue selon l'articulation choisie (table ARTICULATION de expression.js).
+function articulation(dureeBase) { return articulationJeu(etat.jeu, dureeBase); }
 function versionJeu(i) {
   if (!i) return null;
-  if (etat.jeu === "arco" || FILTRES_JEU[etat.jeu] || !CORDES_FROTTEES.includes(i.id)) return jouables(i) ? i : null;
+  if (SANS_BANQUE.includes(etat.jeu) || !CORDES_FROTTEES.includes(i.id)) return jouables(i) ? i : null;
   const t = (JEUX[etat.jeu] || {})[i.id];
   return t ? { ...i, banque: t.banque, echant: t.echant } : null;
 }
-const NOM_JEU = { arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", marc: " en marcato", battu: " en battuto", sourdine: " avec sourdines (imitation par filtre)", sulpont: " sul ponticello (imitation par filtre)" };
-const MANQUE_JEU = { arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", marc: " sans marcato", battu: " sans battuto", sourdine: "", sulpont: "" };
+const NOM_JEU = { arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", staccatissimo: " en staccatissimo", legato: " en legato", portato: " en portato", tenuto: " tenu", marc: " en marcato", battu: " en battuto", sourdine: " avec sourdines (imitation par filtre)", sulpont: " sul ponticello (imitation par filtre)" };
+const MANQUE_JEU = { arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", staccatissimo: " sans staccatissimo", legato: "", portato: "", tenuto: "", marc: " sans marcato", battu: " sans battuto", sourdine: "", sulpont: "" };
 function jouable(i) { const v = versionJeu(i); return !!(v && jouables(v)); }
 function accordDeLaSelection() {   // les instruments choisis, du grave à l'aigu : chacun joue une note de l'accord choisi, jamais à l'unisson d'un autre
   return voicerAccord(INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu), undefined, ACCORDS[etat.accord], null, DISPOSITIONS[etat.disposition]);
@@ -138,7 +134,7 @@ const tenueSecondes = () => etat.tenue * pulse();
 function motifEffectif() { return (etat.nuance === "cres" || etat.nuance === "decr") && etat.motif === "tenu" ? "pulsation" : etat.motif; }
 // Les événements d'une section jouant un accord : note tenue ou motif, à partir de son décalage d'entrée (cascade), nuance posée.
 function partition(m, t0, duree, motif = motifEffectif(), inst = null) {
-  const ev = motif === "tenu" ? [{ t: t0, duree: articulation(duree).duree, notes: [m], vitesse: 1 }] : motif === "arpege" ? arpege(inst, ACCORDS[etat.accord].classes, t0, duree, pulse()) : evenementsMotif(motif, t0, duree, m, pulse());
+  const ev = motif === "tenu" ? [{ t: t0, duree: articulation(duree).duree, notes: [m], vitesse: 1 }] : motif === "arpege" ? arpege(inst, ACCORDS[etat.accord].classes, t0, duree, pulse(), ratioJeu(etat.jeu)) : evenementsMotif(motif, t0, duree, m, pulse(), ratioJeu(etat.jeu));
   return appliquerNuance(ev, etat.nuance);
 }
 async function jouerMelange() {
@@ -174,7 +170,7 @@ function planCadenceEcran(c) {
   const percs = INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && i.coup);
   if (!instruments.length && !percs.length) return null;
   const dec = decalages(etat.melange, etat.cascade, pulse() / 2);
-  return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], motif: motifEffectif(), nuance: etat.nuance, roul: etat.roul, pulse: pulse(), art: articulation, filtre: filtreDe });
+  return planifierCadence({ cadence: c, instruments, percs, T: 2 * pulse(), dec, disposition: DISPOSITIONS[etat.disposition], motif: motifEffectif(), nuance: etat.nuance, roul: etat.roul, pulse: pulse(), ratio: ratioJeu(etat.jeu), art: articulation, filtre: filtreDe });
 }
 async function jouerCadence() {
   arreterBoucleEcoute();

@@ -3,10 +3,10 @@
 // d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
 // joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
 // au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
-import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=0ff99fa43f";
-import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=0ff99fa43f";
-import { voicerCadence } from "./cadences.js?v=0ff99fa43f";
-import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=0ff99fa43f";
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=41a87ea52a";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=41a87ea52a";
+import { voicerCadence } from "./cadences.js?v=41a87ea52a";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=41a87ea52a";
 
 // Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
 export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
@@ -42,8 +42,8 @@ export function planifierCadence(o) {
     const e = parIns.get(p.inst.id).ev, t0 = k * T + d0(p.inst.id);
     if (o.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, T * 0.95, p.m));
     else if (o.motif === "tenu") { const a = o.art(T * 0.95); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
-    else if (o.motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, o.pulse));
-    else e.push(...evenementsMotif(o.motif, t0, T * 0.95, p.m, o.pulse));
+    else if (o.motif === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, T * 0.95, o.pulse, o.ratio ?? 1));
+    else e.push(...evenementsMotif(o.motif, t0, T * 0.95, p.m, o.pulse, o.ratio ?? 1));
   }));
   const pistes = [...parIns.values()].map(x => ({ meta: x.inst, inst: x.inst, ev: appliquerNuance(x.ev, o.nuance), filtre: o.filtre(x.inst.id) }));
   for (const i of o.percs) {
