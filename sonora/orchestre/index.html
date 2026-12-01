@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONORA Orchestre</title>
 <meta name="description" content="Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
-<link rel="stylesheet" href="../studio/studio.css?v=4686d75904">
-<link rel="stylesheet" href="orchestre.css?v=4686d75904">
+<link rel="stylesheet" href="../studio/studio.css?v=859340e343">
+<link rel="stylesheet" href="orchestre.css?v=859340e343">
 </head>
 <body data-niveau="eleve">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -59,6 +59,9 @@
       <button type="button" id="m-roul" aria-pressed="false">Roulements</button>
       <label class="m-etat">Accord <select id="m-accord"><option value="do">do majeur</option><option value="la">la mineur</option><option value="sol7">sol 7 (dominante)</option></select></label>
       <label class="m-etat" data-prof>Disposition <select id="m-disp"><option value="ouvert">ouverte (registres naturels)</option><option value="moyen">moyenne</option><option value="serre">serrée (notes tenues ensemble)</option></select></label>
+      <label class="m-etat" data-prof>Forme d'arpège <select id="m-forme" aria-describedby="m-forme-aide"><option value="alterne">montée puis descente</option><option value="montant">montant</option><option value="descendant">descendant</option><option value="triolet">triolets</option><option value="brise">accord brisé (1, 3, 5, 3)</option><option value="ostinato">ostinato (note grave répétée)</option></select></label>
+      <label class="m-etat" data-prof>Couleur d'orchestre <select id="m-couleur"><option value="neutre">neutre</option><option value="ravel">à la Ravel</option><option value="mahler">à la Mahler</option><option value="debussy">à la Debussy</option><option value="mozart">à la Mozart</option><option value="beethoven">à la Beethoven</option><option value="brahms">à la Brahms</option></select></label>
+      <p id="m-forme-aide" class="m-etat" data-prof>Les formes d'arpège s'appliquent aux motifs « arpège ». Les couleurs décalent les registres de chaque famille : ce sont des approximations pédagogiques du style, pas des reconstitutions.</p>
       <label class="m-etat" data-prof>Nuance <select id="m-nuance"></select></label>
       <label class="m-etat" data-prof>Motif <select id="m-motif"></select></label>
       <label class="m-etat" data-prof>Tempo <input type="range" id="m-tempo" min="40" max="160" step="1" value="70" aria-describedby="m-tempo-val"> <span id="m-tempo-val" class="m-etat">♩ = 70</span></label>
@@ -78,6 +81,11 @@
       </div>
       <details class="exemples-menu p-garde"><summary>Exemples d'orchestration : ouvrir la liste</summary><div class="exemples" id="exemples" role="group" aria-label="Exemples d'orchestration à écouter"></div></details>
       <p class="m-etat" id="m-exemple" aria-live="polite"></p>
+      <div class="farben" data-prof role="group" aria-label="Farbenmelodie, exemples de croisement de nuances">
+        <p class="m-etat">Farbenmelodie (Schoenberg, op. 16, 1909) : la hauteur reste la même, la couleur change par croisement de nuances entre familles.</p>
+        <button type="button" data-farben="une-note">Une note, trois couleurs</button>
+        <button type="button" data-farben="ligne">Une ligne qui change de couleur</button>
+      </div>
     </div>
   </section>
   <section id="timbres" aria-labelledby="t-timbres" hidden>
@@ -101,8 +109,8 @@
     <div class="fiche fiche-fugue" id="variations-corps"></div>
   </section>
 </main>
-<script type="module" src="orchestre.js?v=4686d75904"></script>
-<script src="../barre-cours.js?v=4686d75904"></script>
-<script src="../retour.js?v=4686d75904"></script>
+<script type="module" src="orchestre.js?v=859340e343"></script>
+<script src="../barre-cours.js?v=859340e343"></script>
+<script src="../retour.js?v=859340e343"></script>
 </body>
 </html>
