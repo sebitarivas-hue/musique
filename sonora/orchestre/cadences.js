@@ -1,7 +1,7 @@
 // SONORA Orchestre : les cadences, c'est-à-dire des enchaînements d'accords qui terminent une phrase (sans DOM, testé dans Node).
 // Les cadences en do majeur, puis les cadences en la mineur (mi majeur y joue la dominante, avec le sol dièse). Chaque accord est voicé avec la règle de accord.js (une note par instrument, pas d'unisson), et chaque instrument
 // garde une voix proche de sa note précédente d'un accord à l'autre : l'enchaînement sonne comme une suite de voix, pas une suite de sauts.
-import { voicerAccord, ACCORDS } from "./accord.js?v=4686d75904";
+import { voicerAccord, ACCORDS } from "./accord.js?v=859340e343";
 
 export const CADENCES = [
   { id: "parfaite", nom: "Cadence parfaite (V–I)", accords: ["sol", "do"],
@@ -50,14 +50,19 @@ export const CADENCES = [
     explication: "Des centres tonals qui se succèdent par tierces : le mi 7 mène au la, le ré 7 au sol, le sol au do. Le mouvement est fort et n'est pas une cadence simple." },
   { id: "trompeuse-cycle", nom: "Cadence trompeuse et cycle (do–sol–la–fa–sol–do)", accords: ["do", "sol", "la", "fa", "sol", "do"], prof: true,
     explication: "La dominante va au la (trompeur), le fa rebondit, le sol reprend : l'attente est allongée avant la tonique." },
+  // Enchaînements à la manière de Ligeti et de Debussy (enseignant) : des amas qui s'ouvrent et se referment, des superpositions.
+  { id: "ligeti-amas", nom: "À la Ligeti : un amas qui s'ouvre et se referme", accords: ["amas3", "amas5", "amas7", "grappe", "amas7", "amas5", "amas3"], prof: true,
+    explication: "Le nombre de demi-tons augmente, la grappe occupe tout le registre, puis l'amas se resserre : la masse sonore respire, sans accord fonctionnel." },
+  { id: "debussy-superposition", nom: "À la Debussy : superposition d'accords", accords: ["do", "sup", "fa", "sup", "do"], prof: true,
+    explication: "Un accord de do, puis le même accord superposé à un accord de fa dièse (douze notes), puis séparé : la tonalité ne s'impose pas." },
 ];
 
 // Renvoie, pour chaque accord de la cadence, { accord, parts : [{ inst, m }] }. Les voix suivent d'un accord à l'autre.
-export function voicerCadence(instruments, cadence, zoneDe = undefined, disposition = undefined) {
+export function voicerCadence(instruments, cadence, zoneDe = undefined, disposition = undefined, decal = null) {
   const precedent = new Map();
   return cadence.accords.map(cle => {
     const accord = ACCORDS[cle];
-    const parts = voicerAccord(instruments, zoneDe, accord, precedent, disposition);
+    const parts = voicerAccord(instruments, zoneDe, accord, precedent, disposition, decal);
     precedent.clear(); for (const p of parts) precedent.set(p.inst.id, p.m);
     return { accord, parts };
   });

@@ -1,7 +1,7 @@
 // SONORA Orchestre : l'expression (sans DOM, testé dans Node).
 // Trois choses que l'élève règle sur tout l'orchestre choisi : la nuance (pp à ff, les accents « sfz », les crescendos et decrescendos),
 // le motif (la note tenue, la pulsation, les croches, le pointé) et l'entrée en cascade, de la flûte à la caisse claire, dans l'ordre du plan.
-import { INSTRUMENTS, jouables } from "./donnees.js?v=4686d75904";
+import { INSTRUMENTS, jouables } from "./donnees.js?v=859340e343";
 
 // Une nuance donne une vitesse de jeu entre 0 et 1 (le son se règle par elle, sans écrêtage).
 // `de` et `a` : pour un crescendo ou un decrescendo, la vitesse passe linéairement de l'une à l'autre sur toute la phrase.
@@ -43,11 +43,25 @@ export function notesDuRegistre(inst, classes) {
   return out;
 }
 // L'arpège d'une section : montée puis descente sur ses notes, une attaque toutes les `pas` secondes, sur duree secondes.
-export function arpege(inst, classes, debut, duree, pulse = PULSE_DEFAUT, ratio = 1) {
-  const pas = pulse / 3;   // trois notes d'arpège par temps
+// Les formes d'arpège (enseignant) : chaque forme dessine les notes de l'accord dans la tessiture de la section.
+export const FORMES_ARPEGE = {
+  alterne: "Montée puis descente (le dessin de base)",
+  montant: "Montée : du grave à l'aigu",
+  descendant: "Descente : de l'aigu au grave",
+  triolet: "Triolets : trois notes par temps, la première accentuée",
+  brise: "Accord brisé : 1, 3, 5, 3 par temps (quatre notes)",
+  ostinato: "Ostinato : la note la plus grave, répétée en croches",
+};
+export function arpege(inst, classes, debut, duree, pulse = PULSE_DEFAUT, ratio = 1, forme = "alterne") {
   const notes = notesDuRegistre(inst, classes); if (!notes.length) return [];
-  const boucle = notes.length > 2 ? [...notes, ...notes.slice(1, -1).reverse()] : notes;
-  const ev = []; for (let k = 0, t = debut; t < debut + duree - 0.05; k++, t += pas) ev.push({ t, duree: pas * 0.9 * ratio, notes: [boucle[k % boucle.length]], vitesse: 1 });
+  const n = notes.length, alterne = n > 2 ? [...notes, ...notes.slice(1, -1).reverse()] : notes;
+  let seq = alterne, pas = pulse / 3, vit = () => 1;
+  if (forme === "montant") seq = notes;
+  else if (forme === "descendant") seq = [...notes].reverse();
+  else if (forme === "triolet") vit = k => (k % 3 === 0 ? 1 : 0.8);
+  else if (forme === "brise") { seq = [0, Math.floor(n / 2), n - 1, Math.floor(n / 2)].map(i => notes[Math.min(i, n - 1)]); pas = pulse / 4; }
+  else if (forme === "ostinato") { seq = [notes[0]]; pas = pulse / 2; }
+  const ev = []; for (let k = 0, t = debut; t < debut + duree - 0.05; k++, t += pas) ev.push({ t, duree: pas * 0.9 * ratio, notes: [seq[k % seq.length]], vitesse: vit(k) });
   return ev;
 }
 

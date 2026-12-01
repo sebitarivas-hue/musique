@@ -1,8 +1,8 @@
 // SONORA Orchestre : où se trouve chaque instrument sur le plan, à quelle hauteur il joue, et quel timbre il a (sans DOM, testé dans Node).
 // Les mots de timbre viennent de la liste de TIMBRE (timbres_logique.js : MOTS_TIMBRE). Ce sont des repères pédagogiques pour l'oreille, pas une analyse acoustique.
 // Le plan est vu comme dans le reste de l'orchestre : cordes devant, bois, cuivres, percussions au fond ; les graves sont à droite, comme les contrebasses.
-import { INSTRUMENTS, FAMILLES, ORDRE_FAMILLES, nomNote } from "./donnees.js?v=4686d75904";
-import { MOTS_TIMBRE } from "./timbres_logique.js?v=4686d75904";
+import { INSTRUMENTS, FAMILLES, ORDRE_FAMILLES, nomNote } from "./donnees.js?v=859340e343";
+import { MOTS_TIMBRE } from "./timbres_logique.js?v=859340e343";
 
 export const TIMBRE_MOTS = {
   violons1: ["lisse", "chaleureux", "scintillant"], violons2: ["lisse", "chaleureux", "rond"], altos: ["chaud", "rond", "lisse"],

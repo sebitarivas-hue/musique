@@ -3,7 +3,7 @@
 // Règles : chaque instrument reçoit une note de l'accord dans sa propre zone jouable ; deux instruments ne jouent jamais la même hauteur (unisson interdit) ;
 // la basse joue la fondamentale quand elle le peut, et les autres notes se répartissent dans l'ordre indiqué par l'accord.
 // Le placement est un appariement complet (Kuhn) : un instrument ne perd sa note que si aucun placement sans unisson n'existe pour tous.
-import { jouables } from "./donnees.js?v=4686d75904";
+import { jouables } from "./donnees.js?v=859340e343";
 
 // Les accords : classes de hauteur (0 = do), fondamentale en tête, puis l'ordre de répartition du grave à l'aigu.
 export const ACCORDS = {
@@ -25,6 +25,11 @@ export const ACCORDS = {
   re7: { id: "re7", nom: "ré 7 (dominante de sol)", classes: [2, 6, 9, 0], ordre: [2, 6, 9, 0], autre: true, prof: true },
   mi7: { id: "mi7", nom: "mi 7", classes: [4, 8, 11, 2], ordre: [4, 11, 8, 2], autre: true, prof: true },
   fa_m: { id: "fa_m", nom: "fa mineur", classes: [5, 8, 0], ordre: [5, 0, 8], autre: true, prof: true },
+  // Amas de Ligeti (enseignant) : des demi-tons serrés, de plus en plus larges, puis une superposition de deux triades.
+  amas3: { id: "amas3", nom: "amas de trois demi-tons", classes: [0, 1, 2], ordre: [0, 1, 2], autre: true, prof: true },
+  amas5: { id: "amas5", nom: "amas de cinq demi-tons", classes: [0, 1, 2, 3, 4], ordre: [0, 1, 2, 3, 4], autre: true, prof: true },
+  amas7: { id: "amas7", nom: "amas de sept demi-tons", classes: [0, 1, 2, 3, 4, 5, 6], ordre: [0, 1, 2, 3, 4, 5, 6], autre: true, prof: true },
+  sup: { id: "sup", nom: "superposition do majeur et fa dièse", classes: [0, 4, 7, 6, 10, 1], ordre: [0, 6, 4, 10, 7, 1], autre: true, prof: true },
   // Grappe (cluster) : les douze demi-tons. Chaque instrument prend un demi-ton différent, près du centre : un bloc serré, dissonant.
   grappe: { id: "grappe", nom: "grappe chromatique (cluster)", classes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], ordre: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], autre: true, grappe: true, prof: true },
 };
@@ -46,12 +51,12 @@ export const zoneEtendue = inst => (!inst.banque || !inst.echant || !inst.tess) 
 
 // instruments : objets du plan (donnees.js) avec une zone jouable. Renvoie [{ inst, m }] du grave à l'aigu, m = numéro MIDI (60 = do4).
 // precedent (facultatif) : Map identifiant d'instrument -> note précédente ; une voix qui suit un accord reste alors près de sa note précédente.
-export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS.do, precedent = null, disposition = DISPOSITIONS.ouvert) {   // zoneDe : la zone où l'instrument peut jouer ; une note hors de la zone enregistrée coûte plus cher
+export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS.do, precedent = null, disposition = DISPOSITIONS.ouvert, decal = null) {   // zoneDe : la zone où l'instrument peut jouer ; une note hors de la zone enregistrée coûte plus cher
   const zones = instruments.map(inst => ({ inst, z: zoneDe(inst) })).filter(x => x.z);
   zones.sort((a, b) => (a.z[0] + a.z[1]) - (b.z[0] + b.z[1]) || a.inst.id.localeCompare(b.inst.id));   // ordre fixe : même sélection, même accord
   const n = zones.length, d = disposition || DISPOSITIONS.ouvert, centre = centreDe(accord);
   // le registre visé : le centre pondéré par la disposition, ou le tiers bas de la zone si l'accord est ouvert
-  const visee = z => d.poids ? d.poids * centre + (1 - d.poids) * cible(z) : cible(z);
+  const visee = (z, inst) => (d.poids ? d.poids * centre + (1 - d.poids) * cible(z) : cible(z)) + (decal ? decal(inst) : 0);
   // candidats de chaque instrument, du meilleur au moins bon
   const candidats = zones.map(({ inst, z }, k) => {
     const liste = [], enregistre = jouables(inst), pref = accord.ordre[k % accord.ordre.length];
@@ -59,7 +64,7 @@ export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS
       if (accord.classes.indexOf(m % 12) < 0) continue;
       const hors = !enregistre || m < enregistre[0] || m > enregistre[1];
       const pr = precedent && precedent.get(inst.id);
-      liste.push({ m, cout: Math.abs(m - visee(z)) / 12 * 3 + (m % 12 === pref ? 0 : 4) + (hors ? PENALITE_HORS : 0) + (pr != null ? Math.abs(m - pr) * 0.6 : 0) });
+      liste.push({ m, cout: Math.abs(m - visee(z, inst)) / 12 * 3 + (m % 12 === pref ? 0 : 4) + (hors ? PENALITE_HORS : 0) + (pr != null ? Math.abs(m - pr) * 0.6 : 0) });
     }
     return liste.sort((a, b) => a.cout - b.cout || a.m - b.m).map(x => x.m);
   });
@@ -79,3 +84,18 @@ export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS
   for (const [m, i] of propriétaire) affecte[i] = m;
   return zones.map(({ inst }, i) => affecte[i] === null ? null : { inst, m: affecte[i] }).filter(Boolean).sort((a, b) => a.m - b.m);
 }
+
+// Les couleurs d'orchestre (enseignant) : la répartition des registres par famille, à la manière de quelques compositeurs.
+// Ce sont des approximations pédagogiques du style, pas une analyse des partitions. `decal` : demi-tons ajoutés à la hauteur visée de chaque famille.
+const decalParFamille = t => i => t[i.fam] || 0;
+export const COULEURS = {
+  neutre: { nom: "Neutre : la disposition choisie", decal: null },
+  ravel: { nom: "À la Ravel : bois aigus, cordes claires, couleurs étagées", decal: decalParFamille({ bois: 7, percussions: 12 }) },
+  mahler: { nom: "À la Mahler : grand écart, cordes graves et cuivres aigus", decal: decalParFamille({ cordes: -12, cuivres: 12 }) },
+  debussy: { nom: "À la Debussy : transparence, superpositions de quintes", decal: decalParFamille({ cordes: 5, bois: 5, cuivres: -5 }) },
+  mozart: { nom: "À la Mozart : équilibre, bois et cuivres au médium", decal: decalParFamille({ cuivres: -5 }) },
+  beethoven: { nom: "À la Beethoven : fond plein, basses fortes", decal: decalParFamille({ cordes: -7, cuivres: -12, percussions: -12 }) },
+  brahms: { nom: "À la Brahms : médium épais, voix intermédiaires", decal: decalParFamille({ cordes: -5, percussions: -5 }) },
+};
+// Le décalage d'une couleur, ou null pour la disposition seule.
+export function decalDe(couleur) { return (COULEURS[couleur] || COULEURS.neutre).decal; }

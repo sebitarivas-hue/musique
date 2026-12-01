@@ -3,10 +3,10 @@
 // d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
 // joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
 // au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
-import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=4686d75904";
-import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=4686d75904";
-import { voicerCadence } from "./cadences.js?v=4686d75904";
-import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=4686d75904";
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=859340e343";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=859340e343";
+import { voicerCadence } from "./cadences.js?v=859340e343";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=859340e343";
 
 // Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
 export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
@@ -33,7 +33,7 @@ export function pisteRoulement(i, debuts, duree, roul) {
 // Renvoie { L, retard, accords, pistes }. Chaque piste : { meta (l'instrument de l'écran, pour la place et le niveau), inst (le son), ev, filtre }.
 // Le tampon d'une cadence dure L = nombre d'accords × T ; les décalages d'entrée (retard) s'ajoutent à la fin d'une lecture unique.
 export function planifierCadence(o) {
-  const T = o.T, v = voicerCadence(o.instruments, o.cadence, undefined, o.disposition);
+  const T = o.T, v = voicerCadence(o.instruments, o.cadence, undefined, o.disposition, o.decal || null);
   const d0 = id => o.dec.get(id) || 0, retard = Math.max(0, ...o.dec.values());
   // Les deux sens de la cascade, à ne pas mélanger :
   //  harmonie : l'accord se construit. Chaque section entre à son décalage sur le premier accord, puis la cadence joue ensemble (pas de décalage ensuite).
@@ -48,7 +48,7 @@ export function planifierCadence(o) {
     let mot = x.motif; if (o.cascadeType === "imitation" && mot === "tenu") mot = "arpege";   // le canon reprend un dessin, pas une note tenue
     if (o.roul && ROULEMENTS_RECONSTITUES.includes(p.inst.id)) e.push(...roulement(t0, fin, p.m));
     else if (mot === "tenu") { const a = x.art(fin); e.push({ t: t0, duree: a.duree, notes: [p.m], vitesse: 1 }); }
-    else if (mot === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, fin, o.pulse, x.ratio));
+    else if (mot === "arpege") e.push(...arpege(p.inst, acc.accord.classes, t0, fin, o.pulse, x.ratio, o.forme || "alterne"));
     else e.push(...evenementsMotif(mot, t0, fin, p.m, o.pulse, x.ratio));
   }));
   const pistes = [...parIns.values()].map(q => { const x = X(q.inst); return { meta: q.inst, inst: q.inst, ev: appliquerNuance(q.ev, x.nuance), filtre: x.filtre }; });
