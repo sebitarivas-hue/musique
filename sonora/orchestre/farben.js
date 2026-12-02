@@ -2,7 +2,7 @@
 // Idée de Schoenberg (Farben, cinquième pièce pour orchestre, op. 16, 1909) : une même hauteur change de couleur quand
 // le timbre passe d'une famille à l'autre. Ici, la note ne bouge pas (ou très peu) : seule la nuance croisée change de famille.
 // Une famille qui s'éteint (decrescendo) et une famille qui s'allume (crescendo) jouent la note au même instant : l'oreille entend une couleur qui se transforme.
-import { INSTRUMENTS } from "./donnees.js?v=859340e343";
+import { INSTRUMENTS } from "./donnees.js?v=f16654efb0";
 
 // L'instrument qui représente chaque famille dans ce jeu (son registre couvre les hauteurs utilisées).
 export const FARBEN_INSTRUMENT = { cordes: "violons1", bois: "hautbois", cuivres: "cors" };

@@ -3,7 +3,7 @@
 // Règles : chaque instrument reçoit une note de l'accord dans sa propre zone jouable ; deux instruments ne jouent jamais la même hauteur (unisson interdit) ;
 // la basse joue la fondamentale quand elle le peut, et les autres notes se répartissent dans l'ordre indiqué par l'accord.
 // Le placement est un appariement complet (Kuhn) : un instrument ne perd sa note que si aucun placement sans unisson n'existe pour tous.
-import { jouables } from "./donnees.js?v=859340e343";
+import { jouables } from "./donnees.js?v=f16654efb0";
 
 // Les accords : classes de hauteur (0 = do), fondamentale en tête, puis l'ordre de répartition du grave à l'aigu.
 export const ACCORDS = {
@@ -90,12 +90,12 @@ export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS
 const decalParFamille = t => i => t[i.fam] || 0;
 export const COULEURS = {
   neutre: { nom: "Neutre : la disposition choisie", decal: null },
-  ravel: { nom: "À la Ravel : bois aigus, cordes claires, couleurs étagées", decal: decalParFamille({ bois: 7, percussions: 12 }) },
-  mahler: { nom: "À la Mahler : grand écart, cordes graves et cuivres aigus", decal: decalParFamille({ cordes: -12, cuivres: 12 }) },
-  debussy: { nom: "À la Debussy : transparence, superpositions de quintes", decal: decalParFamille({ cordes: 5, bois: 5, cuivres: -5 }) },
-  mozart: { nom: "À la Mozart : équilibre, bois et cuivres au médium", decal: decalParFamille({ cuivres: -5 }) },
-  beethoven: { nom: "À la Beethoven : fond plein, basses fortes", decal: decalParFamille({ cordes: -7, cuivres: -12, percussions: -12 }) },
-  brahms: { nom: "À la Brahms : médium épais, voix intermédiaires", decal: decalParFamille({ cordes: -5, percussions: -5 }) },
+  ravel: { nom: "À la Ravel : bois très aigus, cordes médianes, couleurs étagées", decal: decalParFamille({ bois: 12, cordes: 5 }) },
+  mahler: { nom: "À la Mahler : grand écart, cordes très graves et cuivres aigus", decal: decalParFamille({ cordes: -12, cuivres: 12 }) },
+  debussy: { nom: "À la Debussy : cordes et bois en hauteur, cuivres en retrait", decal: decalParFamille({ cordes: 12, bois: 12, cuivres: -12 }) },
+  mozart: { nom: "À la Mozart : cuivres au médium, cordes et bois équilibrés", decal: decalParFamille({ cuivres: -12, cordes: -5 }) },
+  beethoven: { nom: "À la Beethoven : fond plein, cordes et cuivres graves", decal: decalParFamille({ cordes: -12, cuivres: -12 }) },
+  brahms: { nom: "À la Brahms : médium épais, cordes et cuivres graves", decal: decalParFamille({ cordes: -5, cuivres: -7 }) },
 };
 // Le décalage d'une couleur, ou null pour la disposition seule.
 export function decalDe(couleur) { return (COULEURS[couleur] || COULEURS.neutre).decal; }
