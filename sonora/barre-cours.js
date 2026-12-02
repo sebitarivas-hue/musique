@@ -15,6 +15,16 @@
   if (!origine) { try { const r = document.referrer && new URL(document.referrer); if (r && r.origin === location.origin && !/\/(sonora|atlas)\//.test(r.pathname)) { origine = { u: r.href, t: "", espace: /\/eleves\//.test(r.pathname) ? "eleves" : "prof" }; sessionStorage.setItem("cours:origine", JSON.stringify(origine)); } } catch (_) {} }
   const espace = (origine && origine.espace) || (() => { try { return localStorage.getItem("cours:espace"); } catch (_) { return null; } })();
   const base = espace === "prof" ? racine + "index.html" : espace === "eleves" ? racine + "eleves/index.html" : null;
+  // 02/12/2026 : quand un instrument ne se télécharge pas (réseau filtré, connexion coupée), la page le dit au lieu de rester muette ; un lien mène au test du son.
+  window.addEventListener("sons-indisponibles", () => {
+    if (document.getElementById("sons-ko")) return;
+    const d = document.createElement("div"); d.id = "sons-ko"; d.setAttribute("role", "alert");
+    d.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:560px;margin:0 auto;padding:14px 16px;border-radius:12px;background:#11110f;color:#f0efe8;border:2px solid #d6ff00;font:500 15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)";
+    const test = (base || racine + "eleves/index.html") + "#son-test";
+    d.innerHTML = '<span style="display:block;color:#d6ff00;margin-bottom:4px">Le son ne se télécharge pas</span>Les sons des instruments n\'arrivent pas sur cet appareil : la connexion est coupée, ou le réseau les bloque. Recharge la page ; si ça continue, essaie avec une autre connexion. '
+      + '<a href="' + test + '" style="color:#d6ff00">Tester le son</a> <button type="button" style="margin-left:8px;background:none;border:1px solid #f0efe8;color:#f0efe8;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer">Fermer</button>';
+    d.querySelector("button").onclick = () => d.remove(); document.body.appendChild(d);
+  });
   // Chaque classe a ses outils (03/11/2026) : un élève dont la classe est plus petite que celle de l'outil est ramené au Labo. Le professeur et les adresses sans classe connue ne sont pas touchés.
   { const MIN = { science: "4e", studio: "6e", library: "5e", academy: "6e", code: "4e", synthe: "4e" }, I = { "6e": 0, "5e": 1, "4e": 2, "3e": 3 }, outil = (location.pathname.match(/\/sonora\/(science|studio|library|academy|code|synthe)\//) || [])[1];
     let classe = ""; try { classe = localStorage.getItem("classe") || ""; } catch (_) {}
