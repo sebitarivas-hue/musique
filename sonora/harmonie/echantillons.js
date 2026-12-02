@@ -100,16 +100,22 @@ export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
     const cat = await catalogue(base);
     if (!cat) { delete CACHE.instruments[nomBanque]; return []; }   // catalogue injoignable : rien n'est gardé, on réessaie au prochain son
     const entrees = cat.filter(e => e.i === nomBanque);
-    const L = await Promise.all(entrees.map(async e => {
+    // 02/12/2026 (sons muets signalés sur Android et Ordival) : un fichier qui échoue est retenté une fois ; les MP3 sont décodés par groupes de 8,
+    // pas tous à la fois (moins de mémoire à l'instant du décodage sur un téléphone modeste) ; un instrument qui ne charge rien est signalé à la page.
+    const telecharger = async url => { for (let essai = 0; essai < 2; essai++) { try { const r = await fetch(url); if (r.ok) return await r.arrayBuffer(); } catch (_) {} await new Promise(ok => setTimeout(ok, 400)); } throw new Error("mp3"); };
+    const un = async e => {
       try {
-        const b = await (await fetch(`${base}${e.id}.mp3`)).arrayBuffer();
+        const b = await telecharger(`${base}${e.id}.mp3`);
         const dec = decodeur(ctx), buf = await new Promise((ok, ko) => { const p = dec.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); });
         const canal = buf.getChannelData(0); let m = 0; for (let i = 0; i < canal.length; i++) m = Math.max(m, Math.abs(canal[i]));
         let o = 0; while (o < canal.length && Math.abs(canal[o]) < m * 0.003) o++; // le silence du début (retard du codeur MP3) est sauté
         return { id: e.id, f: e.f, canal, sr: buf.sampleRate, off: o / buf.sampleRate, a: e.a, b: e.b, c: e.c };
       } catch (err) { return null; }
-    }));
+    };
+    const L = [];
+    for (let i = 0; i < entrees.length; i += 8) L.push(...await Promise.all(entrees.slice(i, i + 8).map(un)));
     const ok = L.filter(Boolean);
+    if (entrees.length && !ok.length && typeof window !== "undefined" && window.dispatchEvent) { try { window.dispatchEvent(new CustomEvent("sons-indisponibles", { detail: { instrument: nomBanque } })); } catch (_) {} }
     if (ok.length < entrees.length) delete CACHE.instruments[nomBanque];   // un fichier manquant : on réessaie au prochain son
     return ok.sort((x, y) => x.f - y.f);
   };
