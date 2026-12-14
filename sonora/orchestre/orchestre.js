@@ -1,21 +1,21 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=b7147eab24";
-import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=b7147eab24";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=b7147eab24";
-import { EXEMPLES } from "./exemples.js?v=b7147eab24";
-import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=b7147eab24";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=b7147eab24";
-import { CADENCES, voicerCadence } from "./cadences.js?v=b7147eab24";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=b7147eab24";
-import { monterTimbres } from "./timbres.js?v=b7147eab24";
-import { monterFugue } from "./fugue.js?v=b7147eab24";
-import { monterBritten } from "./britten.js?v=b7147eab24";
-import { monterVariations } from "./variations.js?v=b7147eab24";
-import { svgIcone, dessin } from "./icones.js?v=b7147eab24";
-import { PHOTOS } from "./photos.js?v=b7147eab24";
-import { FICHES } from "./fiches.js?v=b7147eab24";
-import { lignesSituer } from "./registres.js?v=b7147eab24";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=a574d1ad36";
+import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=a574d1ad36";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=a574d1ad36";
+import { EXEMPLES } from "./exemples.js?v=a574d1ad36";
+import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=a574d1ad36";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=a574d1ad36";
+import { CADENCES, voicerCadence } from "./cadences.js?v=a574d1ad36";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=a574d1ad36";
+import { monterTimbres } from "./timbres.js?v=a574d1ad36";
+import { monterFugue } from "./fugue.js?v=a574d1ad36";
+import { monterBritten } from "./britten.js?v=a574d1ad36";
+import { monterVariations } from "./variations.js?v=a574d1ad36";
+import { svgIcone, dessin } from "./icones.js?v=a574d1ad36";
+import { PHOTOS } from "./photos.js?v=a574d1ad36";
+import { FICHES } from "./fiches.js?v=a574d1ad36";
+import { lignesSituer } from "./registres.js?v=a574d1ad36";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

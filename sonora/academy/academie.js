@@ -1,11 +1,11 @@
 // SONORA Academy : leçons, exercices corrigés sur le son produit. La progression reste dans le navigateur (aucun compte, rien n'est envoyé).
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=b7147eab24";
-import { Editeur } from "../studio/editeur.js?v=b7147eab24";
-import { UNITES, LECONS, parId } from "./parcours.js?v=b7147eab24";
-import { verifier } from "./correcteur.js?v=b7147eab24";
-import { preparer } from "../science/executeur.js?v=b7147eab24";
-import { heros, etatBouton } from "../studio/heros.js?v=b7147eab24";
-import { dessinerOscillo } from "../studio/visuels.js?v=b7147eab24";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=a574d1ad36";
+import { Editeur } from "../studio/editeur.js?v=a574d1ad36";
+import { UNITES, LECONS, parId } from "./parcours.js?v=a574d1ad36";
+import { verifier } from "./correcteur.js?v=a574d1ad36";
+import { preparer } from "../science/executeur.js?v=a574d1ad36";
+import { heros, etatBouton } from "../studio/heros.js?v=a574d1ad36";
+import { dessinerOscillo } from "../studio/visuels.js?v=a574d1ad36";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
