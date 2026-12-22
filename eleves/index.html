@@ -1970,6 +1970,8 @@ body.nuit-rev{background:#0c1322}
 .ly-q { font: 700 clamp(1.3rem, 3.6vw, 1.9rem)/1.2 var(--f-titre); margin: 16px 0 6px; padding-left: 14px; border-left: 8px solid var(--c); }
 .ly-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 8px 0; } .ly-duo > div { border: 2px solid #11110F; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .ly-res { list-style: none; margin: 8px 0 0; padding: 0; } .ly-res li { border-top: 1px solid #11110F; padding: 9px 0; display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; align-items: baseline; } .ly-res .g { font: 500 12px/1.3 var(--f-mono); color: #4B4A44; }
+.ly-cit { margin: 14px 0; padding: 12px 16px; border: 2px solid #11110F; } .ly-cit p { margin: 0 0 8px; } .ly-cit footer { font-size: .9rem; }
+.ly-theorie > p + p { margin-top: 10px; } .ly-theorie > .tbl { margin-top: 12px; }
 .ly-exo { border-left: 8px solid var(--c); padding: 4px 0 4px 14px; margin-top: 14px; } .ly-theorie .fig svg { max-width: 640px; }
 .ly-manque { border: 2px dashed #11110F; padding: 10px 14px; margin-top: 16px; }
 .pg-niv { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 10px; } .pg-niv section { border: 1px solid #11110F; border-top: 8px solid var(--c); padding: 12px 14px; } .pg-niv h3 { margin: 0 0 6px; font: 800 1.5rem/1 var(--f-titre); } .pg-niv ol, .pg-niv ul { margin: 6px 0 0; padding-left: 1.2em; } .pg-niv li { margin: 5px 0; line-height: 1.35; } .pg-niv h4 { margin: 12px 0 2px; font: 700 .98rem/1.25 var(--f-titre); }
@@ -2655,6 +2657,13 @@ const lyCol = ([, t, h]) => profOuvert() ? `<a href="${h}">${insec(t)}</a>` : `<
 const lyTh = id => `<a href="#lycee-${id}">${insec(THM(id).titre)}</a>`;
 const LY_NAV = [["lycee", "Lycée"], ["lycee-oeuvres", "Œuvres du bac"], ["lycee-thematiques", "Thématiques"], ["lycee-option", "Option"], ["lycee-projets", "Méthodes et projets"], ["programme", "Tout le programme"], ["programme-ressources", "Ressources par niveau"]];
 const lyPage = (v, titre, lead, corps) => `${head(v.startsWith("programme") ? "De la 6e à la terminale" : "Lycée", titre, lead)}<div class="ly"><nav class="ly-nav" aria-label="Lycée et programme">${LY_NAV.map(([h, t]) => `<a href="#${h}"${h === v ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${corps}</div>`;
+/* Une partie de dossier (outils/dossiers_lycee.py) : savoirs, citations, tableau, écoutes, image, exercice, sources. */
+const lyDossier = (d, prof) => `<section class="ly-theorie"><h2 class="sec">${insec(d.titre)}</h2>${(d.p || []).map(x => `<p>${insec(x)}</p>`).join("")}
+    ${(d.cit || []).map(([x, s, u]) => `<blockquote class="ly-cit"><p>« ${insec(x)} »</p><footer><a href="${esc(u)}" target="_blank" rel="noopener">${insec(s)}</a></footer></blockquote>`).join("")}
+    ${d.table ? `<div class="tbl"><table class="voc"><thead><tr>${d.table[0].map(x => `<th scope="col">${insec(x)}</th>`).join("")}</tr></thead><tbody>${d.table[1].map(l => `<tr>${l.map((x, i) => i ? `<td>${insec(x)}</td>` : `<th scope="row">${insec(x)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+    ${d.img ? galerieHtml(d.img) : ""}${(d.ecoutes || []).length ? `<div class="ly-duo">${d.ecoutes.map(([l, q, n]) => `<div><b>${insec(l)}</b>${ecoute("Écouter", q)}<span>${insec(n)}</span></div>`).join("")}</div>` : ""}
+    ${d.exo ? `<p class="ly-exo"><b>À faire.</b> ${insec(d.exo)}</p>` : ""}${prof && d.prof ? `<p class="small"><b>Pour l'enseignant.</b> ${insec(d.prof)}</p>` : ""}
+    ${(d.sources || []).length ? `<p class="small">Sources : ${d.sources.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${insec(l)}</a>`).join(" ; ")}</p>` : ""}</section>`;
 function vueLycee(v) {
   const P = PG(), s = v.slice(5), prof = profOuvert();
   if (!s) return lyPage(v, "Musique au lycée", "La spécialité et l'option : les œuvres de l'année, les grandes questions, les projets.", `<div class="ly-portes">
@@ -2670,6 +2679,7 @@ function vueLycee(v) {
     <h2 class="sec">Les notions</h2><div class="chips">${t.notions.map(n => `<span class="tag">${esc(n)}</span>`).join("")}</div>
     ${t.texte.length ? `<h2 class="sec">À savoir</h2><ul class="plain">${t.texte.map(([a, b]) => `<li><b>${insec(a)}.</b> ${insec(b)}</li>`).join("")}</ul>` : ""}
     ${(t.theorie || []).map(([a, L, ex, svg, parts, c]) => `<section class="ly-theorie"><h2 class="sec">${insec(a)}</h2><p class="small">L'œuvre s'écoute au collège, ${c[0]} : ${lyCol(c)}. La théorie se fait ici.</p><ul class="plain">${L.map(x => `<li>${insec(x)}</li>`).join("")}</ul>${svg && D.svgs[svg] ? `<figure class="fig">${D.svgs[svg]}</figure>` : ""}${parts.map(partitionHtml).join("")}<p class="ly-exo"><b>À faire.</b> ${insec(ex)}</p></section>`).join("")}
+    ${(t.dossier || []).map(d => lyDossier(d, prof)).join("")}
     <h2 class="sec">Comparer deux écoutes</h2><div class="ly-duo">${t.ecoute[0].map((o, j) => `<div><b>${"AB"[j]}. ${insec(o)}</b>${!/^(Une? |La même|Le titre)/.test(o) ? ecoute("Écouter", o) : ""}</div>`).join("")}</div><p>${insec(t.ecoute[1])}</p><p><a class="chip" href="#lycee-projets">La méthode du commentaire comparé</a></p>
     <h2 class="sec">Créer</h2><p>${insec(t.creer)}</p>
     <h2 class="sec">Les ressources</h2>${lyRes(t.ressources)}
