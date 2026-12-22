@@ -6,8 +6,8 @@
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
- "background_color": "#22364d",
- "theme_color": "#22364d",
+ "background_color": "#11110F",
+ "theme_color": "#11110F",
  "description": "Cours d'éducation musicale de la 6e à la 3e : séances, évaluations, fiches de notions.",
  "icons": [
   {
