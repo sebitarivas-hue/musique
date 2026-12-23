@@ -2,13 +2,14 @@
  "name": "Éducation musicale, Sebastian Rivas",
  "short_name": "Musique",
  "lang": "fr",
- "start_url": "index.html",
+ "id": "/index.html",
+ "start_url": "index.html#semaine",
  "scope": "./",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#11110F",
  "theme_color": "#11110F",
- "description": "Cours d'éducation musicale de la 6e à la 3e : séances, évaluations, fiches de notions.",
+ "description": "Cours d'éducation musicale de la 6e à la terminale : séances, évaluations, fiches de notions.",
  "icons": [
   {
    "src": "icon-192.png",
