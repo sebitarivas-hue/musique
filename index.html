@@ -13,6 +13,54 @@
 <meta name="apple-mobile-web-app-title" content="Musique">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
+<script>/* Le changement d'adresse (23/12/2026) : à la première visite sur sonora-musica.com, l'appareil va chercher ce qu'il avait enregistré à l'ancienne adresse
+   (page outils/transfert/ancienne_adresse.html, gardée là-bas), puis revient. Partout ailleurs, ce script ne fait rien. Rien ne passe par un serveur. */
+(function () {
+  var ANCIEN = "https://sebitarivas-hue.github.io/cm2-kpop/transfert-musique.html", L = location;
+  if (L.hostname !== "sonora-musica.com" || window.top !== window) return;
+  /* http et https rangent leurs données séparément : on passe en https avant tout, dès que le certificat répond. */
+  if (L.protocol === "http:") { fetch("https://" + L.host + "/icon-180.png", { mode: "no-cors", cache: "no-store" }).then(function () { L.replace("https:" + L.href.slice(5)); }).catch(function () {}); return; }
+  var ls = window.localStorage, ss = window.sessionStorage, lire = function (s, k) { try { return s.getItem(k); } catch (_) { return null; } };
+  var ranger = function (o) { var garde = 0; Object.keys(o).forEach(function (k) { if (typeof o[k] !== "string" || k === "transfert") return; var a = lire(ls, k); if (a === o[k]) return; if (a === null) ls.setItem(k, o[k]); else if (k === "jeu") ls.setItem("jeu-transfert", o[k]); else if (k.indexOf("saisie-") === 0) garde++; }); return garde; };
+  var depart = lire(ss, "transfert-aller"), m = /^#recup=([\w-]+)$/.exec(L.hash);
+  if (/^#recup=/.test(L.hash)) {
+    history.replaceState(null, "", L.pathname + L.search + (depart && depart !== "-" ? depart : ""));
+    /* Un lien fabriqué par quelqu'un d'autre ne peut rien écrire : il faut que cet onglet soit parti d'ici. */
+    if (m && depart !== null) try {
+      var t = atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), b = Uint8Array.from(t, function (c) { return c.charCodeAt(0); }), o = JSON.parse(new TextDecoder().decode(b));
+      ranger(o.cles || {}); ls.setItem("transfert", JSON.stringify({ fait: Date.now(), reste: o.reste || {} })); ss.removeItem("transfert-aller");
+    } catch (_) {}
+  } else if (depart === null && lire(ls, "transfert") === null) {
+    fetch(ANCIEN, { cache: "no-store" }).then(function (r) { if (!r.ok) return; ss.setItem("transfert-aller", L.hash || "-"); L.replace(ANCIEN + "?p=" + encodeURIComponent(L.pathname)); }).catch(function () {});
+  }
+  /* Ce qui demande un clic : les évaluations (noms d'élèves) et les projets de Pistes (leurs sons peuvent être lourds). */
+  var etat = null; try { etat = JSON.parse(lire(ls, "transfert") || "null"); } catch (_) {}
+  var r = etat && etat.reste; if (!r || !(r.notes || r.projets || r.gros) || lire(ss, "transfert-plus-tard")) return;
+  var base = function () { return new Promise(function (ok, ko) { var q = indexedDB.open("sonora-pistes", 1); q.onupgradeneeded = function () { ["projets", "sons"].forEach(function (s) { if (!q.result.objectStoreNames.contains(s)) q.result.createObjectStore(s); }); }; q.onsuccess = function () { ok(q.result); }; q.onerror = function () { ko(q.error); }; }); };
+  var poser = function (d, st, k, v) { return new Promise(function (ok, ko) { var t = d.transaction(st, "readwrite"), s = t.objectStore(st), g = s.get(k); g.onsuccess = function () { var a = g.result;
+    if (a === undefined) s.put(v, k); else if ((k === "liste" || k === "corbeille") && Array.isArray(a) && Array.isArray(v)) s.put(a.concat(v.filter(function (x) { return !a.some(function (y) { return y.id === x.id; }); })), k); };
+    t.oncomplete = ok; t.onerror = t.onabort = function () { ko(t.error); }; }); };
+  document.addEventListener("DOMContentLoaded", function () {
+    var quoi = [r.notes ? "tes évaluations" : "", r.projets ? "tes projets de Pistes" : "", r.gros ? "tes travaux SONORA" : ""].filter(Boolean).join(" et "), z = document.createElement("div");
+    z.id = "transfert"; z.setAttribute("role", "status"); z.style.cssText = "position:fixed;left:12px;right:12px;top:12px;z-index:99999;max-width:560px;margin:auto;background:#111;color:#fff;border:2px solid #d8ff00;padding:14px 16px;font:16px/1.4 system-ui,sans-serif";
+    z.innerHTML = '<p style="margin:0 0 10px"></p><button type="button" style="font:inherit;font-weight:700;min-height:44px;padding:8px 14px;background:#d8ff00;color:#111;border:0;margin-right:8px">Récupérer</button><button type="button" style="font:inherit;min-height:44px;padding:8px 14px;background:none;color:#fff;border:1px solid #fff">Plus tard</button>';
+    var p = z.firstChild, B = z.querySelectorAll("button"), dire = function (t) { p.textContent = t; }; dire("Le site a changé d'adresse. Il reste à récupérer " + quoi + ".");
+    B[1].onclick = function () { ss.setItem("transfert-plus-tard", "1"); z.remove(); };
+    B[0].onclick = function () {
+      var w = window.open(ANCIEN + "?tout=1", "transfert"), file = Promise.resolve(), db = null, garde = 0, fini = false; if (!w) return dire("Le navigateur a bloqué la fenêtre : autorise-la, puis recommence.");
+      B[0].disabled = true; dire("Transfert en cours…");
+      var rate = function (e) { if (fini) return; fini = true; window.removeEventListener("message", ecoute); B[0].disabled = false; dire("Le transfert n'a pas marché (" + e + "). Rien n'est perdu : réessaie."); };
+      var ecoute = function (e) { if (e.origin !== new URL(ANCIEN).origin || e.source !== w || !e.data || e.data.transfert !== 1) return; var x = e.data;
+        file = file.then(async function () { if (fini) return; if (x.type === "erreur") throw new Error(x.message); if (x.type === "cles") garde = ranger(x.cles || {});
+          if (x.type === "pistes" && (x.magasin === "sons" || x.magasin === "projets")) { db = db || await base(); await poser(db, x.magasin, x.cle, x.valeur); }
+          if (x.type === "fin") { fini = true; if (db) db.close(); window.removeEventListener("message", ecoute); ls.setItem("transfert", JSON.stringify({ fait: Date.now(), reste: {} })); try { w.close(); } catch (_) {}
+            dire(garde ? "C'est récupéré, sauf des évaluations déjà saisies ici : elles n'ont pas été remplacées." : "C'est récupéré."); B[0].disabled = false; B[0].textContent = "Continuer"; B[0].onclick = function () { L.reload(); }; B[1].remove(); } }).catch(function (e) { rate(e && e.message || e); }); };
+      window.addEventListener("message", ecoute); var v = setInterval(function () { if (fini) return clearInterval(v); if (w.closed) { clearInterval(v); file.then(function () { rate("fenêtre fermée"); }); } }, 800);
+    };
+    document.body.appendChild(z);
+  });
+})();
+</script>
 <script>/* L'apparence du site (SIGNAL) est posée avant tout affichage : sinon l'ancienne, bleue et or, se voit pendant le chargement (retour de Sébastien, 22/12/2026).
    L'ancien réglage « signal » n'est plus lu : un appareil resté sur l'ancienne apparence revient à SIGNAL. */
 (function () { var a = "signal"; try { if (/[?&]classique\b/.test(location.search)) localStorage.setItem("apparence", "classique"); else if (/[?&]signal\b/.test(location.search)) localStorage.removeItem("apparence"); a = localStorage.getItem("apparence") || a; } catch (e) {} if (a !== "classique") document.documentElement.classList.add("signal"); })();</script>
@@ -5129,6 +5177,8 @@ const SAUV = (() => {
 })();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") SAUV.copierMaintenant(); });
 window.addEventListener("pagehide", () => SAUV.copierMaintenant());
+/* Le parcours ramené de l'ancienne adresse quand il y en avait déjà un ici (outils/transfert/) : on fusionne, on ne remplace pas. */
+try { const v = localStorage.getItem("jeu-transfert"); if (v) { localStorage.setItem("jeu", JSON.stringify(SAUV.fusion(JSON.parse(localStorage.getItem("jeu") || "null"), JSON.parse(v)))); localStorage.removeItem("jeu-transfert"); PARC = null; SAUV.copier(); } } catch (_) {}
 SAUV.restaurer().then(ok => { if (ok) { try { majPuce(); } catch (_) {} if (/^#parcours/.test(location.hash)) rendre(); } });
 /* SONORA et l'Atlas ajoutent aussi des points (sonora/barre-cours.js) : si un autre onglet les change, on relit au lieu d'écraser. */
 window.addEventListener("storage", e => { if (e.key === "jeu") PARC = null; });
