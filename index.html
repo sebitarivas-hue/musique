@@ -7008,9 +7008,9 @@ function rendre() {
   if (fermeEleve()) { document.body.classList.add("sans-recherche"); FERME_ETAT = true; document.body.classList.add("porte"); sansJeu(); toutArreter(); barre("semaine"); menu(""); app.innerHTML = vueFerme(); window.scrollTo(0, 0); return; }
   FERME_ETAT = false;
   /* Tant qu'une porte (code de classe ou code du professeur) est fermée, les menus sont cachés : ils ne mèneraient qu'à la porte. */
-  document.body.classList.toggle("porte", !!((D.eleves && D.codes && !CLASSE_OK && !classeOk()) || (D.prof && D.code && !PROF_OK && get("prof-ok", "") !== D.code && !/^#(monde|faust|fiche)/.test(location.hash)))); if (document.body.classList.contains("porte")) sansJeu();
+  document.body.classList.toggle("porte", !!((D.eleves && D.codes && !CLASSE_OK && !classeOk() && !/^#(monde|faust|fiche)/.test(location.hash)) || (D.prof && D.code && !PROF_OK && get("prof-ok", "") !== D.code && !/^#(monde|faust|fiche)/.test(location.hash)))); if (document.body.classList.contains("porte")) sansJeu();
   document.body.classList.toggle("vue-programme", !!D.programme && location.hash === "#programme");
-  if (D.eleves && D.codes && !CLASSE_OK && !classeOk()) {
+  if (D.eleves && D.codes && !CLASSE_OK && !classeOk() && !/^#(monde|faust|fiche)/.test(location.hash)) {
     barre("semaine"); menu(""); app.innerHTML = vueClasse(); window.scrollTo(0, 0);
     const f = document.getElementById("f-classe"), choix = () => (f.querySelector("input[name=classe]:checked") || {}).value;
     f.querySelectorAll(".pick-b").forEach(l => l.onclick = () => setTimeout(() => f.querySelectorAll(".pick-b").forEach(x => x.setAttribute("aria-pressed", String(x.querySelector("input").checked))), 0)); f.querySelectorAll(".pick-b").forEach(x => x.setAttribute("aria-pressed", String(x.querySelector("input").checked)));
@@ -7109,6 +7109,7 @@ function rendre() {
   else if ((m = v.match(/^option-(\w+)-(\d{4})$/)) && D.niveaux[m[1]] && semOpt(m[1], m[2])) { app.innerHTML = vueOption(m[1], semOpt(m[1], m[2])); tab = "cours"; }
   else if ((m = v.match(/^proj-option-(\w+)-(\d{4})$/)) && D.niveaux[m[1]] && semOpt(m[1], m[2])) { const sm = semOpt(m[1], m[2]); app.innerHTML = vueOption(m[1], sm); tab = "cours"; ouvrirProj(diaposOption(m[1], sm), `${m[1]}, cours 2 : ${optionDe(m[1], sm).court}`, `option-${m[1]}-${m[2]}`, D.couleurs[m[1]]); }
   else if (/^semaine-\d+$/.test(v)) app.innerHTML = vueSemaine(+v.split("-")[1]);
+  else if (D.eleves && (m = v.match(/^proj-(\w+)-(\d+)-(\d+)$/)) && reelleDe(m[1], +m[2], +m[3])) { location.replace("#seance-" + v.slice(5)); return; }   /* le diaporama reste chez le professeur : l'élève retrouve sa page de séance */
   else if (/^proj-\w+-\d+-\d+$/.test(v) && D.niveaux[v.split("-")[1]]) { const [, k, a, b] = v.split("-"); app.innerHTML = vueSeance(k, +a, +b); tab = "cours"; ouvrirProj(diaposSeance(k, +a, +b), `${k}, séquence ${a}, séance ${b}`, `seance-${k}-${a}-${b}`, D.couleurs[k]); PROJ.fils = filsDe(k, +a, +b); dessinerProj(); }
   else if (v === "seance-accueil") { app.innerHTML = vueAccueil(); tab = "cours"; }
   else if ((m = v.match(/^fete-(\d{4})$/)) && semFete(m[1])) { app.innerHTML = vueFete(semFete(m[1])); tab = "semaine"; }
