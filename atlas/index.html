@@ -554,7 +554,7 @@ const passe = id => (D.passerelles || []).find(p => p.id === id);
 function uneHtml(apresVisuel = "") {
   const porte = (href, titre, texte, liens) => `<div class="porte"><a href="${href}"><b>${titre}<span aria-hidden="true">&#8599;</span></b><span>${texte}</span></a><ul>${liens.map(([h, n]) => `<li><a href="${h}">${n}</a></li>`).join("")}</ul></div>`;
   return `<section class="une" aria-labelledby="une-titre">
-   <p class="une-kicker">Sebastian Rivas, professeur d'éducation musicale, Cours du Sacré-Cœur, Ablon-sur-Seine, 2026-2027</p>
+   <p class="une-kicker">Sebastian Rivas, compositeur et professeur d'éducation musicale</p>
    <h1 id="une-titre">Atlas <span class="l2">des musiques</span></h1>
    <p class="une-texte">Un voyage à travers les musiques du monde, les artistes, les œuvres et les cultures.</p>
    <figure class="une-image"><img src="images/accueil-voix.webp" width="556" height="320" alt="Illustration : une chanteuse de profil, sur un disque rouge."></figure>

@@ -14,7 +14,7 @@
   const ORDRE = ["Cours", "Fiche", "Jeu", "Laboratoire", "SONORA", "Atlas", "Monde", "Chorale", "Tutoriel"];
   const NOMS = { Cours: "Dans le cours", Fiche: "Fiches de notions", Jeu: "Jeux", Laboratoire: "Laboratoire de programmation", SONORA: "SONORA, les outils du son", Atlas: "Atlas des musiques", Monde: "Musiques du monde", Chorale: "Chorale", Tutoriel: "Vidéos tutoriels" };
   let INDEX = null, charge = null, ouvert = false, choix = -1, liens = [];
-  const adresse = a => a.charAt(0) === "#" ? racine + (espace() === "eleves" ? "eleves/" : "") + "index.html" + a : racine + a;
+  const adresse = a => a.charAt(0) === "#" ? racine + (espace() === "eleves" ? "eleves/index.html" : window.COFFRE_CLE ? "prof.html" : "index.html") + a : racine + a;
   const charger = () => charge || (charge = fetch((dossier || racine) + "recherche.json").then(r => r.json()).then(j => { INDEX = j.e.concat(window.RECHERCHE_PLUS || []);  /* RECHERCHE_PLUS : le lycée, dans l'espace enseignant déchiffré (outils/coffre.py) */ return INDEX; }).catch(e => { charge = null; throw e; }));
   const permis = x => { if (!x[5]) return true; if (espace() !== "eleves") return true; const c = classe(); if (!(c in I)) return true; return I[c] >= I[x[5]]; };
   const pourEleve = x => !(espace() === "eleves" && x[1] === "Cours" && /^#(seq|seance)-/.test(x[2]) && classe() in I && x[5] && x[5] !== classe());
