@@ -1538,5 +1538,6 @@ document.addEventListener("click", e => {
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-saut]"); if (!a) return; const c = document.getElementById(a.dataset.saut); if (c) { e.preventDefault(); if (c.tagName === "DETAILS") c.open = true; c.scrollIntoView({ block: "start" }); } });   // sauts dans la page (thèmes des trajets)
 brancherRecherche(); window.addEventListener("hashchange", rendre); rendre();
 </script>
+<script defer src="../neige.js?v=cabf498521"></script>
 </body>
 </html>
