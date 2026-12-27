@@ -95,3 +95,5 @@ html.ea-o { --papier: #F5F5E9; --noir: #11110F; --acide: #D6FF00; --rouge: #FF56
 .ea-o[data-outil=timbre] body.en-jeu .joueur { display: none; }
 .ea-o[data-outil=code] .params { grid-template-columns: minmax(110px, max-content) minmax(0, 420px); align-items: center; }
 .ea-o[data-outil=timbre] .tour span { color: #11110F; }
+/* Le menu qui reste en haut sur téléphone a un fond : le texte ne passe plus derrière les mots. */
+@media (max-width: 900px) { .ea-o[data-outil=atlas] header.haut nav { background: #F5F5E9; } }
