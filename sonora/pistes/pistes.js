@@ -1,36 +1,36 @@
 // SONORA Pistes : séquenceur audio. Les sons sont importés (glisser-déposer, sélecteur de fichiers), enregistrés au micro, ou rendus depuis la Library.
 // La lecture et l'export WAV construisent le même graphe Web Audio (construire) : ce que l'on entend est ce que l'on exporte.
-import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=5784668c2b";
-import * as Ed from "./editions.js?v=5784668c2b";
-import * as P from "./projet.js?v=5784668c2b";
-import * as TR from "./transport.js?v=5784668c2b";
-import { Stockage } from "./stockage.js?v=5784668c2b";
-import { creerBouton } from "./bouton.js?v=5784668c2b";
-import * as MI from "./midi.js?v=5784668c2b";
-import * as N from "./notes.js?v=5784668c2b";
-import { Rouleau } from "./rouleau.js?v=5784668c2b";
-import { PanneauPartition } from "./partition/panneau.js?v=5784668c2b";
-import { separer, NOMS_PARTIES } from "./separation.js?v=5784668c2b";
-import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=5784668c2b";
-import * as BM from "./batterie_midi.js?v=5784668c2b";
-import { detecterTempo, etirerCanaux } from "./tempo.js?v=5784668c2b";
-import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=5784668c2b";
-import * as INS from "./instruments.js?v=5784668c2b";
-import { lirePartition, depuisMusicXml } from "./musicxml.js?v=5784668c2b";
-import * as OMR from "./omr.js?v=5784668c2b";
-import { creerConsole } from "./console.js?v=5784668c2b";
-import { creerVueBlocs } from "./blocs-ui.js?v=5784668c2b";
-import { creerMaster } from "./master.js?v=5784668c2b";
-import { rendreSuiteEch } from "../harmonie/echantillons.js?v=5784668c2b";
-import * as MO from "./moteurs.js?v=5784668c2b";
-import { monterPanneaux } from "./panneaux.js?v=5784668c2b";
-import { monterNotions } from "./notions.js?v=5784668c2b";
-import { DEMOS } from "./demos.js?v=5784668c2b";
-import * as B from "./bibliotheque.js?v=5784668c2b";
-import { encoderWAV } from "../studio/wav.js?v=5784668c2b";
-import { ENTREES } from "../library/catalogue.js?v=5784668c2b";
-import { compiler } from "../src/index.js?v=5784668c2b";
-import { rendre } from "../src/rendu.js?v=5784668c2b";
+import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=1f1390c6fb";
+import * as Ed from "./editions.js?v=1f1390c6fb";
+import * as P from "./projet.js?v=1f1390c6fb";
+import * as TR from "./transport.js?v=1f1390c6fb";
+import { Stockage } from "./stockage.js?v=1f1390c6fb";
+import { creerBouton } from "./bouton.js?v=1f1390c6fb";
+import * as MI from "./midi.js?v=1f1390c6fb";
+import * as N from "./notes.js?v=1f1390c6fb";
+import { Rouleau } from "./rouleau.js?v=1f1390c6fb";
+import { PanneauPartition } from "./partition/panneau.js?v=1f1390c6fb";
+import { separer, NOMS_PARTIES } from "./separation.js?v=1f1390c6fb";
+import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=1f1390c6fb";
+import * as BM from "./batterie_midi.js?v=1f1390c6fb";
+import { detecterTempo, etirerCanaux } from "./tempo.js?v=1f1390c6fb";
+import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=1f1390c6fb";
+import * as INS from "./instruments.js?v=1f1390c6fb";
+import { lirePartition, depuisMusicXml } from "./musicxml.js?v=1f1390c6fb";
+import * as OMR from "./omr.js?v=1f1390c6fb";
+import { creerConsole } from "./console.js?v=1f1390c6fb";
+import { creerVueBlocs } from "./blocs-ui.js?v=1f1390c6fb";
+import { creerMaster } from "./master.js?v=1f1390c6fb";
+import { rendreSuiteEch } from "../harmonie/echantillons.js?v=1f1390c6fb";
+import * as MO from "./moteurs.js?v=1f1390c6fb";
+import { monterPanneaux } from "./panneaux.js?v=1f1390c6fb";
+import { monterNotions } from "./notions.js?v=1f1390c6fb";
+import { DEMOS } from "./demos.js?v=1f1390c6fb";
+import * as B from "./bibliotheque.js?v=1f1390c6fb";
+import { encoderWAV } from "../studio/wav.js?v=1f1390c6fb";
+import { ENTREES } from "../library/catalogue.js?v=1f1390c6fb";
+import { compiler } from "../src/index.js?v=1f1390c6fb";
+import { rendre } from "../src/rendu.js?v=1f1390c6fb";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -73,7 +73,7 @@ function reponseSalle(ctx, duree) {
 let FAUST = null, NREV = 0;
 async function usineReverb() {
   if (!FAUST) FAUST = (async () => {
-    const fw = await import("./faust/faustwasm.js?v=5784668c2b"), base = new URL("./faust/reverb/", import.meta.url);
+    const fw = await import("./faust/faustwasm.js?v=1f1390c6fb"), base = new URL("./faust/reverb/", import.meta.url);
     const json = await (await fetch(new URL("dsp-meta.json", base))).text(), module = await WebAssembly.compile(await (await fetch(new URL("dsp-module.wasm", base))).arrayBuffer());
     const adresses = {}; (function w(l) { for (const i of l) i.items ? w(i.items) : (adresses[i.shortname || i.label] = i.address); })(JSON.parse(json).ui);
     return { fw, fac: { module, json, soundfiles: {} }, adresses };
@@ -247,7 +247,7 @@ async function replanifierLecture() {
 function sessionAudio(type) { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (_) {} }
 function arreter() {
   for (const s of etat.sources) { try { s.stop(); } catch (_) {} } etat.sources = []; arreterTours();
-  for (const ch of Object.values(etat.chaines || {})) { try { ch.vol.disconnect(); (ch.veilles || []).forEach(v => v.stop()); } catch (_) {} } etat.chaines = null;
+  for (const ch of Object.values(etat.chaines || {})) { try { (globalThis.taire || (n => n.disconnect()))(ch.vol); (ch.veilles || []).forEach(v => v.stop()); } catch (_) {} } etat.chaines = null;
   if (etat.metro) { etat.metro.stop(); etat.metro = null; } if (etat.metroPre) { etat.metroPre.stop(); etat.metroPre = null; } etat.precompte = null;
   if (etat.enreg) finirEnregistrement();
   if (etat.notes) finirNotes();

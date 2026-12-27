@@ -94,6 +94,16 @@ function decodeur(ctx) {
   if (!OAC) return ctx;
   try { return CACHE.decodeur || (CACHE.decodeur = new OAC(1, 1, 32000)); } catch (e) { return ctx; }
 }
+/* La boucle d'un son tenu, sans clic : après décodage, le raccord prévu à la fabrication ne tombe plus au même endroit de l'onde (54 sons sur 170, mesuré le 27/12/2026).
+   On cherche, près du début de la boucle, l'endroit où l'onde ressemble le plus à celle de la fin, puis on fond 40 ms de l'une dans l'autre. x est modifié ; renvoie les deux points, en échantillons. */
+export function boucleNette(x, sr, a, b) {
+  const F = Math.round(.04 * sr), W = Math.round(.035 * sr), B = Math.min(x.length - 2, Math.round(b)), A = Math.round(a); if (A - W - F < 0 || B - F <= A + W) return [a, b];
+  const note = (d, pas) => { let s = 0, e = 1e-9; for (let i = 0; i < F; i += pas) { const u = x[d - F + i]; s += u * x[B - F + i]; e += u * u; } return s / Math.sqrt(e); };
+  let m = A, v = -Infinity; for (let d = A - W; d <= A + W; d += 3) { const n = note(d, 5); if (n > v) { v = n; m = d; } }
+  let q = m; v = -Infinity; for (let d = m - 4; d <= m + 4; d++) { const n = note(d, 1); if (n > v) { v = n; q = d; } }
+  const debut = x.slice(q - F, q + 2); for (let i = 0; i < F; i++) { const w = (i + 1) / F; x[B - F + i] = x[B - F + i] * (1 - w) + debut[i] * w; } x[B] = debut[F]; x[B + 1] = debut[F + 1];
+  return [q, B];
+}
 export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
   if (CACHE.instruments[nomBanque]) return CACHE.instruments[nomBanque];
   const charger = async () => {
@@ -109,7 +119,8 @@ export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
         const dec = decodeur(ctx), buf = await new Promise((ok, ko) => { const p = dec.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); });
         const canal = buf.getChannelData(0); let m = 0; for (let i = 0; i < canal.length; i++) m = Math.max(m, Math.abs(canal[i]));
         let o = 0; while (o < canal.length && Math.abs(canal[o]) < m * 0.003) o++; // le silence du début (retard du codeur MP3) est sauté
-        return { id: e.id, f: e.f, canal, sr: buf.sampleRate, off: o / buf.sampleRate, a: e.a, b: e.b, c: e.c };
+        const sr = buf.sampleRate; let a = e.a, b2 = e.b; if (a && b2) { const z = boucleNette(canal, sr, o + a * sr, o + b2 * sr); a = (z[0] - o) / sr; b2 = (z[1] - o) / sr; }
+        return { id: e.id, f: e.f, canal, sr, off: o / sr, a, b: b2, c: e.c };
       } catch (err) { return null; }
     };
     const L = [];

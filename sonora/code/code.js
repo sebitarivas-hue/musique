@@ -1,8 +1,8 @@
 // SONORA Code : le laboratoire de programmation musicale. Faust, Csound et Pure Data, compilés et joués dans la page (aucun envoi, aucun serveur).
 // Les moteurs et les exemples sont ceux de SONORA Pistes (../pistes/moteurs.js) ; ici, on les travaille un par un, avec de quoi apprendre.
-import * as MO from "../pistes/moteurs.js?v=5784668c2b";
-import { assemblerCanaux } from "../pistes/projet.js?v=5784668c2b";
-import { Stockage as RangementPistes } from "../pistes/stockage.js?v=5784668c2b";
+import * as MO from "../pistes/moteurs.js?v=1f1390c6fb";
+import { assemblerCanaux } from "../pistes/projet.js?v=1f1390c6fb";
+import { Stockage as RangementPistes } from "../pistes/stockage.js?v=1f1390c6fb";
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LANGAGES = {
@@ -97,7 +97,7 @@ function signalEssai(type, sr, secondes) {
   return x;
 }
 function arreter() {
-  cancelAnimationFrame(etat.raf); if (etat.sortieJs) { try { etat.sortieJs.disconnect(); } catch (_) {} etat.sortieJs = null; } if (etat.source) { try { etat.source.stop(); } catch (_) {} try { etat.source.disconnect(); } catch (_) {} etat.source = null; }
+  cancelAnimationFrame(etat.raf); if (etat.sortieJs) { try { (globalThis.taire || (n => n.disconnect()))(etat.sortieJs); } catch (_) {} etat.sortieJs = null; } if (etat.source) { try { etat.source.stop(); } catch (_) {} try { etat.source.disconnect(); } catch (_) {} etat.source = null; }
   if (etat.csound) { const c = etat.csound; etat.csound = null; try { c.noeud.disconnect(); } catch (_) {} c.arreter(); }
   finirCapture();
 }

@@ -61,6 +61,37 @@
   });
 })();
 </script>
+<script>/* Pas de clic quand un son s'arrête (retour de Sébastien, 27/12/2026 : « il y a un bug sonore sur le site, ça fait des clics »).
+   Un son coupé net, au milieu de son onde, fait un clic. Ici, toute source arrêtée « maintenant » s'éteint en 20 ms, partout : cours, jeux, TIMBRE, Harmonie, Pistes, Orchestre.
+   Un arrêt programmé à l'avance garde l'enveloppe de son auteur ; un rendu hors ligne (export, mixage) n'est pas touché.
+   Chargé avant tout le reste : dans la page du site (outils/site.py) et dans chaque page de SONORA (outils/espace_eleve/integrer.py). */
+(function () {
+  "use strict";
+  var S = window.AudioScheduledSourceNode, N = window.AudioNode, P = window.AudioParam, G = window.GainNode; if (!S || !N || !P || !G || window.taire) return;
+  var OFF = window.OfflineAudioContext || function () {}, DUREE = .02, relier = N.prototype.connect, delier = N.prototype.disconnect, finir = S.prototype.stop, finirB = window.AudioBufferSourceNode && Object.prototype.hasOwnProperty.call(AudioBufferSourceNode.prototype, "stop") ? AudioBufferSourceNode.prototype.stop : null;
+  /* Le navigateur calcule le son par paquets : le fondu commence au paquet suivant, sinon il est déjà passé quand il est lu, et le son claque quand même (téléphone ou poste chargé). */
+  function avance(c) { return Math.min(.06, Math.max(.025, 2 * (c.baseLatency || 0))); }
+  function fondre(g) { var t = g.context.currentTime + avance(g.context), p = g.gain, v = p.value; try { p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(0, t + DUREE); } catch (_) {} }
+  S.prototype.connect = function (d) {
+    if (d instanceof P || this.context instanceof OFF) return relier.apply(this, arguments);
+    if (!this._fondu) { this._fondu = this.context.createGain(); relier.call(this, this._fondu); }
+    return relier.apply(this._fondu, arguments);
+  };
+  S.prototype.disconnect = function (d) {
+    var f = this._fondu, moi = this; if (!f || d instanceof P) return delier.apply(this, arguments);
+    if (arguments.length) return delier.apply(f, arguments);
+    this._fondu = null; if (!this._eteinte) fondre(f); setTimeout(function () { try { delier.call(moi, f); } catch (_) {} try { delier.call(f); } catch (_) {} }, 140);
+  };
+  function arreter(natif) { return function (quand) {
+    var c = this.context; if (c instanceof OFF || (quand !== undefined && quand > c.currentTime + .002)) return natif.apply(this, arguments);
+    if (this._eteinte) return;
+    natif.call(this, c.currentTime + avance(c) + DUREE + .01); this._eteinte = true; if (this._fondu) fondre(this._fondu);
+  }; }
+  S.prototype.stop = arreter(finir); if (finirB) AudioBufferSourceNode.prototype.stop = arreter(finirB);
+  /* Couper une sortie entière (plusieurs sources mélangées) : elle s'éteint, puis elle est débranchée. */
+  window.taire = function (n) { if (!n) return; if (n instanceof G && !(n.context instanceof OFF)) { fondre(n); setTimeout(function () { try { n.disconnect(); } catch (_) {} }, 140); } else n.disconnect(); };
+})();
+</script>
 <script>/* L'apparence du site (SIGNAL) est posée avant tout affichage : sinon l'ancienne, bleue et or, se voit pendant le chargement (retour de Sébastien, 22/12/2026).
    L'ancien réglage « signal » n'est plus lu : un appareil resté sur l'ancienne apparence revient à SIGNAL. */
 (function () { var a = "signal"; try { if (/[?&]classique\b/.test(location.search)) localStorage.setItem("apparence", "classique"); else if (/[?&]signal\b/.test(location.search)) localStorage.removeItem("apparence"); a = localStorage.getItem("apparence") || a; } catch (e) {} if (a !== "classique") document.documentElement.classList.add("signal"); })();</script>
@@ -3224,13 +3255,23 @@ function catalogue() {
   if (!BANQUE.catalogue) BANQUE.catalogue = fetch("faust/banque/catalogue.json").then(r => r.ok ? r.json() : []).then(c => (BANQUE.cat = c)).catch(() => (BANQUE.cat = []));
   return BANQUE.catalogue;
 }
+/* La boucle d'un son tenu, sans clic : après décodage, le raccord prévu à la fabrication ne tombe plus au même endroit de l'onde (54 sons sur 170, mesuré le 27/12/2026).
+   On cherche, près du début de la boucle, l'endroit où l'onde ressemble le plus à celle de la fin, puis on fond 40 ms de l'une dans l'autre. x est modifié ; renvoie les deux points, en échantillons. */
+function boucleNette(x, sr, a, b) {
+  const F = Math.round(.04 * sr), W = Math.round(.035 * sr), B = Math.min(x.length - 2, Math.round(b)), A = Math.round(a); if (A - W - F < 0 || B - F <= A + W) return [a, b];
+  const note = (d, pas) => { let s = 0, e = 1e-9; for (let i = 0; i < F; i += pas) { const u = x[d - F + i]; s += u * x[B - F + i]; e += u * u; } return s / Math.sqrt(e); };
+  let m = A, v = -Infinity; for (let d = A - W; d <= A + W; d += 3) { const n = note(d, 5); if (n > v) { v = n; m = d; } }
+  let q = m; v = -Infinity; for (let d = m - 4; d <= m + 4; d++) { const n = note(d, 1); if (n > v) { v = n; q = d; } }
+  const debut = x.slice(q - F, q + 2); for (let i = 0; i < F; i++) { const w = (i + 1) / F; x[B - F + i] = x[B - F + i] * (1 - w) + debut[i] * w; } x[B] = debut[F]; x[B + 1] = debut[F + 1];
+  return [q, B];
+}
 function chargerInstruments(noms) {
   const ac = audio(); if (!ac) return Promise.resolve();
   return catalogue().then(cat => Promise.all([...noms].map(n => {
     if (!BANQUE.charges[n]) BANQUE.charges[n] = Promise.all(cat.filter(e => e.i === n).map(e => fetch(`faust/banque/${e.id}.mp3`).then(r => r.arrayBuffer())
       .then(b => new Promise((ok, ko) => { const p = ac.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); }))
       .then(buf => { const d = buf.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i]));
-        let o = 0; while (o < d.length && Math.abs(d[o]) < m * .003) o++; BANQUE.tampons[e.id] = { e, buf, off: o / buf.sampleRate }; })
+        let o = 0; while (o < d.length && Math.abs(d[o]) < m * .003) o++; if (e.a && e.b) { const sr = buf.sampleRate, z = boucleNette(d, sr, o + e.a * sr, o + e.b * sr); e.a = (z[0] - o) / sr; e.b = (z[1] - o) / sr; } BANQUE.tampons[e.id] = { e, buf, off: o / buf.sampleRate }; })
       .catch(() => {}))).then(() => (BANQUE.complet[n] = true));
     return BANQUE.charges[n];
   })));
@@ -3311,7 +3352,7 @@ function audio() {
     try { const rv = reverb(AC), mouille = AC.createGain(); mouille.gain.value = .16; MASTER.connect(rv).connect(mouille).connect(comp);
       /* La vraie salle : réponse impulsionnelle de la réverbération zita-rev1 calculée par Faust. */
       fetch("faust/banque/reverb.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, ko) => { const p = AC.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); }))
-        .then(buf => { const rv2 = AC.createConvolver(); rv2.buffer = buf; MASTER.connect(rv2).connect(mouille); try { MASTER.disconnect(rv); rv.disconnect(); } catch (_) {} REVERB_FAUST = true; }).catch(() => {}); } catch (_) {} }
+        .then(buf => { const rv2 = AC.createConvolver(); rv2.buffer = buf; const m2 = AC.createGain(), t = AC.currentTime; m2.gain.setValueAtTime(0, t); m2.gain.linearRampToValueAtTime(.16, t + .4); MASTER.connect(rv2).connect(m2).connect(comp); mouille.gain.setValueAtTime(.16, t); mouille.gain.linearRampToValueAtTime(0, t + .4); setTimeout(() => { try { MASTER.disconnect(rv); rv.disconnect(); mouille.disconnect(); } catch (_) {} }, 800); REVERB_FAUST = true; }).catch(() => {}); } catch (_) {} }
   if (AC.state === "suspended") AC.resume(); return AC;
 }
 ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { try { if (AC && AC.state !== "running") AC.resume(); } catch (_) {} }, true));
@@ -4296,8 +4337,8 @@ function arreterLabo() {
   if (!LABO) return;
   cancelAnimationFrame(LABO.raf);
   try { LABO.fin && LABO.fin(); } catch (_) {}
-  try { LABO.node && (LABO.node.disconnect(), LABO.node.destroy && LABO.node.destroy()); } catch (_) {}
-  try { LABO.sortie && LABO.sortie.disconnect(); } catch (_) {}
+  const n = LABO.node; try { window.taire(LABO.sortie); } catch (_) {}   /* la sortie s'éteint avant que l'atelier soit débranché : pas de clic */
+  setTimeout(() => { try { n && (n.disconnect(), n.destroy && n.destroy()); } catch (_) {} }, 150);
   LABO = null;
 }
 const ideLien = code => { let b = ""; try { b = btoa(unescape(encodeURIComponent(code))).replace(/\+/g, "-").replace(/\//g, "_"); } catch (_) {} return "https://faustide.grame.fr/?inline=" + b; };
