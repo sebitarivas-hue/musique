@@ -218,15 +218,15 @@ window.ESPACE = (() => {
   }
 
   /* ---------- Le cadre : une ligne en haut, trois onglets en bas ---------- */
-  const VUES = { aujourdhui: vueAujourdhui, jouer: () => vueJouer(), chemin: vueChemin, orchestre: vueOrchestre, explore: vueExplorer, parcours: vueParcours2, escales: () => PORTES.vueToutes() };
+  const VUES = { aujourdhui: vueAujourdhui, jouer: () => vueJouer(), chemin: vueChemin, orchestre: vueOrchestre, explore: vueExplorer, parcours: vueParcours2, escales: () => PORTES.vueToutes(), siecle: () => SIECLE.vue() };
   const vue = v => VUES[v] || PAGES.vue(v) || (/^jeux-/.test(v) && AFFICHES.some(a => "jeux-" + a[0] === v) ? () => vueJouer(v.slice(5)) : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? () => PORTES.vueEscale(v.slice(7)) : v === "enseignant" && window.ESPACE_PROF ? () => ESPACE_PROF.vue() : null);
   /* L'onglet allumé : la rubrique du site en ligne (navigation.py), pour que chaque page reste là où l'élève la connaît. */
-  const onglet = v => /^(aujourdhui|semaine|fete|explore)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|escale|classiques)/.test(v) ? "jouer" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
+  const onglet = v => /^(aujourdhui|semaine|fete|explore)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|escale|siecle|classiques)/.test(v) ? "jouer" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
   const parentDe = (v, on) => { let m; return /^(ludo-|orchestre|chemin|parcours)/.test(v) ? "jouer" : /^fiche-/.test(v) ? "fiches" : /^theme-/.test(v) ? "themes" : /^fils-/.test(v) ? "fils" : /^resonancias-/.test(v) ? "resonancias" : (m = v.match(/^(?:seance|quiz)-([3-6]e)-(\d+)/)) ? `cours-${m[1]}-${m[2]}` : (m = v.match(/^pratiquer-([3-6]e)-(?!atelier)/)) ? "pratiquer-" + m[1] : on; };
   const CHEMIN = [];   // les pages traversées : « Retour » ramène à la précédente, et sinon à la page du dessus
   const adresse = v => ({ semaine: "aujourdhui", galaxie: "jouer", plus: "explore" })[v] || PAGES.adresse(v);
   function brancher(v) {
-    PORTES.brancher(v); PAGES.brancher(v);
+    PORTES.brancher(v); SIECLE.brancher(v); PAGES.brancher(v);
     if (v === "orchestre") {
       const O = orchestre(), b = el("ea-joue"); if (b) b.onclick = () => CHEF ? arreter() : tutti();
       document.querySelectorAll(".ea-scene [data-m]").forEach(x => x.onclick = () => { const m = O[+x.dataset.m], o = jeuOuvert(m.j, classe()), f = !o && ouvertureDe(m.j, classe()); arreter();

@@ -628,6 +628,26 @@ window.PHOTOS = {
 "Un ensemble de gagaku, la musique ancienne de la cour du Japon.",
 "Antanana, CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Gagaku_0372.JPG"
+],
+"cage": [
+"John Cage.",
+"Rob Bogaerts for Anefo, CC0",
+"https://commons.wikimedia.org/wiki/File:Opdracht_GPD_componist_John_Cage_%2C_kop%2C_Bestanddeelnr_934-2728.jpg"
+],
+"partiels": [
+"Gérard Grisey.",
+"Jackie Carson Music, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Gerardgrisey.jpg"
+],
+"westend": [
+"Louis Armstrong et sa trompette.",
+"Library of Congress, sans restriction connue",
+"https://www.loc.gov/item/00652636/"
+],
+"ionisation": [
+"Le pavillon Philips, Bruxelles, 1958 : dessiné avec Xenakis, rempli de sons par Varèse.",
+"Wouter Hagens, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:Expo58_building_Philips.jpg"
 ]
 };
 window.PHOTOS_SITE = {

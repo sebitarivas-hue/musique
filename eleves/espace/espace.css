@@ -172,3 +172,19 @@
 .espace body[data-ecran=site] #app .rv a.rv-test { background: #D6FF00; } .espace body[data-ecran=site] #app .rv .rv-svc a svg, .espace body[data-ecran=site] #app .rv .rv-svc a svg * { color: #D6FF00; } .espace body[data-ecran=site] #app .fq > .label { color: #F5F5E9 !important; } .espace body[data-ecran=site] #app :is(.lab-tete h2, .lab-adsr h3) { color: #F5F5E9 !important; }
 .espace body[data-ecran=site] #app .rv .rv-svc { --ra: #D6FF00; } .espace body[data-ecran=site] #app .at-plus .jouer-fam[href^="#ludo"], .espace body[data-ecran=site] #app .at-plus .jouer-fam[href^="#ludo"] :is(b, span), .espace body[data-ecran=site] #app .at-rond :is(b, span) { color: #11110F; }
 .espace #app .ea-tuile.grande .ea-t { align-items: flex-start !important; } .ea-tuile.grande i { background-position: center 25%; }
+/* Le siècle en trois chemins */
+.ea-si-intro { padding-bottom: 6px; } .ea-si-fils { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 18px 0; max-width: 1180px; margin: 0 auto; }
+.espace #app .ea-si-fils button { min-height: 48px; padding: 8px 16px; border: 2px solid #11110F; border-radius: 0; background: #F5F5E9; color: #11110F; font: 600 17px/1.2 "Instrument Sans", Arial, sans-serif; cursor: pointer; }
+.espace #app .ea-si-fils button[aria-pressed=true] { background: var(--c, #11110F); color: var(--k, #F5F5E9); }
+.ea-si-dit { min-height: 26px; padding: 10px 18px 0; max-width: 1180px; margin: 0 auto; font-size: 17px; color: #11110F; }
+.ea-si { max-width: 1180px; margin: 0 auto; padding: 0 18px; color: #11110F; } .ea-si section { padding: 26px 0 0; } .ea-si header { border-top: 4px solid #11110F; padding-top: 10px; }
+.ea-si header small { font: 600 18px/1.2 "Instrument Sans", Arial, sans-serif; } .espace #app .ea-si header h2 { font-size: clamp(32px, 9vw, 54px); margin: 2px 0 12px; line-height: .95; }
+.ea-si-cols { display: grid; gap: 18px; } .espace #app .ea-si-col h3 { margin: 0 0 8px; padding: 7px 10px; background: var(--c); color: var(--k); font: 700 16px/1.2 "Instrument Sans", Arial, sans-serif; letter-spacing: 0; text-transform: none; }
+.espace #app a.ea-si-o { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 64px; margin: 0 0 8px; color: #11110F !important; text-decoration: none; }
+.ea-si-o i { display: block; width: 76px; height: 64px; background: #11110F center / cover; } .ea-si-o i svg { width: 100%; height: 100%; padding: 6px; fill: none; stroke: var(--c); stroke-width: 7; color: var(--c); }
+.ea-si-o span { font-size: 17px; line-height: 1.25; } .ea-si-o b { display: block; font: 800 20px/1.05 "Archivo Variable", Archivo, Arial, sans-serif; font-stretch: 75%; } .ea-si-o em { font-style: normal; color: #55554c; } .espace #app a.ea-si-o:hover span, .espace #app a.ea-si-o:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.ea-si-pont { margin: 16px 0 0; padding: 14px 16px; background: #11110F; color: #F5F5E9; font-size: 18px; line-height: 1.4; } .ea-si-pont b { display: block; color: #D6FF00; margin-bottom: 3px; }
+.ea-si[data-voir=W] .ea-si-col:not([data-col=W]), .ea-si[data-voir=M] .ea-si-col:not([data-col=M]), .ea-si[data-voir=P] .ea-si-col:not([data-col=P]) { display: none; }
+.espace #app .ea-si-fin { font-size: clamp(30px, 8vw, 44px); margin: 26px 0 8px; }
+.espace #app a.ea-si-lien { display: block; margin: 14px 0 18px; padding: 16px 18px; background: #11110F; color: #F5F5E9 !important; text-decoration: none; } .ea-si-lien .ea-t { display: block; font-size: clamp(28px, 8vw, 40px); color: #D6FF00; line-height: 1; } .ea-si-lien em { display: block; font-style: normal; font-size: 17px; margin-top: 6px; }
+@media (min-width: 860px) { .ea-si-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .ea-si[data-voir=W] .ea-si-cols, .ea-si[data-voir=M] .ea-si-cols, .ea-si[data-voir=P] .ea-si-cols { grid-template-columns: 1fr; } }

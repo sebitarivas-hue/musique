@@ -41,31 +41,33 @@ window.PORTES = (() => {
     hourrite: `<path d="M40 12H260V138H40ZM40 48H260M40 74H260"/>${[62, 100, 138, 176, 214].map(x => `<path d="M${x} 22h22l-11 16zM${x} 86h22l-11 16zM${x + 8} 112h22l-11 16z" fill="currentColor" stroke="none"/>`).join("")}`,
     khoomei: `<path d="M0 115H300"/><path d="M0 40Q25 10 50 40T100 40 150 40 200 40 250 40 300 40"/>`, oum: `<path d="M0 100H120Q150 100 165 60T220 30 300 20"/>`, ethio: `<path d="M90 130Q60 60 85 15H215Q240 60 210 130ZM120 15V120M140 15V120M160 15V120M180 15V120"/>`, kinks: `<path d="M20 45H280M20 100H280" stroke-width="16"/>` };
   const PH = window.PHOTOS || {};   /* page : [légende, crédit, adresse] ; voir photos.py */
+  const phDe = id => (E[id] && E[id].ph) || id;   // une page peut reprendre la photo d'une autre, avec sa propre légende (ph, leg)
   /* La photo d'un jeu : celle de la première page vers laquelle il ouvre. */
   const LIBRES = { "timbre-quiz": ["rockyou"], "timbre-survie": ["krump"], "timbre-intrus": ["goodvib"], "timbre-hautbas": ["cygne"], "timbre-memoire": ["disque"], "timbre-paires": ["rosalia"], harmonie: ["basse8"], orchestre: ["orchestre"], "quiz-cours": ["retour"], "quiz-lieux": ["desert"], "quiz-ordre": ["surprise"], "quiz-mots": ["motsmusique"], "quiz-trajets": ["orleans"] };
   const photoJeu = (id, deja) => { const L = (portesJeu(id, classe()) || LIBRES[id] || []).filter(y => PH[y]), x = L.find(y => !deja || !deja.has(y)) || L[0]; if (deja) deja.add(x); return x ? "photos/" + x : ""; };
-  const LIBELLE = id => { const m = /^jeu:(.+)/.exec(id); if (!m) return E[id] && { g: E[id].g, t: nb(E[id].t), img: PH[id] ? "photos/" + id : E[id].img, svg: SVG[id], u: "#escale-" + id }; const j = D.ludo.jeux.find(x => x.id === m[1]); return j && jeuOuvert(j, maClasse() || defautNiv()) ? { g: "jeu", t: insec(j.titre), u: "#ludo-" + j.id, img: photoJeu(j.id), mus: (ESPACE.orchestre().find(x => x.j.id === j.id) || {}).photo } : null; };
+  const LIBELLE = id => { const m = /^jeu:(.+)/.exec(id); if (!m) return E[id] && { g: E[id].g, t: nb(E[id].t), img: PH[phDe(id)] ? "photos/" + phDe(id) : E[id].img, svg: SVG[id], u: "#escale-" + id }; const j = D.ludo.jeux.find(x => x.id === m[1]); return j && jeuOuvert(j, maClasse() || defautNiv()) ? { g: "jeu", t: insec(j.titre), u: "#ludo-" + j.id, img: photoJeu(j.id), mus: (ESPACE.orchestre().find(x => x.j.id === j.id) || {}).photo } : null; };
   const vues = () => (lire().vues || []);
   function grille(ids, max) {
     const L = ids.map(id => [id, LIBELLE(id)]).filter(x => x[1]).slice(0, max || 4), V = vues();
     return `<div class="ea-grille">${L.map(([id, p]) => { const [v, c, k] = GENRES[p.g], ph = p.g === "jeu" && p.mus ? "instruments/" + p.mus : p.img; return `<a class="ea-porte" href="${p.u}" style="--c:${c};--k:${k}"><small>${v}${V.includes(id) ? "<em>, déjà vu</em>" : ""}</small>${ph ? `<i class="${/^instr/.test(ph) ? "entier" : ""}" style="background-image:url(espace/${ph}.jpg)"></i>` : `<svg viewBox="0 0 300 150" aria-hidden="true">${p.svg || ""}</svg>`}<b class="ea-t">${p.t}</b></a>`; }).join("")}</div>`;
   }
-  const bloc = (titre, ids, plus) => `<section class="ea-suites"><h2 class="ea-t">${titre}</h2>${grille(ids)}${plus || ""}</section>`;
+  const siecle = k => window.SIECLE ? SIECLE.lien(k) : "";
+  const bloc = (titre, ids, plus) => `<section class="ea-suites"><h2 class="ea-t">${titre}</h2>${grille(ids, 6)}${plus || ""}</section>`;
   const hasard = `<button type="button" class="ea-lien" data-hasard>Emmène-moi au hasard</button>`;
   const portesJeu = (id, k) => JEUX[id + "@" + k] || JEUX[id];
   /* Une séance d'évaluation n'a pas de liste à elle : elle rouvre des portes de la séquence. */
   const portesSeance = (k, a, b) => { if (SEANCES[`${k}-${a}-${b}`]) return SEANCES[`${k}-${a}-${b}`]; const U = [...new Set(Object.keys(SEANCES).filter(x => x.startsWith(`${k}-${a}-`)).flatMap(x => SEANCES[x]))]; return U.length ? [0, 1, 2, 3].map(i => U[Math.floor(i * U.length / 4)]) : null; };
   const deClasse = () => { const k = classe(), J = D.ludo.jeux.filter(j => j.seances.some(s => s[0] === k)); return new Set([...Object.keys(SEANCES).filter(x => x.startsWith(k + "-")).flatMap(x => SEANCES[x]), ...J.flatMap(j => portesJeu(j.id, k) || [])]); };
   const apresJeu = id => actif() && portesJeu(id, classe()) ? bloc("Et maintenant\u00a0?", portesJeu(id, classe()), hasard) : "";
-  const apresSeance = (k, a, b) => { const L = portesSeance(k, a, b); return L ? bloc("Et maintenant\u00a0?", L, hasard) : ""; };
-  const duJour = (seq, num) => { if (!actif()) return ""; const L = portesSeance(classe(), seq || 1, num || 1) || portesSeance(classe(), 1, 1); return bloc("Et si tu allais plus loin ?", L, hasard); };
+  const apresSeance = (k, a, b) => { const L = portesSeance(k, a, b); return L ? bloc("Et maintenant\u00a0?", L, siecle(k) + hasard) : ""; };
+  const duJour = (seq, num) => { if (!actif()) return ""; const L = portesSeance(classe(), seq || 1, num || 1) || portesSeance(classe(), 1, 1); return bloc("Et si tu allais plus loin ?", L, siecle(classe()) + hasard); };
   function brancherHasard(ici) { document.querySelectorAll("[data-hasard]").forEach(b => b.onclick = () => { const V = vues(), T = [...deClasse()].filter(x => x !== ici), N = T.filter(x => !V.includes(x)), L = N.length ? N : T; location.hash = "#escale-" + L[Math.floor(Math.random() * L.length)]; }); }
 
   /* ---------- Une escale ---------- */
   function vueEscale(id) {
-    const e = { ...E[id] }, [v, c, k] = GENRES[e.g];
+    const e = { ...E[id] }, [v, c, k] = GENRES[e.g], ph = phDe(id);
     if (e.lieu) { const l = lieuMonde(e.lieu); e.q = l.question; e.x = l.texte; e.e = l.ecoutes[0]; e.atlas = e.lieu; }
-    return `<article class="ea-escale${e.outil ? " a-outil" : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${PH[id] ? `<figure class="ea-photo"><img src="espace/photos/${id}.jpg" alt="${esc(PH[id][0])}" width="760" height="600"><figcaption>${nb(PH[id][0])} <a href="${esc(PH[id][2])}" target="_blank" rel="noopener">Image\u00a0: ${esc(PH[id][1])}, recolorée</a></figcaption></figure>` : e.img ? `<div class="ea-vue${/^instr/.test(e.img) ? " entier" : ""}" style="background-image:url(espace/${e.img}.jpg)"></div>` : ""}
+    return `<article class="ea-escale${e.outil ? " a-outil" : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${PH[ph] ? `<figure class="ea-photo"><img src="espace/photos/${ph}.jpg" alt="${esc(e.leg || PH[ph][0])}" width="760" height="600"><figcaption>${nb(e.leg || PH[ph][0])} <a href="${esc(PH[ph][2])}" target="_blank" rel="noopener">Image\u00a0: ${esc(PH[ph][1])}, recolorée</a></figcaption></figure>` : e.img ? `<div class="ea-vue${/^instr/.test(e.img) ? " entier" : ""}" style="background-image:url(espace/${e.img}.jpg)"></div>` : ""}
       <div class="ea-corps"><p class="ea-grande">${nb(e.q)}</p><p>${nb(e.x)}</p>${e.e ? `<div class="ea-ecoute">${ecoute(e.e[0], e.e[1])}</div>` : ""}${e.outil ? `<div id="ea-outil" class="ea-outil"></div>` : ""}
       ${e.defi ? `<div class="ea-defis"><h2>Essaie aussi</h2><ul>${e.defi.map(x => `<li>${nb(x)}</li>`).join("")}</ul></div>` : ""}${e.r ? `<details class="ea-rep2"><summary>${e.r[0]}</summary><p>${nb(e.r[1])}</p></details>` : ""}${e.atlas ? `<a class="ea-lien" href="${esc(lienMonde(e.atlas))}">Voir l'endroit dans l'Atlas</a>` : ""}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
   }
@@ -204,5 +206,6 @@ window.PORTES = (() => {
     const id = v.startsWith("escale-") ? v.slice(7) : ""; brancherHasard(id); if (!id) return; const o = lire(), V = (o.vues || []).filter(x => x !== id); garder("vues", [...V, id]);
     const z = el("ea-outil"); if (z) OUTILS[E[id].outil](z, E[id], id);
   }
-  return { photoJeu, E, SEANCES, JEUX, GENRES, SVG, OUTILS, kit, ajouter, portesJeu, portesSeance, deClasse, nb, classe, actif, vueEscale, vueToutes, apresJeu, apresSeance, duJour, brancher, brancherHasard, stop };
+  const vignette = id => { const p = LIBELLE(id); return p.img ? `<i style="background-image:url(espace/${p.img}.jpg)"></i>` : `<i><svg viewBox="0 0 300 150" aria-hidden="true">${p.svg}</svg></i>`; };
+  return { vignette, vues, photoJeu, E, SEANCES, JEUX, GENRES, SVG, OUTILS, kit, ajouter, portesJeu, portesSeance, deClasse, nb, classe, actif, vueEscale, vueToutes, apresJeu, apresSeance, duJour, brancher, brancherHasard, stop };
 })();
