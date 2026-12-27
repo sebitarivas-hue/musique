@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" class="ea-o" data-outil="synthe" data-racine="../../eleves/">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -213,6 +213,7 @@ dialog h2{margin-bottom:4px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="../../eleves/espace/outils.css?v=3170ae04">
 </head>
 <body>
 <div class="app">
@@ -990,6 +991,7 @@ function size(n){const el=$("#rack").querySelector('.module[data-id="'+n.id+'"]'
 let zoom=1,fitMode=false;
 function fitRack(){
   let mw=0,mh=0;for(const n of nodes){const s=size(n);mw=Math.max(mw,n.x+s.w);mh=Math.max(mh,n.y+s.h)}
+  for(const e of document.querySelectorAll("#rack .module"))mh=Math.max(mh,e.offsetTop+e.offsetHeight);   // la hauteur réelle, quelle que soit la police
   const r=$("#rack"),sc=$("#scroller"),box=$("#zoomBox"),cw=sc.clientWidth-2,ch=sc.clientHeight-2;
   /* « Voir tout » : le rack est réduit pour tenir dans la zone ; sinon il garde sa taille et défile */
   zoom=fitMode&&nodes.length?Math.max(.2,Math.min(1,cw/(mw+32),ch/(mh+32))):1;
@@ -1155,7 +1157,7 @@ window.addEventListener("resize",()=>{fitRack();drawWires()});
   };
   $("#togSide").onclick=()=>{st.side=!st.side;apply()};
   $("#togPanel").onclick=()=>{st.panel=!st.panel;apply()};
-  $("#togFit").onclick=()=>{fitMode=!fitMode;$("#togFit").setAttribute("aria-pressed",String(fitMode));if(fitMode)$("#scroller").scrollTo(0,0);fitRack();drawWires();status(fitMode?"Patch entier affiché. Touche « Voir tout » de nouveau pour revenir à la taille normale.":"Taille normale")};
+  $("#togFit").onclick=()=>{fitMode=!fitMode;$("#togFit").setAttribute("aria-pressed",String(fitMode));if(fitMode)$("#scroller").scrollTo(0,0);status(fitMode?"Patch entier affiché. Touche « Voir tout » de nouveau pour revenir à la taille normale.":"Taille normale");fitRack();drawWires()};
   window.applyPanneaux=apply;
 }
 
@@ -1391,7 +1393,10 @@ buildCatalog();renderSteps();frame();
   applyPanneaux();
 }
 </script>
-<script src="../barre-cours.js?v=a574d1ad36"></script>
+<script src="../barre-cours.js?v=5784668c2b"></script>
+<script src="../../eleves/espace/photos.js?v=686ee5f0"></script>
+<script src="../../eleves/espace/jeux.js?v=12a5bff7"></script>
+<script src="../../eleves/espace/outils.js?v=ec5d39d2"></script>
 <script defer src="../../neige.js?v=cabf498521"></script>
 </body>
 </html>

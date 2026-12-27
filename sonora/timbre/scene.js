@@ -1,7 +1,7 @@
 // Le monde de TIMBRE : un petit décor en 3D, la nuit. Une île avec une place de pierre, des falaises, des montagnes au loin, de l'eau, des maisons éclairées,
 // et de grandes lanternes qui flottent : une par jeu. Le décor vit (lanternes qui montent, lucioles, étoiles), suit le doigt ou la souris, et réagit au son.
 // Tout est fabriqué ici en formes simples (aucune image, aucun modèle à télécharger). Three.js (licence MIT) est dans vendor/.
-import * as T from "./vendor/three.module.min.js?v=a574d1ad36";
+import * as T from "./vendor/three.module.min.js?v=5784668c2b";
 
 const alea = g => () => { g |= 0; g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -26,6 +26,7 @@ function rocher(r, rnd, couleur, etire = 1) {
 }
 
 export function monter(canvas, { couleurs = ["#7c5cff", "#ff3d7f", "#0ea5e9", "#b8f400", "#ff8a00", "#12b76a"], calme = false } = {}) {
+  if (document.documentElement.classList.contains("ea-o")) return null;   // nouvel habillage (27/12/2026) : le fond en 3D est masqué, le jeu se joue à plat, avec les photos
   let rendu; try { rendu = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "low-power" }); } catch (_) { return null; }
   const reduit = matchMedia("(prefers-reduced-motion: reduce)").matches, rnd = alea(7), scene = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .1, 900), H = halo();
   rendu.outputColorSpace = T.SRGBColorSpace; scene.fog = new T.Fog(0x1a2466, 60, 260); scene.add(ciel());
