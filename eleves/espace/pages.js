@@ -3,7 +3,7 @@
    Chargé avant espace.js ; les fonctions de la page (D, esc, insec, ecoute, vocabHtml…) ne servent qu'au moment de l'affichage. */
 window.PAGES = (() => {
   const J = n => "jeux/" + n, P = n => "photos/" + n, NIVX = "[3-6]e", COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#0b6d5a", "#fff"], ["#FFC400", "#11110F"], ["#FF5638", "#11110F"]];
-  const fond = f => `background-image:url(espace/${f}.jpg)`, k0 = () => maClasse() || defautNiv(), faits = () => jeu().faits || {};
+  const fond = f => `background-image:url(${window.PBASE || "espace/"}${f}.jpg)`, k0 = () => maClasse() || defautNiv(), faits = () => jeu().faits || {};
   /* ---------- Une photo par page ---------- */
   const LABO = { "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
     "@sonora_science": P("onde"), "@sonora_library": P("disque"), "@sonora_academy": P("daisy"), "@sonora_code": P("robots"), faust: "3e-3" };
@@ -34,12 +34,17 @@ window.PAGES = (() => {
   const lienDe = (h, k) => h[0] === "@" ? D[h.slice(1)] || "" : "#" + h.replace("{k}", k);
   const listeDe = (id, k) => D.nav.carrefours[id][2].filter(x => (x[3] === "tous" || x[3] === "eleve") && peut((D.nav.classeMin || {})[x[0]]) && lienDe(x[0], k)).map(x => [lienDe(x[0], k), x[1], x[2], (id === "labo" ? LABO : ECOUTER)[x[0]] || "scene"]);
 
+  /* La notion musicale d'abord : son nom, ce qu'elle veut dire, ce qu'on entend dans les œuvres, les mots à connaître (outils/notions_entendre.py). */
+  const court = o => { const m = o.split(/ \(|, (?=\d|extrait|vers )/)[0]; return m.length > 54 ? m.split(",")[0] : m; };
+  const notion = (f, n, h = "h2") => `<div class="ea-no"><small>La notion à comprendre</small><${h} class="ea-t">${insec(f.notion)}</${h}><p class="ea-no-p">${insec(f.phrase)}</p><dl>${f.entendre.slice(0, n).map(([o, q]) => `<div><dt>${insec(court(o))}</dt><dd>${insec(q)}</dd></div>`).join("")}</dl><p class="ea-mots">${f.mots.map(m => `<span>${insec(m)}</span>`).join("")}</p><p class="ea-bo"><b>Au programme, ${insec(f.bo[2])}. ${insec(f.bo[0])}.</b> «\u00a0${insec(f.bo[1])}\u00a0»</p></div>`;
   /* ---------- Cours : l'année, une grande photo par séquence ---------- */
   function vueCours(k) {
     const n = D.niveaux[k], [e] = ESPACE.semaine(k), cur = e.seq || 0, F = faits();
-    return `<h1 class="ea-t ea-mur-t">Cours de ${k}</h1><p class="ea-intro">${insec(n.intro)}</p>
+    return `<div class="ea-heros ea-heros-an" style="${fond(`${k}-${cur || 1}`)}"><h1 class="ea-t"><span>Cours de ${k}</span></h1></div><p class="ea-intro">${insec(n.intro)}</p>
+      <h2 class="ea-t ea-famille">Cinq notions à comprendre</h2><ol class="ea-cinq">${n.sequences.map((s, i) => { const f = filDe(k, i + 1); return f ? `<li><a href="#cours-${k}-${i + 1}"><b class="ea-t" aria-hidden="true">${i + 1}</b><span><strong>${insec(f.notion)}</strong>${insec(f.bo[0])}</span></a></li>` : ""; }).join("")}</ol>
+      <p class="ea-bo ea-bo-an">Programme officiel d'éducation musicale, ${k === "6e" ? "cycle 3" : "cycle 4"}, Bulletin officiel n° 31 du 30 juillet 2020.</p>
       <h2 class="ea-t ea-famille">L'année, séquence par séquence</h2><ol class="ea-annee">${n.sequences.map((s, i) => { const f = filDe(k, i + 1), N = n.contenus[i].seances.length, lu = n.contenus[i].seances.filter((_, x) => F[`seance:${k}-${i + 1}-${x + 1}`]).length;
-        return `<li><a href="#cours-${k}-${i + 1}"><i style="${fond(`${k}-${i + 1}`)}"></i><b class="ea-num ea-t" aria-hidden="true">${i + 1}</b>${cur === i + 1 ? "<small>En ce moment</small>" : ""}<span class="ea-annee-t"><b class="ea-t">${insec(s.titre)}</b><strong>${insec(s.question)}</strong>${f ? `<span>La notion\u00a0: ${insec(f.notion)}.</span>` : ""}${s.accroche ? `<span>${insec(s.accroche)}</span>` : ""}<span class="ea-fin2">${insec(PER[s.periode])}, ${N} séances${lu ? `, ${lu} déjà ${lu > 1 ? "lues" : "lue"}` : ""}. Un chant\u00a0: ${insec(s.chant)}.</span></span></a></li>`; }).join("")}</ol>
+        return `<li><a href="#cours-${k}-${i + 1}"><i style="${fond(`${k}-${i + 1}`)}"></i><b class="ea-num ea-t" aria-hidden="true">${i + 1}</b>${cur === i + 1 ? "<small>En ce moment</small>" : ""}<span class="ea-annee-t"><b class="ea-t">${insec(s.titre)}</b></span></a>${f ? notion(f, 3, "h3") : ""}<div class="ea-annee-t">${s.accroche ? `<p><b>Pour situer.</b> ${insec(s.question)} ${insec(s.accroche)}</p>` : `<p><b>Pour situer.</b> ${insec(s.question)}</p>`}<p class="ea-fin2">${insec(PER[s.periode])}, ${N} séances${lu ? `, ${lu} déjà ${lu > 1 ? "lues" : "lue"}` : ""}. Un chant\u00a0: ${insec(s.chant)}.</p></div></li>`; }).join("")}</ol>
       <h2 class="ea-t ea-famille">Pour réviser et chercher</h2>${mur(CHERCHER(k))}
       <p class="ea-pied ea-pied2">${pdf(`Plan_${k}_eleves_parents.pdf`, "Le plan de l'année")}</p>`;
   }
@@ -50,13 +55,13 @@ window.PAGES = (() => {
     const ev = listeSeances(k).find(e => e.seq === a && estEval(k, e.seq, e.num)), N = D.projets.niveaux[k], projet = N && N.seq === a;
     const bloc = (id, t, h) => `<section class="ea-s"${id ? ` id="${id}"` : ""}><h2 class="ea-t">${t}</h2>${h}</section>`;
     return `<div class="ea-heros" style="${fond(`${k}-${a}`)}"><h1 class="ea-t"><span>${insec(s.titre)}</span></h1></div>
-      <div class="ea-corps"><p class="ea-grande">${insec(s.question)}</p>${s.accroche ? `<p>${insec(s.accroche)}</p>` : ""}</div>
+      <div class="ea-corps"><p class="ea-grande">${insec(s.question)}</p>${s.accroche ? `<p><b>Pour situer.</b> ${insec(s.accroche)}</p>` : ""}</div>
+      ${f ? `<section class="ea-s ea-notion2">${notion(f, 9)}${fiches.map(x => `<a class="ea-fiche" href="#fiche-${x}">La fiche\u00a0: ${insec(D.fiches[x].titre)}</a>`).join("")}</section>` : ""}
       <div class="ea-moities"><div>
       ${bloc("p-seances", "Les séances", `<ol class="ea-seances">${c.seances.map((se, j) => `<li><a href="#seance-${k}-${a}-${j + 1}"><b class="ea-t">${j + 1}</b><span>${insec(se.objectif)}${dates[j + 1] ? `<small>Semaine du ${esc(dates[j + 1])}</small>` : ""}</span>${F[`seance:${k}-${a}-${j + 1}`] ? '<em class="ea-lu">Lue</em>' : ""}</a></li>`).join("")}</ol>`)}
       ${bloc("p-ecouter", "Les œuvres", `<div class="ea-ecoute">${s.oeuvres.filter(o => !/^Pour aller plus loin/.test(o)).slice(0, 3).map(o => ecoute(o, o)).join("")}</div>`)}
       ${bloc("p-chanter", "Le chant", `<p>${insec(s.chant)}</p>`)}
       </div><div>
-      ${f ? `<section class="ea-s ea-notion"><small>La notion\u00a0: ${insec(f.domaineNom)}</small><h2 class="ea-t">${insec(f.notion)}</h2><p class="ea-mots">${f.mots.map(m => `<span>${insec(m)}</span>`).join("")}</p>${fiches.map(x => `<a class="ea-fiche" href="#fiche-${x}">La fiche\u00a0: ${insec(D.fiches[x].titre)}</a>`).join("")}</section>` : ""}
       ${bloc("", "Ce que j'apprends", `<ul>${c.objectifs.map(o => `<li>${insec(o)}</li>`).join("")}</ul>`)}
       <section class="ea-s" id="p-retenir"><h2 class="ea-t">Je dois savoir</h2><div class="ea-voc">${vocabHtml(k, a, s.vocabulaire)}</div><h2 class="ea-t ea-t2">Je retiens</h2><div class="ea-trace">${c.trace.map(t => `<p>${insec(t)}</p>`).join("")}</div></section>
       </div></div>
@@ -67,7 +72,7 @@ window.PAGES = (() => {
 
   /* ---------- Écouter ---------- */
   function vueEcouter() {
-    const [, txt] = D.nav.carrefours.ecouter, L = listeDe("ecouter", k0());
+    const [, txt] = D.nav.carrefours.ecouter, L = [...listeDe("ecouter", k0()), ...(PORTES.actif() ? [["#escales", "Se perdre", "Des musiques, des questions, des choses à inventer.", P("desert")]] : []), ...(k0() === "3e" ? [["#siecle", "Le siècle en trois chemins", "De Schoenberg à Grisey, du phonographe à l'ordinateur, du spiritual au rap.", P("theremin")]] : [])];
     return `<h1 class="ea-t ea-mur-t">Écouter</h1><p class="ea-intro">${insec(txt)}</p><div class="ea-mur ea-larges">${L.map((x, i) => tuile(x, i, { cl: i ? "" : " grande" })).join("")}</div>`;
   }
   function vueRubriques(k) {   // Les écoutes de la classe : les mêmes rubriques, sans le doublon (la ludothèque et les jeux de son mènent tous deux à Jouer)
@@ -104,6 +109,7 @@ window.PAGES = (() => {
     const app = document.getElementById("app"), t = app.querySelector(":scope > header.top, header.page-head");
     if (t && !t.classList.contains("ea-tete2")) { t.classList.add("ea-tete2"); const i = document.createElement("i"); i.className = "ea-tphoto"; i.setAttribute("aria-hidden", "true"); i.style.cssText = fond(photoDe(v)); t.prepend(i); }
     app.querySelectorAll('a.tile[href^="#"]').forEach(a => { const f = photoDe(a.getAttribute("href").slice(1)); if (!/^#(fiche|fils|theme)-/.test(a.getAttribute("href")) || a.querySelector(".ea-vig")) return; const o = a.querySelector(".ico"); if (o) o.remove(); const i = document.createElement("i"); i.className = "ea-vig"; i.setAttribute("aria-hidden", "true"); i.style.cssText = fond(f); a.prepend(i); });
+    { const m = v.match(new RegExp(`^reviser-(${NIVX})$`)); if (m) app.querySelectorAll(".lvlcard").forEach((o, n) => { const f = filDe(m[1], n + 1); o.querySelectorAll("h2, h3").forEach(h => { if (!h.children.length) h.textContent = h.textContent.replace(/ ([:;?!»])/g, "\u00a0$1"); }); if (f && !o.nextElementSibling.matches(".ea-no")) o.insertAdjacentHTML("afterend", notion(f, 9, "h3")); }); }
     { const m = v.match(new RegExp(`^(?:reviser-(${NIVX})|pratiquer-(${NIVX})-oeuvres)$`)); if (m) app.querySelectorAll(".vign").forEach((o, n) => { const i = document.createElement("i"); i.className = "ea-vig2"; i.setAttribute("aria-hidden", "true"); i.style.cssText = fond(`${m[1] || m[2]}-${n + 1}`); o.replaceWith(i); }); }
   }
   /* Les crédits des photos de la page, repliés tout en bas. */
@@ -112,5 +118,5 @@ window.PAGES = (() => {
     app.querySelectorAll('[style*="espace/"]').forEach(i => { const m = i.style.backgroundImage.match(/espace\/(?:(photos|jeux)\/)?([\w-]+)\.jpg/), c = m && ((m[1] === "photos" ? window.PHOTOS : m[1] ? window.IMAGES_JEUX : window.PHOTOS_SITE) || {})[m[2]]; if (c) vus.set(c[2], c); });
     if (vus.size) app.insertAdjacentHTML("beforeend", `<details class="ea-credits"><summary>Les photos de cette page</summary><ul>${[...vus.values()].map(c => `<li>${insec(c[0])} <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a></li>`).join("")}</ul></details>`);
   }
-  return { vue, adresse, brancher, habiller, credits, photoDe, FICHES };
+  return { vue, adresse, brancher, habiller, credits, photoDe, FICHES, LABO, ECOUTER };
 })();

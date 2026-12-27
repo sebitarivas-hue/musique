@@ -72,7 +72,7 @@
     fen.classList.add("on"); q().focus(); afficher(q().value);
     charger().then(() => { if (ouvert) afficher(q().value); }).catch(() => { zone().innerHTML = `<p class="rch-vide">La recherche n'a pas pu charger son index. Vérifie la connexion, puis réessaie.</p>`; });
   }
-  function fermer() { ouvert = false; fen.classList.remove("on"); try { const b = document.getElementById("rch-b"); if (b) b.focus(); } catch (_) {} }
+  function fermer() { ouvert = false; fen.classList.remove("on"); try { q().blur(); const b = [...document.querySelectorAll("#rch-b, .ea-loupe, #ea-loupe")].find(x => x.getClientRects().length); if (b) b.focus(); } catch (_) {} }
   function aller(a) {
     const url = adresse(a.getAttribute("data-adr")), cible = new URL(url), ici = location.pathname === cible.pathname && location.origin === cible.origin;
     fermer(); if (ici) { location.hash = cible.hash; if (cible.hash === location.hash) window.dispatchEvent(new HashChangeEvent("hashchange")); } else location.href = url;

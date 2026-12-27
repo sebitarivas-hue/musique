@@ -97,14 +97,14 @@ window.ESPACE = (() => {
   const FILE = [];
   function fete(type, nom, g, n) { FILE.push([type, nom, n]); if (FILE.length === 1) montrer(); }
   function montrer() {
-    const [type, nom, n] = FILE[0], b = BADGES.find(x => x[1] === nom), d = document.createElement("div"); d.className = "ea-fete"; d.setAttribute("role", "status");
+    const [type, nom, n] = FILE[0], b = BADGES.find(x => x[1] === nom), d = document.createElement("div"); d.className = "ea-fete" + (type === "niveau" ? " niveau" : ""); d.setAttribute("role", "status");
     d.innerHTML = `<i style="${fond(type === "niveau" ? PH_NIV[n - 1] : b ? PH_BADGE[b[0]] : type === "coffre" ? J_("quiz-lieux") : J_("pulsation"))}"></i><span>${{ niveau: `Niveau ${n}`, serie: "Tu as joué aujourd'hui", objectif: "Objectif du jour", coffre: "Trois défis réussis" }[type] || "Nouveau badge"}<b class="ea-t">${esc(nom)}</b></span>`;
     (document.querySelector("#app") || document.body).appendChild(d); setTimeout(() => { d.remove(); FILE.shift(); if (FILE.length) montrer(); }, 3200);
   }
 
   function vueJouer(f) {
     const k = classe(), O = orchestre(k), [e] = semaine(k), sem = prochainJeu(k, e.seq, e.num), tous = AFFICHES.map(a => [a, jeuxDe(a, k)]).filter(x => x[1].length), total = tous.reduce((n, x) => n + x[1].length, 0);
-    const tuile = (j, a, plus) => { const m = O.find(x => x.j.id === j.id); return `<a class="ea-tuile${plus || ""}" ${ludoLien(j)} style="--c:${a[3]};--k:${a[4]}"><i style="background-image:url(${imgJeu(j)})"></i>${plus ? `<small>${C.jeu ? "Continuer" : "Cette semaine"}</small>` : ""}${m && m.la ? `<img src="${photo(m)}" alt="${esc(m.nom)}${m.solo ? ", en solo" : ""}"${m.solo ? ' class="solo"' : ""}>` : ""}<b class="ea-t">${insec(j.titre)}${j.moteur && !plus ? etoile3(etoilesNiv(j.id, 0)) : ""}</b></a>`; };
+    const tuile = (j, a, plus) => { const m = O.find(x => x.j.id === j.id); return `<a class="ea-tuile${plus || ""}" ${ludoLien(j)} style="--c:${a[3]};--k:${a[4]}"><i style="background-image:url(${imgJeu(j)})"></i>${plus ? `<small>${C.jeu ? "Continuer" : "Cette semaine"}</small>` : ""}${m && m.la ? `<img src="${photo(m)}" alt="${esc(m.nom)}${m.solo ? ", en solo" : ""}"${m.solo ? ' class="solo"' : ""}>` : ""}<b class="ea-t">${insec(j.titre)}${j.moteur && !plus ? etoile3(etoilesNiv(j.id, 0)) : ""}${plus ? '<span class="ea-go">Jouer</span>' : ""}</b></a>`; };
     const C = duoCourant(k), suite = C.jeu || sem, tot = C.X.reduce((n, x) => n + x.n, 0), val = C.X.reduce((n, x) => n + x.L.filter(j => etoilesNiv(j.id, 0) >= 2).length, 0), la = O.filter(m => m.la).length, nbB = BADGES.filter(b => jeu().badges[b[0]]).length;
     return (f ? `<h1 class="ea-t ea-mur-t">${AFFICHES.find(a => a[0] === f)[1]}</h1>` : `<h1 class="ea-cache">Jouer</h1>${panneau()}
       <div class="ea-mur une">${tuile(suite, afficheDe(suite), " grande")}</div>
@@ -117,19 +117,19 @@ window.ESPACE = (() => {
 
   /* ---------- Un jeu : une question, un bouton. Les identifiants lj-* sont ceux de brancherJeuLudo. ---------- */
   function vueJeu(j, M, niv) {
-    RATES = [];
+    RATES = []; ARCADE.zero();
     const p = window.IMAGES_JEUX && IMAGES_JEUX[j.id], a = afficheDe(j);
-    return `<div class="ea-partie"><div class="ea-jtete" style="--c:${a[3]};--k:${a[4]}"><i style="background-image:url(${imgJeu(j)})"></i><h1 class="ea-t">${insec(j.titre)}</h1></div><div class="ea-niv" role="group" aria-label="Niveau du jeu">${M.niveaux.map(([t], i) => niveauOuvert(j.id, i) ? `<button type="button" data-lvl="${i}" aria-pressed="${i === niv}">Niveau ${i + 1}</button>` : `<button type="button" disabled title="Réussis le niveau ${i} pour l'ouvrir">Niveau ${i + 1}</button>`).join("")}</div>
-      <p id="lj-aide">${insec(M.niveaux[niv][1])}</p><div class="ea-pas" id="ea-pas" aria-hidden="true">${"<i></i>".repeat(M.manches)}</div>
+    return `<div class="ea-partie"><div class="ea-jtete" style="--c:${a[3]};--k:${a[4]}"><i style="background-image:url(${imgJeu(j)})"></i><h1 class="ea-t">${insec(j.titre)}</h1></div><div class="ea-niv" role="group" aria-label="Niveau du jeu">${M.niveaux.map(([t], i) => niveauOuvert(j.id, i) ? `<button type="button" data-lvl="${i}" aria-pressed="${i === niv}">Niveau ${i + 1}${etoile3(etoilesNiv(j.id, i))}</button>` : `<button type="button" disabled title="Réussis le niveau ${i} pour l'ouvrir">Niveau ${i + 1}<small>Fermé</small></button>`).join("")}</div>
+      <p id="lj-aide">${insec(M.niveaux[niv][1])}</p><div class="ea-hud"><b id="ea-score">Score 0</b><em id="ea-serie" hidden></em></div><div class="ea-pas" id="ea-pas" aria-hidden="true">${"<i></i>".repeat(M.manches)}</div>
       <canvas id="lj-live" class="ea-onde" width="720" height="190" role="img" aria-label="Le son en direct"></canvas><p id="lj-q" class="ea-q" aria-live="polite">Appuie sur Écouter.</p>
-      <button type="button" class="ea-gros" id="lj-play">Écouter</button><div id="lj-rep" class="ea-rep"></div><p id="lj-fb" class="ea-fb" aria-live="polite"></p>
-      <canvas id="lj-visu" class="lj-visu" width="480" height="120" hidden role="img" aria-label="La forme de l'onde entendue"></canvas><button type="button" class="ea-gros" id="lj-suite" hidden>Suivant</button><button type="button" class="ea-lien" id="lj-encore" hidden>Réécouter</button><div id="lj-fin" hidden></div>${p ? `<a class="ea-credit" href="${esc(p[2])}" target="_blank" rel="noopener">${esc(p[0])} Image\u00a0: ${esc(p[1])}, recolorée</a>` : ""}</div>`;
+      <button type="button" class="ea-gros" id="lj-play">Écouter</button><div id="lj-rep" class="ea-rep"></div><canvas id="lj-visu" class="lj-visu" width="480" height="120" hidden role="img" aria-label="La forme de l'onde entendue"></canvas><div class="ea-verdict"><p id="lj-fb" class="ea-fb" aria-live="polite"></p><button type="button" class="ea-gros" id="lj-suite" hidden>Suivant</button></div><button type="button" class="ea-lien" id="lj-encore" hidden>Réécouter</button><div id="lj-fin" hidden></div>${p ? `<a class="ea-credit" href="${esc(p[2])}" target="_blank" rel="noopener">${esc(p[0])} Image\u00a0: ${esc(p[1])}, recolorée</a>` : ""}</div>`;
   }
   let RATES = [], XP0 = 0;
   function manche(E, ok) {
     if (E.manche === 0) XP0 = jeu().xp;
     const p = el("ea-pas"); if (p && p.children[E.manche]) p.children[E.manche].className = ok ? "ok" : "ko";
     if (!ok) RATES.push(E.cur);
+    ARCADE.coup(E, ok);
   }
   function fin({ j, M, E, avant, et, suivant }) {
     const m = orchestre().find(x => x.j.id === j.id), gagne = et >= 2, premiere = gagne && avant < 2, besoin = Math.ceil(M.manches * .75);
@@ -138,18 +138,18 @@ window.ESPACE = (() => {
     if (gagne) {
       h = `<div class="ea-fin gagne"><h1 class="ea-t" tabindex="-1">Bien joué\u00a0!</h1><p>${E.score} sur ${M.manches} à « ${insec(j.titre)} », niveau ${E.niv + 1}.</p><p class="ea-gain">${etoile3(et)}${jeu().xp > XP0 ? `<b>+${jeu().xp - XP0} XP</b>` : ""}</p>`
         + (arrive || solo ? `<div class="ea-ph"><img src="${photo(m)}" alt=""></div><h2 class="ea-t">${m.nom} ${arrive ? (/^Les /.test(m.nom) ? "rejoignent" : "rejoint") + " ton orchestre" : (/^Les /.test(m.nom) ? "jouent" : "joue") + " en solo"}</h2>${arrive && M.niveaux.length > 1 ? `<p>Réussis le niveau 2 pour un solo.</p>` : ""}<button type="button" class="ea-gros" id="ea-scene">${arrive ? "Voir la scène" : "Écouter le solo"}</button>${suivant ? `<button type="button" class="ea-lien" id="ea-suiv">Jouer le niveau ${E.niv + 2}</button>` : ""}`
-          : (suivant ? `<h2 class="ea-t">Niveau ${E.niv + 2}\u00a0: ${insec(M.niveaux[E.niv + 1][0])}</h2><button type="button" class="ea-gros" id="ea-suiv">Niveau suivant</button>` : `<h2 class="ea-t">Tu maîtrises ce jeu</h2><button type="button" class="ea-gros" id="ea-scene">Voir mon orchestre</button>`)) + `<a class="ea-lien" href="#jeux-${afficheDe(j)[0]}">Un autre jeu</a></div>`;
+          : (suivant ? `<h2 class="ea-t">Niveau ${E.niv + 2}\u00a0: ${insec(M.niveaux[E.niv + 1][0])}</h2><button type="button" class="ea-gros" id="ea-suiv">Niveau suivant</button>` : `<h2 class="ea-t">Tu maîtrises ce jeu</h2><button type="button" class="ea-gros" id="ea-scene">Voir mon orchestre</button>`)) + FIL.lienSeance() + `<a class="ea-lien" href="#jeux-${afficheDe(j)[0]}">Un autre jeu</a></div>`;
     } else {
       /* Ce qui a piégé l'élève : la bonne réponse la plus souvent manquée, avec une manche à réécouter. */
       const nom = c => c.reponses ? c.reponses[c.bonne] : "", G = {}; RATES.forEach(c => { (G[nom(c)] = G[nom(c)] || []).push(c); });
       const [quoi, L] = Object.entries(G).sort((a, b) => b[1].length - a[1].length)[0];
       h = `<div class="ea-fin presque"><h1 class="ea-t" tabindex="-1">${E.score * 2 >= M.manches ? "Presque\u00a0!" : "On réécoute\u00a0?"}</h1><p>${E.score} sur ${M.manches}. Il en faut ${besoin} pour réussir le niveau.</p><div class="ea-piege"><p>${quoi ? "Ce qui t'a piégé. La bonne réponse était\u00a0:" : "Ce qui t'a piégé"}</p><h2 class="ea-t">${quoi ? insec(quoi) : "Le rythme"}</h2><canvas id="ea-onde" class="ea-onde" width="720" height="190" role="img" aria-label="Le son en direct"></canvas><p>${insec(L[0].retour.trim())}</p></div>
-        <button type="button" class="ea-gros" id="ea-re">Le réécouter</button><button type="button" class="ea-lien" id="ea-rejouer">Rejouer</button></div>`;
+        <button type="button" class="ea-gros" id="ea-re">Le réécouter</button><button type="button" class="ea-lien" id="ea-rejouer">Rejouer</button>${FIL.lienSeance()}</div>`;
       brancherFin = () => { vizLive(el("ea-onde")); el("ea-re").onclick = () => { deverrouiller(); toutArreter(); L[0].jouer(); }; el("ea-rejouer").onclick = () => rendre(); };
     }
     /* Le dernier retour reste lisible : l'élève passe lui-même au bilan. */
     el("lj-encore").hidden = true; const s = el("lj-suite"); s.hidden = false; s.textContent = "Voir mon résultat";
-    s.onclick = () => { toutArreter(); PORTES.stop(); z.outerHTML = h + PORTES.apresJeu(j.id); PORTES.brancherHasard(); window.scrollTo(0, 0); document.querySelector(".ea-fin h1").focus({ preventScroll: true }); brancherFin();
+    s.onclick = () => { toutArreter(); PORTES.stop(); z.outerHTML = h + PORTES.apresJeu(j.id); PORTES.brancherHasard(); window.scrollTo(0, 0); document.querySelector(".ea-fin h1").focus({ preventScroll: true }); brancherFin(); ARCADE.bilan(gagne, XP0);
       if (el("ea-scene")) el("ea-scene").onclick = () => { place = arrive || solo ? m.photo : ""; location.hash = "#orchestre"; };
       if (el("ea-suiv")) el("ea-suiv").onclick = () => { set("ludo-niv:" + j.id, String(E.niv + 1)); rendre(); }; };
   }
@@ -221,9 +221,8 @@ window.ESPACE = (() => {
   const VUES = { aujourdhui: vueAujourdhui, jouer: () => vueJouer(), chemin: vueChemin, orchestre: vueOrchestre, explore: vueExplorer, parcours: vueParcours2, escales: () => PORTES.vueToutes(), siecle: () => SIECLE.vue() };
   const vue = v => VUES[v] || PAGES.vue(v) || (/^jeux-/.test(v) && AFFICHES.some(a => "jeux-" + a[0] === v) ? () => vueJouer(v.slice(5)) : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? () => PORTES.vueEscale(v.slice(7)) : v === "enseignant" && window.ESPACE_PROF ? () => ESPACE_PROF.vue() : null);
   /* L'onglet allumé : la rubrique du site en ligne (navigation.py), pour que chaque page reste là où l'élève la connaît. */
-  const onglet = v => /^(aujourdhui|semaine|fete|explore)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|escale|siecle|classiques)/.test(v) ? "jouer" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
+  const onglet = v => FIL.depuis() && !FIL.SEANCE.test(v) ? "cours" : /^(aujourdhui|semaine|fete|explore)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|classiques)/.test(v) ? "jouer" : /^(escale|siecle)/.test(v) ? "ecouter" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
   const parentDe = (v, on) => { let m; return /^(ludo-|orchestre|chemin|parcours)/.test(v) ? "jouer" : /^fiche-/.test(v) ? "fiches" : /^theme-/.test(v) ? "themes" : /^fils-/.test(v) ? "fils" : /^resonancias-/.test(v) ? "resonancias" : (m = v.match(/^(?:seance|quiz)-([3-6]e)-(\d+)/)) ? `cours-${m[1]}-${m[2]}` : (m = v.match(/^pratiquer-([3-6]e)-(?!atelier)/)) ? "pratiquer-" + m[1] : on; };
-  const CHEMIN = [];   // les pages traversées : « Retour » ramène à la précédente, et sinon à la page du dessus
   const adresse = v => ({ semaine: "aujourdhui", galaxie: "jouer", plus: "explore" })[v] || PAGES.adresse(v);
   function brancher(v) {
     PORTES.brancher(v); SIECLE.brancher(v); PAGES.brancher(v);
@@ -240,19 +239,19 @@ window.ESPACE = (() => {
     if (v === "explore") el("ea-cherche").onclick = () => { const b = el("rch-b"); if (b) b.click(); };
   }
   function cadre(v) {
-    document.documentElement.classList.add("espace"); if (!v.startsWith("orchestre")) CHEF = null; PORTES.stop();
+    FIL.passer(v); document.documentElement.classList.add("espace"); if (!v.startsWith("orchestre")) CHEF = null; PORTES.stop();
     { const s = /^seance-([3-6]e)-(\d+)-(\d+)$/.exec(v); if (s) { el("app").insertAdjacentHTML("beforeend", PORTES.apresSeance(s[1], s[2], s[3])); PORTES.brancherHasard(); } }
-    document.body.dataset.ecran = vue(v) || /^ludo-/.test(v) ? "ea" : "site"; document.body.classList.toggle("ea-noir", v === "orchestre");
-    let h = el("ea-haut"), n = el("ea-nav");
-    if (!h) { h = document.createElement("header"); h.id = "ea-haut"; el("app").before(h); n = document.createElement("nav"); n.id = "ea-nav"; n.setAttribute("aria-label", "Rubriques"); document.body.appendChild(n); }
+    document.body.dataset.ecran = vue(v) || /^ludo-/.test(v) ? "ea" : "site"; document.body.classList.toggle("ea-noir", ARCADE.est(v)); document.body.classList.toggle("ea-arc", ARCADE.est(v));
+    let h = el("ea-haut"), n = el("ea-nav"), fa = el("ea-fil");
+    if (!h) { h = document.createElement("header"); h.id = "ea-haut"; el("app").before(h); fa = document.createElement("nav"); fa.id = "ea-fil"; fa.setAttribute("aria-label", "Fil d'Ariane"); h.after(fa); n = document.createElement("nav"); n.id = "ea-nav"; n.setAttribute("aria-label", "Rubriques"); document.body.appendChild(n); }
     const k = classe(), racine = ["aujourdhui", "jouer", "cours", "ecouter", "labo"].includes(v) || /^cours-[3-6]e$/.test(v) || /^jeux-/.test(v), O = orchestre(k), L = O.filter(m => m.la), on = onglet(v), [e] = semaine(k);
-    const parent = parentDe(v, on); if (CHEMIN[CHEMIN.length - 2] === v) CHEMIN.pop(); else if (CHEMIN[CHEMIN.length - 1] !== v) CHEMIN.push(v);
-    if (document.body.dataset.ecran === "site") PAGES.habiller(v); PAGES.credits();
-    h.innerHTML = (racine ? `<span>${k}${v === "aujourdhui" ? `` : ""}</span>` : `<a class="ea-retour" href="#${parent}"${CHEMIN.length > 1 ? " data-arriere" : ""}>Retour</a>`)
+    const parent = parentDe(v, on);
+    if (document.body.dataset.ecran === "site") PAGES.habiller(v); PAGES.credits(); FIL.ranger(v); FIL.revenir(v);
+    fa.hidden = racine && !/^jeux-/.test(v); fa.innerHTML = fa.hidden ? "" : `<ol>${FIL.html(v, on, parent)}</ol>`;
+    h.innerHTML = `<span>${k}</span>`
       + (v === "orchestre" ? `<span>${L.length} sur ${O.length}</span>` : `<span class="ea-droite">${stats()}<button type="button" class="ea-loupe" id="ea-loupe" aria-label="Rechercher"></button></span>`);
     { const b = el("ea-loupe"); if (b) b.onclick = () => { const x = el("rch-b"); if (x) x.click(); }; if (v === "chemin" && el("ea-ici")) setTimeout(() => el("ea-ici") && el("ea-ici").scrollIntoView({ block: "start" }), 60); }
-    { const r = h.querySelector("[data-arriere]"); if (r) r.onclick = e => { if (history.length > 1) { e.preventDefault(); history.back(); } }; }
     n.innerHTML = [["aujourdhui", "Semaine"], ["cours", "Cours"], ["ecouter", "Écouter"], ["jouer", "Jouer"], ["labo", "Labo"]].map(([u, t]) => `<a href="#${u}"${u === on ? ' aria-current="page"' : ""}>${t}</a>`).join("");
   }
-  return { semaine, fete, maj, vue, adresse, brancher, cadre, vueJeu, manche, fin, orchestre, partie, note, MUSICIENS };
+  return { imgJeu, semaine, fete, maj, vue, adresse, brancher, cadre, vueJeu, manche, fin, orchestre, partie, note, MUSICIENS };
 })();
