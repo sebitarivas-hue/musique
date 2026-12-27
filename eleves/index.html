@@ -3294,13 +3294,20 @@ function boucleNette(x, sr, a, b) {
 function chargerInstruments(noms) {
   const ac = audio(); if (!ac) return Promise.resolve();
   return catalogue().then(cat => Promise.all([...noms].map(n => {
-    if (!BANQUE.charges[n]) BANQUE.charges[n] = Promise.all(cat.filter(e => e.i === n).map(e => fetch(`faust/banque/${e.id}.mp3`).then(r => r.arrayBuffer())
+    if (!BANQUE.charges[n]) BANQUE.charges[n] = Promise.all(cat.filter(e => e.i === n).map(chargerNote)).then(() => (BANQUE.complet[n] = true));
+    return BANQUE.charges[n];
+  })));
+}
+/* Le groupe des rythmes : seulement les notes de la basse et des accords, après les coups de la batterie (un piano électrique entier pèse 1,5 Mo). */
+const chargerZone = (n, bas, haut) => { if (!audio() || BANQUE.charges[n]) return Promise.resolve(); return catalogue().then(cat => Promise.all(cat.filter(e => e.i === n && e.f > M(bas - 3) && e.f < M(haut + 3) && e.c !== (n === "basse-moderne" ? 1 : 2)).map(chargerNote))); };
+const NOTES_EN_COURS = {};
+function chargerNote(e) {
+  const ac = audio(); if (BANQUE.tampons[e.id]) return Promise.resolve(); if (NOTES_EN_COURS[e.id]) return NOTES_EN_COURS[e.id];
+  return NOTES_EN_COURS[e.id] = fetch(`faust/banque/${e.id}.mp3`, { priority: "low" }).then(r => r.arrayBuffer())
       .then(b => new Promise((ok, ko) => { const p = ac.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); }))
       .then(buf => { const d = buf.getChannelData(0); let m = 0; for (let i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i]));
         let o = 0; while (o < d.length && Math.abs(d[o]) < m * .003) o++; if (e.a && e.b) { const sr = buf.sampleRate, z = boucleNette(d, sr, o + e.a * sr, o + e.b * sr); e.a = (z[0] - o) / sr; e.b = (z[1] - o) / sr; } BANQUE.tampons[e.id] = { e, buf, off: o / buf.sampleRate }; })
-      .catch(() => {}))).then(() => (BANQUE.complet[n] = true));
-    return BANQUE.charges[n];
-  })));
+      .catch(() => {}).then(() => { delete NOTES_EN_COURS[e.id]; });
 }
 const pret = n => BANQUE.cat && BANQUE.cat.some(e => e.i === n && BANQUE.tampons[e.id]);
 const voixPour = f => f >= 290 ? 3 : f >= 220 ? 0 : f >= 140 ? 4 : 1;
@@ -3737,7 +3744,7 @@ function sequenceur(lire, pas) {
   const tic = () => { if (!actif) return; const R = lire(), dur = 60 / R.bpm / 4;
     while (prochain < ac.currentTime + .14) { const t = prochain + (i % 2 ? (R.swing || 0) * dur : 0), k = i % 16;
       Object.entries(R.pistes).forEach(([p, c]) => { if (c[k] !== "x") return; const v = VOL_PISTE[p] * (p === "hatc" ? (k % 4 === 0 ? .9 : k % 2 ? .5 : .7) : 1); if (!(R.kit && RC.coup(p, t, v * .85, R.kit))) frappe(SON_PISTE(p, R.kick), t, v); });
-      if (R.basse || R.acc) accompagner(R, i, k, t - ac.currentTime, dur);
+      if (R.basse || R.acc) accompagner(R, i, k, t - ac.currentTime, dur); if (R.groupe && i >= 32) groupeAuPas(R, i - 32, k, t - ac.currentTime, dur);
       if (pas) setTimeout(() => pas(k), Math.max(0, (t - ac.currentTime) * 1000)); prochain += dur; i++; } };
   const id = setInterval(tic, 25); tic(); return { arreter() { actif = false; clearInterval(id); } };
 }
@@ -3777,10 +3784,10 @@ function beatLabHtml(k) {
     <div class="bl-cmd"><button type="button" class="at-play bl-play" id="bl-play" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span>Jouer</span></button>
       <label class="bl-c">Tempo <output id="bl-ot">110</output><input id="bl-t" type="range" min="36" max="180" value="110" aria-label="Tempo"></label>
       <label class="bl-c">Swing <output id="bl-os">0 %</output><input id="bl-s" type="range" min="0" max="50" value="0" aria-label="Swing"></label>
-      <label class="bl-c">Batterie <select id="bl-kit" aria-label="Batterie"><option value="">Boîte à rythmes du site</option>${Object.entries(RC.noms).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
+      <label class="bl-c">Batterie <select id="bl-kit" aria-label="Batterie"><option value="auto">Celle du rythme</option><option value="">Boîte à rythmes simple</option>${Object.entries(RC.noms).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
       <label class="bl-c">Grosse caisse <select id="bl-k" aria-label="Grosse caisse"><option value="kick909">909 (sèche)</option><option value="kick808">808 (longue)</option></select></label>
-      <label class="bl-c">Basse <select id="bl-b" aria-label="Basse"><option value="">Sans basse</option>${LIGNES_BASSE.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
-      <label class="bl-c">Accords <select id="bl-a" aria-label="Accords"><option value="">Sans accords</option>${SUITES.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
+      <label class="bl-c">Basse <select id="bl-b" aria-label="Basse"><option value="auto">Celle du rythme</option><option value="">Sans basse</option>${LIGNES_BASSE.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
+      <label class="bl-c">Accords <select id="bl-a" aria-label="Accords"><option value="auto">Ceux du rythme</option><option value="">Sans accords</option>${SUITES.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("")}</select></label>
       <label class="bl-c">Joués par <select id="bl-i" aria-label="Instrument des accords">${["rhodes", "clavier", "wurlitzer", "guitare-noire", "guitare", "vibraphone", "orgue", "kalimba"].map(x => `<option value="${x}">${esc(NOMS_INSTR[x])}</option>`).join("")}</select></label>
       <button type="button" class="btn2" id="bl-mel">Mélange tout</button></div>
     <p class="bl-nomrythme" id="bl-nom" aria-live="polite"></p>
@@ -3789,28 +3796,29 @@ function beatLabHtml(k) {
 function brancherBeatLab() {
   const $ = id => document.getElementById(id); if (!$("bl-play")) return;
   const grille = {}, boutons = [...document.querySelectorAll(".bl-pas")]; boutons.forEach(b => { (grille[b.dataset.p] = grille[b.dataset.p] || Array(16).fill("."))[+b.dataset.i] = "."; });
-  let ACC_LABO = 0, seq = null; const cour = () => ({ bpm: +$("bl-t").value, swing: +$("bl-s").value / 100, kick: $("bl-k").value, kit: $("bl-kit").value, basse: $("bl-b").value, acc: $("bl-a").value, ai: $("bl-i").value, ra: ACC_LABO, pistes: Object.fromEntries(Object.entries(grille).map(([p, a]) => [p, a.join("")]).filter(([, c]) => c.includes("x"))) });
+  let PRESSE = false, ACC_LABO = 0, seq = null, groupe = groupeDuRythme(null); const val = x => { const v = $(x).value; return v === "auto" ? "" : v; }; const cour = () => ({ groupe, autoB: $("bl-b").value === "auto", autoA: $("bl-a").value === "auto", bpm: +$("bl-t").value, swing: +$("bl-s").value / 100, kick: $("bl-k").value, kit: $("bl-kit").value === "auto" ? groupe.kit : $("bl-kit").value, basse: val("bl-b"), acc: val("bl-a"), ai: $("bl-i").value, ra: ACC_LABO, pistes: Object.fromEntries(Object.entries(grille).map(([p, a]) => [p, a.join("")]).filter(([, c]) => c.includes("x"))) });
   const maj = () => { boutons.forEach(b => b.setAttribute("aria-pressed", String(grille[b.dataset.p][+b.dataset.i] === "x")));
     const c = cour().pistes, cles = Object.keys(c), R = RYTHMES.find(r => { const P = Object.keys(r.pistes).filter(p => grille[p]); return P.length && P.length === cles.length && cles.every(p => r.pistes[p] === c[p]); });
     $("bl-nom").innerHTML = R ? `C'est le rythme : <b>${esc(R.nom)}</b>. ${esc(R.note)} <span class="bl-liens">${liensRythme(R)}</span>` : (cles.length ? "Ton rythme à toi. Charge un rythme célèbre pour le comparer." : ""); };
   const arreter = () => { if (seq) { seq.arreter(); seq = null; } $("bl-play").setAttribute("aria-pressed", "false"); $("bl-play").querySelector("span").textContent = "Jouer"; boutons.forEach(b => b.classList.remove("curseur")); eteindre(); };
   /* 27/12/2026, « les rythmes cliquables ne marchent pas » : toucher un rythme remplissait la grille plus bas, hors de l'écran, sans un son. Maintenant il joue tout de suite, son bouton s'allume, son explication s'ouvre à côté, et un deuxième toucher l'arrête. */
-  const SANS_SON = "Les sons ne sont pas arrivés : vérifie ta connexion, puis touche encore."; setTimeout(() => { if (!MACHINE.liste) chargerMachine(); }, 200);
+  const SANS_SON = "Les sons ne sont pas arrivés : vérifie ta connexion, puis touche encore."; setTimeout(async () => { for (const b of document.querySelectorAll(".pastille-bl[data-r], .pastille-bl[data-ec]")) { while (PRESSE) await new Promise(r => setTimeout(r, 150)); if (!document.body.contains(b)) return; const R = rythme(b.dataset.r || b.dataset.ec); await RC.batterie(groupeDuRythme(R.id).kit, Object.keys(R.pistes)); } if (!MACHINE.liste) chargerMachine(); }, 200);
   let finEc = 0; const pastilles = [...document.querySelectorAll(".pastille-bl[data-r], .pastille-bl[data-ec]")];
   const eteindre = () => { clearTimeout(finEc); pastilles.forEach(b => b.setAttribute("aria-pressed", "false")); };
   const allumer = b => { eteindre(); b.setAttribute("aria-pressed", "true"); b.closest(".bl-fam").append($("bl-nom")); };
-  const lancer = async () => { deverrouiller(); audio(); $("bl-play").setAttribute("aria-busy", "true"); await Promise.all([chargerMachine(), chargerGroupe()]); $("bl-play").removeAttribute("aria-busy"); if (!document.body.contains(boutons[0])) return false; if (!machinePrete()) { $("bl-nom").textContent = SANS_SON; return false; }
+  const lancer = async () => { deverrouiller(); audio(); $("bl-play").setAttribute("aria-busy", "true"); await chargerGroupe(); if (!RC.tamb[cour().kit]) await chargerMachine(); $("bl-play").removeAttribute("aria-busy"); if (!document.body.contains(boutons[0])) return false; if (!machinePrete() && !RC.tamb[cour().kit]) { $("bl-nom").textContent = SANS_SON; return false; }
     if (seq) seq.arreter(); $("bl-play").setAttribute("aria-pressed", "true"); $("bl-play").querySelector("span").textContent = "Arrêter"; seq = sequenceur(cour, k => { boutons.forEach(b => b.classList.toggle("curseur", +b.dataset.i === k)); }); return true; };
-  const chargerGroupe = () => { const c = cour(); return Promise.all([RC.batterie(c.kit), chargerInstruments([c.basse && "basse-moderne", c.acc && c.ai].filter(Boolean))]); };
-  ["bl-kit", "bl-b", "bl-a", "bl-i"].forEach(x => { $(x).onchange = () => { deverrouiller(); audio(); chargerGroupe(); }; });
-  $("bl-mel").onclick = async () => { const L = [...document.querySelectorAll(".pastille-bl[data-r]")], alea = s => { const o = [...s.options].slice(1); s.value = hasard(o).value; }; ["bl-kit", "bl-b", "bl-a", "bl-i"].forEach(x => alea($(x))); ACC_LABO = entre(0, RYTHME_ACCORDS.length - 1); arreter(); deverrouiller(); audio(); hasard(L).click(); };
-  boutons.forEach(b => b.onclick = () => { const a = grille[b.dataset.p], i = +b.dataset.i; a[i] = a[i] === "x" ? "." : "x"; maj(); if (!seq) { chargerMachine().then(() => { if (machinePrete()) { deverrouiller(); if (!($("bl-kit").value && RC.coup(b.dataset.p, AC.currentTime + .01, .7, $("bl-kit").value))) frappe(SON_PISTE(b.dataset.p, $("bl-k").value), AC.currentTime + .01, VOL_PISTE[b.dataset.p]); } }); } });
-  document.querySelectorAll(".pastille-bl[data-r]").forEach(b => b.onclick = async () => { if (b.getAttribute("aria-pressed") === "true") { arreter(); return; } const R = rythme(b.dataset.r); Object.keys(grille).forEach(p => { grille[p] = (R.pistes[p] || ".".repeat(16)).padEnd(16, ".").slice(0, 16).split(""); });
+  const chargerGroupe = async () => { const c = cour(); PRESSE = true; await RC.batterie(c.kit, Object.keys(c.pistes).concat(groupe.id ? Object.keys(rythme(groupe.id).pistes) : [])); PRESSE = false; if (c.basse || (c.autoB && groupe.S)) chargerZone("basse-moderne", 29, 58); if (c.acc) chargerZone(c.ai, 55, 75); if (c.autoA && groupe.S) chargerZone(groupe.ai, 55, 75); };
+  ["bl-kit", "bl-b", "bl-a", "bl-i"].forEach(x => { $(x).onchange = () => {  deverrouiller(); audio(); chargerGroupe(); }; });
+  $("bl-mel").onclick = async () => { const L = [...document.querySelectorAll(".pastille-bl[data-r]")], alea = s => { const o = [...s.options].filter(x => x.value && x.value !== "auto"); s.value = hasard(o).value; }; ["bl-kit", "bl-b", "bl-a", "bl-i"].forEach(x => alea($(x))); ACC_LABO = entre(0, RYTHME_ACCORDS.length - 1); arreter(); deverrouiller(); audio(); hasard(L).click(); };
+  boutons.forEach(b => b.onclick = () => { const a = grille[b.dataset.p], i = +b.dataset.i; a[i] = a[i] === "x" ? "." : "x"; maj(); if (!seq) { chargerMachine().then(() => { if (machinePrete()) { deverrouiller(); const kt = cour().kit; if (!(kt && RC.coup(b.dataset.p, AC.currentTime + .01, .7, kt))) frappe(SON_PISTE(b.dataset.p, $("bl-k").value), AC.currentTime + .01, VOL_PISTE[b.dataset.p]); } }); } });
+  document.querySelectorAll(".pastille-bl[data-r]").forEach(b => b.onclick = async () => { if (b.getAttribute("aria-pressed") === "true") { arreter(); return; } const R = rythme(b.dataset.r); groupe = groupeDuRythme(R.id); Object.keys(grille).forEach(p => { grille[p] = (R.pistes[p] || ".".repeat(16)).padEnd(16, ".").slice(0, 16).split(""); });
     $("bl-t").value = R.bpm; $("bl-s").value = Math.round((R.swing || 0) * 100); $("bl-k").value = R.kick; $("bl-ot").textContent = R.bpm; $("bl-os").textContent = Math.round((R.swing || 0) * 100) + " %"; maj(); toutArreter(); allumer(b); if (!await lancer() && b.getAttribute("aria-pressed") === "true") eteindre(); });
   /* Les rythmes qui ne tiennent pas dans seize pas (valse, six-huit, aksak, cycle indien, pieds grecs) s'écoutent, avec leur explication et leurs liens. */
-  document.querySelectorAll(".pastille-bl[data-ec]").forEach(b => b.onclick = async () => { const R = rythme(b.dataset.ec), jouait = b.getAttribute("aria-pressed") === "true"; arreter(); toutArreter(); if (jouait) return; allumer(b); deverrouiller(); audio(); b.setAttribute("aria-busy", "true"); await chargerMachine(); b.removeAttribute("aria-busy"); if (!machinePrete()) { eteindre(); $("bl-nom").textContent = SANS_SON; return; } if (b.getAttribute("aria-pressed") !== "true") return;
-    $("bl-nom").innerHTML = `<b>${esc(R.nom)}.</b> ${esc(R.note)} <span class="bl-liens">${liensRythme(R)}</span>`; const kit = $("bl-kit").value; if (kit) { await RC.batterie(kit); RC.kit = kit; } finEc = setTimeout(eteindre, 1000 * (kit && RC.tamb[kit] ? rythmeComplet(R, repetitions(R), .12) : programmerRythme(R, repetitions(R), .12))); });
-  $("bl-vide").onclick = () => { Object.keys(grille).forEach(p => { grille[p] = Array(16).fill("."); }); maj(); };
+  document.querySelectorAll(".pastille-bl[data-ec]").forEach(b => b.onclick = async () => { const R = rythme(b.dataset.ec), jouait = b.getAttribute("aria-pressed") === "true"; arreter(); toutArreter(); if (jouait) return; allumer(b); deverrouiller(); audio(); groupe = groupeDuRythme(R.id); b.setAttribute("aria-busy", "true"); await chargerGroupe(); if (!RC.tamb[cour().kit]) await chargerMachine(); b.removeAttribute("aria-busy"); if (!machinePrete() && !RC.tamb[cour().kit]) { eteindre(); $("bl-nom").textContent = SANS_SON; return; } if (b.getAttribute("aria-pressed") !== "true") return;
+    $("bl-nom").innerHTML = `<b>${esc(R.nom)}.</b> ${esc(R.note)} <span class="bl-liens">${liensRythme(R)}</span>`; const kit = cour().kit, seul = $("bl-b").value !== "auto" || !groupe.S; if (kit) RC.kit = kit;
+    const n = repetitions(R), d = .12 + n * (R.pas || 16) * 15 / R.bpm; finEc = setTimeout(eteindre, 1000 * (kit && RC.tamb[kit] ? (seul ? rythmeComplet(R, n * 2, .12) : (rythmeComplet(R, n, .12), rythmeComplet(R, n * 2, d, { style: true, ...groupe }))) : programmerRythme(R, n, .12))); });
+  $("bl-vide").onclick = () => { groupe = groupeDuRythme(null); Object.keys(grille).forEach(p => { grille[p] = Array(16).fill("."); }); maj(); };
   $("bl-t").oninput = () => { $("bl-ot").textContent = $("bl-t").value; }; $("bl-s").oninput = () => { $("bl-os").textContent = $("bl-s").value + " %"; };
   $("bl-play").onclick = () => { if (seq) { arreter(); return; } toutArreter(); lancer(); };
   window.__arretBeat = arreter; maj();
@@ -6504,12 +6512,15 @@ const RC = {
   /* les jeux de jazz, de blues, de danse et d'orchestre gardent de vraies batteries, jamais une boîte à rythmes */
   kitsDe: { ostinato: ["batterie", "jazz", "salle", "balais", "swirly", "perc"], swing: ["jazz", "balais", "salle", "swirly"], "jeu-blues": ["batterie", "jazz", "swirly", "brute", "balais"], "valse-marche": ["batterie", "balais", "salle", "jazz"], "rythme-pointe": ["salle", "swirly", "batterie"], distorsion: ["batterie", "brute", "salle", "swirly", "rouille"], "deux-themes": ["salle", "batterie"], "son-bruit": ["batterie", "swirly", "salle"], "compose-rythme": ["batterie"], "echo-rythmique": ["batterie", "swirly", "perc"] },
   noms: { batterie: "Batterie de studio", jazz: "Batterie de jazz", salle: "Batterie dans une grande salle", swirly: "Batterie claire", balais: "Balais", brute: "Batterie brute", rouille: "Vieille batterie", hiphop: "Kit hip-hop", tr808: "TR-808", cr78: "CR-78", lm2: "LinnDrum", tr505: "TR-505", uzu: "Kit électro", club: "Kit de club", elec: "Batterie électronique", mrk2: "Boîte à rythmes ancienne", perc: "Percussions du monde", tabla: "Tabla", orchestre: "Percussions d'orchestre", maillets: "Maillets" },
-  kit: null, tamb: {}, promKit: {},
-  batterie(k) {
-    if (!k) return Promise.resolve(); if (RC.promKit[k]) return RC.promKit[k]; const ac = audio();
-    return RC.promKit[k] = machineFichier(`faust/banque/batterie/${k}.json`).then(r => r.json()).then(K => { const T = {};
-      return Promise.all(Object.entries(K).filter(([p]) => PIECES.includes(p)).flatMap(([p, c]) => [["m", (c.m || c.x || c.o || [])[0]], ["x", (c.x || c.m || c.o || [])[0]], ["y", (c.x || c.m || c.o || [])[1]]].filter(z => z[1]).map(([f, id]) => machineFichier(`faust/banque/batterie/${id}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => { const q = ac.decodeAudioData(b, ok, ko); if (q && q.catch) q.catch(ko); })).then(buf => { (T[p] = T[p] || {})[f] = buf; }))))
-        .then(() => { RC.tamb[k] = T; }); }).catch(() => { delete RC.promKit[k]; });
+  kit: null, tamb: {},
+  json: {}, prom: {},
+  /* les coups demandés d'abord (ceux du rythme touché), le reste du kit seulement si un jeu en a besoin : un rythme part vite même avec une connexion lente */
+  batterie(k, pieces) {
+    if (!k) return Promise.resolve(); const ac = audio(), P = RC.prom[k] = RC.prom[k] || {};
+    return (RC.json[k] = RC.json[k] || machineFichier(`faust/banque/batterie/${k}.json`).then(r => r.json()).catch(e => { delete RC.json[k]; throw e; })).then(K => {
+      const veut = pieces ? [...new Set(pieces.map(p => K[p] ? p : COUSINE[p]))].filter(p => K[p]) : Object.keys(K).filter(p => PIECES.includes(p));
+      return Promise.all(veut.map(p => P[p] = P[p] || (c => { const T = {}; return Promise.all([["m", (c.m || c.x || c.o || [])[0]], ["x", (c.x || c.m || c.o || [])[0]], ["y", (c.x || c.m || c.o || [])[1]]].filter(z => z[1]).map(([f, id]) => machineFichier(`faust/banque/batterie/${id}.mp3`).then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => { const q = ac.decodeAudioData(b, ok, ko); if (q && q.catch) q.catch(ko); })).then(b => { T[f] = b; }))).then(() => { (RC.tamb[k] = RC.tamb[k] || {})[p] = T; }).catch(() => { delete P[p]; }); })(K[p])));
+    }).catch(() => {});
   },
   /* un coup : la pièce demandée, à défaut sa cousine ; deux frappes de suite ne sont jamais identiques */
   coup(p, t, vol, kit) {
@@ -6937,6 +6948,16 @@ function accompagner(R, i, k, t, dur) {
   const G = GRILLES[R.acc || "mineur"], [f, q] = G[Math.floor(i / 16) % G.length], fond = 36 + (f + 9) % 12;
   if (R.basse) { const L = LIGNES_BASSE.find(x => x[0] === R.basse)[2], b = demi(L[k]); if (b !== null) { let l = 1; while (k + l < 16 && L[k + l] === ".") l++; const tierce = b === 4 && ACC7[q].includes(3) ? 3 : b; jouer(M(basseDe(fond) + tierce), Math.min(l, 10) * dur * .9, .5, "basse-moderne", t); } }
   if (R.acc) { const A = RYTHME_ACCORDS[R.ra || 0]; if (A[k] === "x") { let l = 1; while (k + l < 16 && A[k + l] !== "x") l++; ACC7[q].forEach((x, z) => jouer(M(55 + (f + 9) % 12 + x - (x > 9 ? 12 : 0)), l * dur * .85, .14, R.ai, t + z * .006, { pan: -.3 })); } }
+}
+
+/* Chaque rythme a son groupe : une vraie batterie choisie pour lui et, quand il en a une, sa basse et ses accords, qui entrent après deux mesures de rythme seul. Tonalité, grille et instrument changent d'une fois à l'autre. */
+const KIT_DU_RYTHME = { house: "club", disco: "batterie", boombap: "hiphop", reggae: "batterie", ska: "swirly", rock: "brute", trap: "tr808", dnb: "elec", dembow: "club", jersey: "club", funk: "swirly", bossa: "balais", samba: "batterie", cumbia: "batterie", afrobeat: "salle", marche: "salle", valse: "balais", sixhuit: "salle", shuffle: "swirly", "swing-ternaire": "jazz", buleria: "salle", teental: "tabla" };
+function groupeDuRythme(id) { const S = id && STYLES[id]; return { id, kit: KIT_DU_RYTHME[id] || (id ? "perc" : "batterie"), S, ton: S ? hasard([0, 2, 3, 5, 7, 9]) : 0, grille: S && hasard(S.g), ai: S && hasard(S.ai) }; }
+function groupeAuPas(R, i, k, t, dur) {
+  const { S, ton, grille, ai, id } = R.groupe; if (!S) return; const G = GRILLES[grille], [f, q] = G[Math.floor(i / 16) % G.length], court = id === "ska" || id === "reggae";
+  const long = (c, vide) => { let l = 1; while (l < 8 && vide(c[(k + l) % c.length])) l++; return l; };
+  if (R.autoB) { const b = demi(S.b[k % S.b.length]); if (b !== null) jouer(M(36 + (f + ton + 5) % 12 + b - (b > 10 ? 12 : 0)), long(S.b, x => x === ".") * dur * .9, .5, "basse-moderne", t); }
+  if (R.autoA && S.a[k % S.a.length] === "x") { const l = long(S.a, x => x !== "x"); ACC7[q].forEach((x, z) => jouer(M(55 + (f + ton + 5) % 12 + x - (x > 9 ? 12 : 0)), Math.max(.12, l * dur * (court ? .3 : .85)), .13, ai, t + z * .006, { pan: -.3, ...(S.d ? { distorsion: true } : {}) })); }
 }
 
 /* ---- Un vrai répertoire (27/12/2026) ----
