@@ -124,3 +124,63 @@ body { height: auto; overflow: auto; }
   #v-composer .compo .carte-acc.grille { flex: 1 1 calc(50% - 10px); }
   #v-composer { --r: 20px; }
 }
+/* Le chemin de l'harmonie : photos en deux tons, une idée par étape, gros boutons. */
+#v-chemin h1 { font: 900 clamp(2.7rem, 6.6vw, 5rem)/.94 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 0; color: inherit !important; }
+#v-chemin h2 { font: 900 2rem/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 0 0 10px; }
+#v-chemin p { max-width: 66ch; line-height: 1.5; margin: 0 0 10px; }
+#v-chemin button, #v-chemin a.ch-gros { border-radius: 0; }
+.ch-une { position: relative; background: #4658FF; color: #fff; min-height: 400px; display: flex; align-items: flex-end; overflow: hidden; margin-bottom: 34px; }
+.ch-fond { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background-size: cover; background-position: center 40%; opacity: .5; mix-blend-mode: multiply; }
+.ch-une > div { position: relative; padding: 28px; } .ch-une p { font-size: 1.08rem; margin: 12px 0 18px !important; }
+.ch-gros { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 22px; background: var(--acide); color: var(--noir); border: 2px solid var(--noir); font: 700 1.05rem/1.15 var(--f-body); text-decoration: none; cursor: pointer; text-align: left; }
+.ch-gros.jouer-pseudo { gap: 10px; } .ch-gros.jouer-pseudo::before { margin: 0; }
+.ch-gros:hover, .ch-gros[aria-pressed="true"] { background: var(--noir); color: var(--acide); }
+.ch-vers { margin-left: 14px; font-weight: 700; }
+.ch-avance { display: flex; gap: 5px; max-width: 420px !important; } .ch-avance span { flex: 1; height: 9px; background: rgba(255, 255, 255, .4); } .ch-avance .fait { background: var(--acide); }
+.ch-chap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } #v-chemin .ch-chap span { font: 500 1rem var(--f-body); font-stretch: 100%; text-transform: none; }
+.ch-tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 4px 0 34px; }
+#v-chemin .ch-tuile { position: relative; padding: 0; border: 0; background: var(--c); color: var(--k); text-align: left; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; font: inherit; }
+.ch-tuile i { display: block; width: 100%; height: 0; padding-top: 75%; background-size: cover; background-position: center 22%; transition: transform .25s; } .ch-tuile:hover i { transform: scale(1.04); }
+.ch-tuile b { position: relative; flex: 1; width: 100%; background: var(--c); padding: 12px 14px 14px; font: 900 1.75rem/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; display: flex; gap: 12px; }
+.ch-tuile small { font-size: 1.75rem; }
+.ch-tuile em { position: absolute; top: 0; right: 0; background: var(--noir); color: var(--acide); font: 700 .85rem var(--f-body); padding: 6px 10px; }
+.ch-fil { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; } .ch-fil > button { flex: none; min-height: 44px; font-weight: 700; }
+.ch-fil ol { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; flex: 1; overflow-x: auto; scrollbar-width: none; } .ch-fil li { flex: 1 0 44px; }
+.ch-fil li button { width: 100%; min-height: 44px; padding: 0; border: 0; box-shadow: inset 0 0 0 1px rgba(17, 17, 15, .35); background: transparent; font-weight: 700; } .ch-fil li .fait { background: var(--acide); } .ch-fil li [aria-current] { background: var(--noir); color: #fff; }
+.ch-etape > header { display: grid; grid-template-columns: 1.1fr 1fr; background: var(--c); color: var(--k); min-height: 340px; }
+.ch-photo { background-size: cover; background-position: center 22%; min-height: 240px; }
+.ch-tete { padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; } .ch-tete > p:first-child { font-weight: 600; margin-bottom: auto; }
+#v-chemin .ch-idee { font-size: 1.25rem; line-height: 1.35; margin: 16px 0 0; }
+#v-chemin .ch-leg { font-size: .85rem; margin: 6px 0 0; color: #55534c; } .ch-leg a { color: inherit; }
+.ch-bloc { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; padding: 28px 0; border-bottom: 1px solid rgba(17, 17, 15, .25); }
+.ch-son { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; } .ch-son .ch-gros { flex: none; min-width: 124px; } #v-chemin .ch-son p { margin: 0; } .ch-son span { display: block; font-size: .9rem; color: #55534c; }
+#v-chemin .ch-guide { border-left: 6px solid var(--acide); padding-left: 14px; margin-top: 16px; }
+.ch-choix { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .ch-choix button { min-height: 50px; padding: 6px 18px; font: 700 1rem var(--f-body); border: 2px solid var(--noir); background: #fff; color: var(--noir); }
+.ch-choix button[aria-pressed="true"] { background: var(--noir); color: var(--acide); } .ch-choix .juste { background: var(--acide); opacity: 1; } .ch-choix .faux { background: var(--rouge); opacity: 1; }
+#v-chemin .ch-dit { min-height: 3em; font-weight: 600; margin: 0 0 8px; }
+.ch-clav-d { overflow-x: auto; } .ch-clavier { position: relative; display: flex; height: 170px; border: 2px solid var(--noir); background: #fff; user-select: none; }
+.ch-clavier button { box-shadow: none; min-height: 0; min-width: 0; padding: 0 0 8px; cursor: pointer; touch-action: manipulation; }
+.ch-clavier .bl { flex: 1 1 0; border: 0; border-right: 1px solid var(--noir); background: #fff; color: var(--noir); display: flex; align-items: flex-end; justify-content: center; font: 600 .8rem var(--f-body); }
+.ch-clavier .no { position: absolute; top: 0; height: 60%; border: 1px solid var(--noir); background: var(--noir); z-index: 2; }
+.ch-clavier .bl:hover { background: #eee; } .ch-clavier .sonne { background: var(--rouge) !important; color: #fff !important; }
+.ch-portee { margin-top: 10px; overflow-x: auto; } .ch-portee svg { display: block; max-width: none; }
+#v-chemin .ch-date, .ch-carte .ch-date { font: 900 2.3rem/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; margin: 0; }
+.ch-quiz .ch-q { font-size: 1.25rem; font-weight: 700; }
+.ch-liens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 28px 0 0; } .ch-liens a { background: #fff; color: var(--noir); padding: 16px; font-weight: 700; text-decoration: none; min-height: 84px; } .ch-liens a:hover { background: var(--acide); } .ch-liens small { display: block; font-weight: 500; font-size: .9rem; margin-bottom: 4px; }
+.ch-suite { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; padding: 24px 0; } .ch-suite button { min-height: 54px; } .ch-suite > :last-child { margin-left: auto; }
+/* la carte photo et histoire dans Explorer et Progressions */
+.ch-carte { display: grid; grid-template-columns: 220px 1fr; background: #fff; margin: 12px 0 16px; } .ch-vig { display: block; min-height: 165px; background-size: cover; background-position: center 22%; } .ch-carte > div { padding: 16px 20px; align-self: center; } .ch-carte p { max-width: 62ch; line-height: 1.45; margin: 6px 0; } .ch-carte a { color: var(--noir); font-weight: 700; }
+.ch-invite { margin: 0 0 12px; } .ch-invite button { min-height: 44px; font-weight: 700; background: var(--acide); border: 0; text-align: left; }
+body.sur-chemin .vivant, body.sur-chemin .mots-h, body.sur-chemin .o-photo, body.sur-chemin .bandeau-page { display: none; }
+@media (max-width: 700px) {
+  .ch-une { min-height: 0; margin: 0 -10px 26px; } .ch-une > div { padding: 130px 16px 20px; } .ch-vers { display: block; margin: 10px 0 0; }
+  .ch-tuiles { grid-template-columns: 1fr 1fr; gap: 10px; } .ch-tuile b { font-size: 1.4rem; padding: 10px; gap: 8px; } .ch-tuile small { font-size: 1.4rem; } .ch-tuile:last-child:nth-child(odd) { grid-column: 1 / -1; } .ch-tuile:last-child:nth-child(odd) i { padding-top: 50%; }
+  .ch-fil { display: block; } .ch-fil ol { margin-top: 8px; display: grid; grid-template-columns: repeat(6, 1fr); }
+  .ch-etape > header { display: block; margin: 0 -10px; } .ch-photo { display: block; min-height: 0; padding-top: 75%; } .ch-tete { padding: 16px; } #v-chemin .ch-tete > p:first-child { margin-bottom: 10px; } #v-chemin .ch-idee { font-size: 1.12rem; }
+  .ch-choix button { flex: 1 1 40%; } .ch-clavier { height: 140px; } .ch-clavier .bl { font-size: .68rem; } .ch-clavier.large { min-width: 640px; }
+  .ch-bloc { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 22px 0; } .ch-liens { grid-template-columns: 1fr; gap: 8px; } .ch-suite > * { flex: 1 1 100%; } .ch-suite .ch-gros { order: -1; }
+  .ch-carte { grid-template-columns: 110px 1fr; } .ch-vig { min-height: 130px; } .ch-carte > div { padding: 12px 14px; } .ch-carte .ch-date { font-size: 1.6rem; } .ch-carte p { font-size: .95rem; }
+}
+.ch-bloc > * { min-width: 0; }
+.ch-carte .ch-leg { font-size: .8rem; color: #55534c; margin: 4px 0 0; } .ch-carte .ch-leg a { font-weight: 400; color: inherit; }
+@media (max-width: 700px) { .onglets-h { display: grid; grid-template-columns: repeat(6, 1fr); } .onglets-h button { grid-column: span 2; padding: 0 4px; } .onglets-h button:nth-child(n+4) { grid-column: span 3; } }

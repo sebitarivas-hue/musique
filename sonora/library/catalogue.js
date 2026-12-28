@@ -1,6 +1,6 @@
 // Catalogue de la Library : les exemples du Studio plus des instruments et effets prêts à l'emploi.
 // Chaque entrée est un programme SONORA complet. Les tests le compilent, le rendent, et vérifient qu'il ne sature pas.
-import { EXEMPLES } from "../studio/exemples.js?v=a828d98117";
+import { EXEMPLES } from "../studio/exemples.js?v=e8ee6a461c";
 
 const rythme = ["percussion", "rythme"];
 export const NOUVEAUX = [

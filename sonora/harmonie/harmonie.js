@@ -1,21 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=a828d98117";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=a828d98117";
-import { BANQUE, preparer } from "./echantillons.js?v=a828d98117";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=a828d98117";
-import { chargerKit } from "./batterie.js?v=a828d98117";
-import { heros, etatBouton } from "../studio/heros.js?v=a828d98117";
-import { encoderWAV } from "../studio/wav.js?v=a828d98117";
-import { dessinerOscillo } from "../studio/visuels.js?v=a828d98117";
-import * as P from "../pistes/projet.js?v=a828d98117";
-import { Stockage } from "../pistes/stockage.js?v=a828d98117";
-import * as A from "./accords.js?v=a828d98117";
-import * as V from "./voicings.js?v=a828d98117";
-import * as G from "./grille.js?v=a828d98117";
-import { partitionSVG } from "./partition.js?v=a828d98117";
-import { monterNotions } from "../pistes/notions.js?v=a828d98117";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=a828d98117";
+import * as H from "./theorie.js?v=e8ee6a461c";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=e8ee6a461c";
+import { BANQUE, preparer } from "./echantillons.js?v=e8ee6a461c";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=e8ee6a461c";
+import { chargerKit } from "./batterie.js?v=e8ee6a461c";
+import { heros, etatBouton } from "../studio/heros.js?v=e8ee6a461c";
+import { encoderWAV } from "../studio/wav.js?v=e8ee6a461c";
+import { dessinerOscillo } from "../studio/visuels.js?v=e8ee6a461c";
+import * as P from "../pistes/projet.js?v=e8ee6a461c";
+import { Stockage } from "../pistes/stockage.js?v=e8ee6a461c";
+import * as A from "./accords.js?v=e8ee6a461c";
+import * as V from "./voicings.js?v=e8ee6a461c";
+import * as G from "./grille.js?v=e8ee6a461c";
+import { partitionSVG } from "./partition.js?v=e8ee6a461c";
+import { monterNotions } from "../pistes/notions.js?v=e8ee6a461c";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=e8ee6a461c";
+import { monterChemin } from "./chemin.js?v=e8ee6a461c";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -64,8 +65,8 @@ function clavierVivant() {
   return h + "</div>";
 }
 function majVivant(notes, courant) {
-  const kb = $("clavier-v"), pa = $("viv-partition"); if (!kb || !pa) return;
-  const ens = new Set(notes); kb.querySelectorAll("[data-midi]").forEach(k => k.classList.toggle("sonne", ens.has(+k.dataset.midi)));
+  const kb = $("clavier-v"), pa = $("viv-partition"), ens = new Set(notes); document.querySelectorAll(".ch-clavier [data-midi]").forEach(k => k.classList.toggle("sonne", ens.has(+k.dataset.midi))); if (!kb || !pa || etat.vue === "chemin") return;
+  kb.querySelectorAll("[data-midi]").forEach(k => k.classList.toggle("sonne", ens.has(+k.dataset.midi)));
   if (notes.length) etat.dernier = [...notes];
   const cols = etat.fond ? etat.fond.colonnes : (etat.dernier.length ? [{ nom: "", notes: etat.dernier, duree: 4 }] : null);
   const cle = cols ? JSON.stringify(cols.map(c => [c.nom, c.notes, c.duree])) + "|" + (etat.fond ? courant : -1) : "";
@@ -110,12 +111,12 @@ function clavierHtml(g) {
 if (ETROIT.addEventListener) ETROIT.addEventListener("change", () => { if (etat.vue === "explorer" && $("v-explorer") && !$("v-explorer").hidden) vueExplorer(); });
 function vueExplorer() {
   const t = H.TONIQUES[etat.tonique], m = H.MODES[etat.mode], g = H.gamme(t, etat.mode, 4), hepta = g.length === 7;
-  $("v-explorer").innerHTML = heros({ etiquette: "Explorer", titre: `${t.nom} ${m.nom.toLowerCase()}`, texte: g.map(n => n.nom).join("  "), bouton: "b-gamme", libelle: "Écouter la gamme", aide: "Puis touche les notes du clavier, ou un accord plus bas." })
+  $("v-explorer").innerHTML = (CH.debutant() ? CH.invitation("la-gamme") : "") + heros({ etiquette: "Explorer", titre: `${t.nom} ${m.nom.toLowerCase()}`, texte: g.map(n => n.nom).join("  "), bouton: "b-gamme", libelle: "Écouter la gamme", aide: "Puis touche les notes du clavier, ou un accord plus bas." })
     + `<div class="rang-h"><label>Tonique<select id="ex-ton">${optionsToniques(etat.tonique)}</select></label><label>Mode ou gamme<select id="ex-mode">${optionsModes(etat.mode)}</select></label><label>Instrument<select id="ex-instr">${optionsInstr(etat.instrument)}</select></label>${hepta ? `<label>Accords<select id="ex-sons"><option value="3"${etat.sons === 3 ? " selected" : ""}>à trois sons</option><option value="4"${etat.sons === 4 ? " selected" : ""}>de septième</option></select></label>` : ""}</div>
-    <p class="texte-mode" id="texte-mode">${esc(m.texte)}</p>${clavierHtml(g)}`
+    <p class="texte-mode" id="texte-mode">${esc(m.texte)}</p>${clavierHtml(g)}${CH.carteMode(etat.mode)}`
     + (hepta ? `<h2>Les accords de la gamme</h2><div class="accords" id="acc-ex">${g.map((_, d) => { const a = H.accordDegre(H.gamme(t, etat.mode, 3), d, etat.sons); return `<button type="button" class="carte-acc" data-d="${d}"><span class="rom">${esc(a.romain)}</span><span class="nm">${esc(a.nom)}</span><span class="ql">${esc(a.qualite)}</span></button>`; }).join("")}</div>`
       : `<p class="petit">Cette échelle n'a pas sept notes : on n'y bâtit pas d'accords degré par degré. Écoute-la, et compare-la avec les modes.</p>`);
-  $("b-gamme").dataset.libelle = "Écouter la gamme"; $("b-gamme").onclick = () => etat.lecture ? stop() : jouerEv([...g, { midi: g[0].midi + 12 }].map((n, i) => ({ t: i * 0.3, duree: 0.28, notes: [n.midi] })), { bouton: $("b-gamme") });
+  CH.brancher($("v-explorer")); $("b-gamme").dataset.libelle = "Écouter la gamme"; $("b-gamme").onclick = () => etat.lecture ? stop() : jouerEv([...g, { midi: g[0].midi + 12 }].map((n, i) => ({ t: i * 0.3, duree: 0.28, notes: [n.midi] })), { bouton: $("b-gamme") });
   $("ex-ton").onchange = e => { etat.tonique = +e.target.value; garder("tonique", etat.tonique); vueExplorer(); };
   $("ex-mode").onchange = e => { etat.mode = e.target.value; garder("mode", etat.mode); vueExplorer(); };
   $("ex-instr").onchange = e => changerInstr(e.target.value);
@@ -137,16 +138,16 @@ const noteGenre = () => { const G = GENRES[etat.genre]; if (!G) return ""; const
 function vueProgressions() {
   const prog = H.PROGRESSIONS.find(p => p.id === etat.prog), t = H.TONIQUES[etat.tonP], acc = H.accordsProgression(prog, t);
   const fams = [...new Set(H.PROGRESSIONS.map(p => p.famille))];
-  $("v-progressions").innerHTML = heros({ etiquette: prog.famille, titre: prog.nom, texte: prog.texte, bouton: "b-prog", libelle: "Écouter en boucle", aide: "Les accords s'allument au fil de la musique. Change la tonalité, le tempo ou le style : tout est recalculé." })
+  $("v-progressions").innerHTML = (CH.debutant() ? CH.invitation("partir-revenir") : "") + heros({ etiquette: prog.famille, titre: prog.nom, texte: prog.texte, bouton: "b-prog", libelle: "Écouter en boucle", aide: "Les accords s'allument au fil de la musique. Change la tonalité, le tempo ou le style : tout est recalculé." })
     + `<div class="accords" id="acc-prog">${acc.map(a => `<div class="carte-acc"><span class="rom">${esc(a.romain)}</span><span class="nm">${esc(a.nom)}</span><span class="ql">${esc(a.qualite)}</span></div>`).join("")}</div>
     <div class="rang-h"><label>Tonalité<select id="pr-ton">${optionsToniques(etat.tonP)}</select></label><label>Tempo<input type="number" id="pr-tempo" min="40" max="200" value="${etat.tempo}"></label>
     <label>Genre<select id="pr-genre"><option value="aucun"${etat.genre === "aucun" ? " selected" : ""}>Accords seuls</option>${LISTE_GENRES.map(([k, n]) => `<option value="${k}"${k === etat.genre ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
     <label${GENRES[etat.genre] ? " hidden" : ""}>Style<select id="pr-style">${[["plaque", "Accords plaqués"], ["arpege", "Arpèges"], ["pop", "Pop (basse et accords)"], ["valse", "Valse (trois temps)"]].map(([k, n]) => `<option value="${k}"${k === etat.style ? " selected" : ""}>${n}</option>`).join("")}</select></label>
     <button type="button" id="b-pr-var"${GENRES[etat.genre] ? "" : " hidden"}>Variation</button>
-    <label>Instrument<select id="pr-instr">${optionsInstr(etat.instrument)}</select></label><button type="button" id="b-pr-wav">Exporter en WAV</button><button type="button" id="b-pr-pistes">Ajouter à mes Pistes</button></div><p class="petit" id="msg-prog" role="status"></p>${noteGenre()}
+    <label>Instrument<select id="pr-instr">${optionsInstr(etat.instrument)}</select></label><button type="button" id="b-pr-wav">Exporter en WAV</button><button type="button" id="b-pr-pistes">Ajouter à mes Pistes</button></div><p class="petit" id="msg-prog" role="status"></p>${noteGenre()}${CH.carteProgression(etat.prog)}
     <h2>Toutes les progressions</h2><div class="liste-prog">${fams.map(f => { const ouv = f === prog.famille || (etat.famOuv || []).includes(f); return `<button type="button" class="fam fam-tit" data-fam="${esc(f)}" aria-expanded="${ouv}">${esc(f)}</button><div class="fam-corps${ouv ? " ouvert" : ""}">${H.PROGRESSIONS.filter(p => p.famille === f).map(p => `<button type="button" data-prog="${p.id}" aria-pressed="${p.id === etat.prog}"><b>${esc(p.nom)}</b><br><span class="petit">${esc(H.accordsProgression(p, H.TONIQUES[0]).map(a => a.romain).join(", "))}</span></button>`).join("")}</div>`; }).join("")}</div>`;
   { const v = H.voicing(acc), m = mesureDe(v); montrerFond(v.map((x, i) => ({ nom: acc[i].nom, notes: [x.basse, ...x.voix], duree: 4, de: i * m, a: (i + 1) * m }))); }
-  $("b-prog").dataset.libelle = "Écouter en boucle";
+  CH.brancher($("v-progressions")); $("b-prog").dataset.libelle = "Écouter en boucle";
   const lancer = continuer => { const x = rendreProgression(prog, t); jouerCanaux(x.canaux, { boucle: true, continuer, bouton: $("b-prog"), evenements: x.r.evenements, colonnes: true, suivi: { mesure: x.r.mesure, selecteur: "#acc-prog .carte-acc", i: -1 } }); };
   $("b-prog").onclick = () => { if (etat.lecture) return stop(); lancer(false); };
   // Tonalité, tempo, genre, style, variation, instrument : si la boucle joue, elle continue au même endroit avec le nouveau réglage (plus d'arrêt ni de retour au début).
@@ -323,8 +324,22 @@ function vueComposer() {
 document.addEventListener("keydown", e => { if (etat.vue !== "composer" || !(e.ctrlKey || e.metaKey) || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
   const k = e.key.toLowerCase(); if (k === "z" && !e.shiftKey) { e.preventDefault(); const b = $("b-annuler-g"); if (b && !b.disabled) b.click(); } else if ((k === "z" && e.shiftKey) || k === "y") { e.preventDefault(); const b = $("b-refaire-g"); if (b && !b.disabled) b.click(); } });
 // ---------------------------------------------------------------- onglets et démarrage
-const VUES = { explorer: vueExplorer, progressions: vueProgressions, jeu: vueJeu, composer: vueComposer };
-function vue(v) { stop(); document.body.classList.remove("son-ouvert", "jouer-ouvert"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); history.replaceState(null, "", "#" + v); }
+// Le chemin (premier onglet) joue toujours au piano, quel que soit l'instrument choisi ailleurs ; les enregistrements viennent de la sonothèque du cours.
+const tamponsSons = {};
+async function jouerFichier(cle, bouton) {
+  stop(); contexte(); const libelle = bouton.dataset.libelle; bouton.textContent = "Un instant…"; const mien = etat.attente = {};
+  try {
+    const b = tamponsSons[cle] || await fetch(`../../faust/banque/studio/${cle}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new OfflineAudioContext(1, 1, SR).decodeAudioData(a));
+    if (etat.attente !== mien || !bouton.isConnected) { bouton.textContent = libelle; return; }
+    tamponsSons[cle] = b;
+    jouerCanaux(Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)), { bouton });
+  } catch (_) { delete tamponsSons[cle]; bouton.textContent = libelle; dispatchEvent(new Event("sons-indisponibles")); }
+}
+function jouerPiano(ev, bouton = null) { etat.attente = null; jouerCanaux(rendreSuite(ev, { instrument: "piano" }), { evenements: ev, bouton }); return etat.finSon; }
+const CH = monterChemin({ esc, etat, jouerPiano, jouerFichier, stop, lire, garder, points, aller: h => aller(h), zone: $("v-chemin") });
+const vueChemin = () => { chargerInstr("piano"); etat.etape ? CH.vue(etat.etape) : CH.accueil(); etat.etape = null; };
+const VUES = { chemin: vueChemin, explorer: vueExplorer, progressions: vueProgressions, jeu: vueJeu, composer: vueComposer };
+function vue(v) { stop(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => vue(b.dataset.v));
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 etat.tonique = lire("tonique", 0); etat.mode = H.MODES[lire("mode", "ionien")] ? lire("mode", "ionien") : "ionien"; etat.instrument = TOUS.includes(lire("instrument", "piano")) ? lire("instrument", "piano") : "piano"; etat.compo = (lire("compo", []) || []).filter(d => Number.isInteger(d) && d >= 0 && d < 7).slice(0, 16);
@@ -332,11 +347,14 @@ etat.tempo = Math.max(40, Math.min(200, +lire("tempo", 90) || 90)); etat.genre =
 { const g = lire("grille", null); etat.grille = g ? G.normaliser(g) : G.depuisDegres(etat.compo, H.TONIQUES[0], "ionien", 3); }
 if ($("viv-clavier")) $("viv-clavier").innerHTML = clavierVivant();
 // Lien direct depuis un diaporama : #explorer?ton=fa♯&mode=pentaMajeure (tonique par son nom, mode par sa clé)
-{ const [v, q] = decodeURIComponent(location.hash.slice(1)).split("?"), prm = new URLSearchParams(q || "");
+function aller(adresse) {
+  const [v, q] = decodeURIComponent(adresse.replace(/^#/, "")).split("?"), prm = new URLSearchParams(q || "");
   const ti = H.TONIQUES.findIndex(t => t.nom === prm.get("ton")); if (ti >= 0) { etat.tonique = ti; etat.tonP = ti; etat.tonC = ti; }
   if (H.MODES[prm.get("mode")]) etat.mode = prm.get("mode");
   if (H.PROGRESSIONS.some(x => x.id === prm.get("prog"))) etat.prog = prm.get("prog");
-  vue(VUES[v] ? v : "explorer"); }
+  etat.etape = prm.get("etape"); vue(VUES[v] ? v : "chemin"); }
+aller(location.hash);
+addEventListener("hashchange", () => { const v = location.hash.slice(1).split("?")[0]; if (VUES[v]) aller(location.hash); });
 chargerInstr();
 requestAnimationFrame(boucle);
 // Les mots d'Harmonie : un « ? » à côté de chaque réglage, un panneau qu'on ferme pour revenir à la création (même panneau que Pistes).

@@ -248,7 +248,7 @@ export const PHOTOS = {
   "h": 280,
   "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
   "auteur": "auteur non indiqué",
-  "licence": "domaine public"
+  "licence": "Domaine public"
  },
  "altosVoix": {
   "f": "choeur_altosvoix.png",
@@ -256,7 +256,7 @@ export const PHOTOS = {
   "h": 280,
   "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
   "auteur": "auteur non indiqué",
-  "licence": "domaine public"
+  "licence": "Domaine public"
  },
  "tenors": {
   "f": "choeur_tenors.png",
@@ -264,7 +264,7 @@ export const PHOTOS = {
   "h": 280,
   "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
   "auteur": "auteur non indiqué",
-  "licence": "domaine public"
+  "licence": "Domaine public"
  },
  "basses": {
   "f": "choeur_basses.png",
@@ -272,6 +272,6 @@ export const PHOTOS = {
   "h": 280,
   "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
   "auteur": "auteur non indiqué",
-  "licence": "domaine public"
+  "licence": "Domaine public"
  }
 };
