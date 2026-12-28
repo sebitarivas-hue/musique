@@ -873,6 +873,71 @@ window.PHOTOS = {
 "La grotte de Fingal, dans les Hébrides, dessin de John Clevely, II, 1772.",
 "John Clevely, II, domaine public, Art Institute of Chicago",
 "https://www.artic.edu/artworks/82752"
+],
+"oe-hildegarde": [
+"Les chœurs des anges, livre d'Hildegarde de Bingen.",
+"Unknown authorUnknown author, domaine public",
+"https://commons.wikimedia.org/wiki/File:07angels-hildegard_von_bingen.jpg"
+],
+"oe-perotin": [
+"Le Magnus Liber Organi, le grand livre des organums de Notre-Dame.",
+"AnonymousUnknown author, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Magnus_Liber_Organi.jpg"
+],
+"oe-faune": [
+"Nijinski dans L'Après-midi d'un faune, dessin de Léon Bakst, 1912.",
+"Léon Bakst, domaine public",
+"https://commons.wikimedia.org/wiki/File:Bakst_Nizhinsky.jpg"
+],
+"oe-pierrot": [
+"Schoenberg et les musiciens de Pierrot lunaire à la création, 1912.",
+"Unknown authorUnknown author, domaine public",
+"https://commons.wikimedia.org/wiki/File:Pierrot_lunaire_Ensemble_1912.jpg"
+],
+"oe-augures": [
+"Lydia Sokolova danse l'Élue dans Le Sacre du printemps.",
+"Universal Unique Identifier (UUID): 3570dbb0-c5fe-012f-da7e-58d385a7bc34, CC0",
+"https://commons.wikimedia.org/wiki/File:Lydia_Sokolova_-Le_Sacre_du_Printemps-.jpg"
+],
+"oe-ionisation": [
+"Ionisation d'Edgard Varèse, pour percussions seules, à La Havane.",
+"Flopinot2012, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:Slonimsky_dirigeant_Ionisation.jpg"
+],
+"oe-messiaen": [
+"Olivier Messiaen, studio Harcourt, 1937.",
+"Studio Harcourt, domaine public",
+"https://commons.wikimedia.org/wiki/File:Messiaen_Harcourt_1937_2.jpg"
+],
+"oe-boulez": [
+"Pierre Boulez",
+"Joost Evers / Anefo, CC BY-SA 3.0 nl",
+"https://commons.wikimedia.org/wiki/File:Pierre_Boulez_(1968).jpg"
+],
+"oe-stockhausen": [
+"Karlheinz Stockhausen au studio de Cologne, 1994.",
+"Kathinka Pasveer, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:Stockhausen_1994_WDR.jpg"
+],
+"oe-penderecki": [
+"Krzysztof Penderecki dirige un orchestre.",
+"Secretaría de Cultura de la Nación, CC BY-SA 2.0",
+"https://commons.wikimedia.org/wiki/File:Krzysztof_Penderecki_dirigi%C3%B3_a_la_Orquesta_Sinf%C3%B3nica_Nacional_(28795460233).jpg"
+],
+"oe-ligeti": [
+"György Ligeti en répétition.",
+"Marcel Antonisse / Anefo, CC0",
+"https://commons.wikimedia.org/wiki/File:Compnist_Gyorgy_Ligeti_,_tijdens_repetitie,_Bestanddeelnr_932-8518.jpg"
+],
+"oe-boulanger": [
+"Lili Boulanger, vers 1918.",
+"Bain News Service, domaine public, Library of Congress",
+"https://www.loc.gov/pictures/item/2014708112/"
+],
+"oe-berio": [
+"Luciano Berio.",
+"auteur inconnu, domaine public",
+"https://commons.wikimedia.org/wiki/File:Luciano_Berio.jpg"
 ]
 };
 window.PHOTOS_SITE = {
