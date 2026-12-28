@@ -738,6 +738,11 @@ window.PHOTOS = {
 "Jupiter, gravure de Hans Sebald Beham, 1539, dans une série sur les sept planètes.",
 "Hans Sebald Beham, Art Institute of Chicago, CC0",
 "https://www.artic.edu/artworks/184995"
+],
+"wagner": [
+"Richard Wagner, photographié à Munich en 1871.",
+"Franz Hanfstaengl, domaine public",
+"https://commons.wikimedia.org/wiki/File:RichardWagner.jpg"
 ]
 };
 window.PHOTOS_SITE = {

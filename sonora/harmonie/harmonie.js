@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=ab18f7b958";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=ab18f7b958";
-import { BANQUE, preparer } from "./echantillons.js?v=ab18f7b958";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=ab18f7b958";
-import { chargerKit } from "./batterie.js?v=ab18f7b958";
-import { heros, etatBouton } from "../studio/heros.js?v=ab18f7b958";
-import { encoderWAV } from "../studio/wav.js?v=ab18f7b958";
-import { dessinerOscillo } from "../studio/visuels.js?v=ab18f7b958";
-import * as P from "../pistes/projet.js?v=ab18f7b958";
-import { Stockage } from "../pistes/stockage.js?v=ab18f7b958";
-import * as A from "./accords.js?v=ab18f7b958";
-import * as V from "./voicings.js?v=ab18f7b958";
-import * as G from "./grille.js?v=ab18f7b958";
-import { partitionSVG } from "./partition.js?v=ab18f7b958";
-import { monterNotions } from "../pistes/notions.js?v=ab18f7b958";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=ab18f7b958";
-import { monterChemin } from "./chemin.js?v=ab18f7b958";
+import * as H from "./theorie.js?v=67e4f8a45d";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=67e4f8a45d";
+import { BANQUE, preparer } from "./echantillons.js?v=67e4f8a45d";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=67e4f8a45d";
+import { chargerKit } from "./batterie.js?v=67e4f8a45d";
+import { heros, etatBouton } from "../studio/heros.js?v=67e4f8a45d";
+import { encoderWAV } from "../studio/wav.js?v=67e4f8a45d";
+import { dessinerOscillo } from "../studio/visuels.js?v=67e4f8a45d";
+import * as P from "../pistes/projet.js?v=67e4f8a45d";
+import { Stockage } from "../pistes/stockage.js?v=67e4f8a45d";
+import * as A from "./accords.js?v=67e4f8a45d";
+import * as V from "./voicings.js?v=67e4f8a45d";
+import * as G from "./grille.js?v=67e4f8a45d";
+import { partitionSVG } from "./partition.js?v=67e4f8a45d";
+import { monterNotions } from "../pistes/notions.js?v=67e4f8a45d";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=67e4f8a45d";
+import { monterChemin } from "./chemin.js?v=67e4f8a45d";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -31,17 +31,18 @@ const garder = (k, v) => { try { localStorage.setItem("sonora:harmonie:" + k, JS
 // ---------------------------------------------------------------- jouer un son rendu
 function contexte() { if (!etat.ctx) { etat.ctx = new (window.AudioContext || window.webkitAudioContext)(); etat.analyseur = etat.ctx.createAnalyser(); etat.analyseur.fftSize = 2048; etat.analyseur.connect(etat.ctx.destination); } if (etat.ctx.state === "suspended") etat.ctx.resume(); return etat.ctx; }
 function stop() { if (etat.source) { try { etat.source.stop(); } catch (_) {} etat.source = null; } etat.lecture = false; etat.suivi = null; etat.vivant = null; majVivant([], -1); document.querySelectorAll(".jouer-pseudo").forEach(b => etatBouton(b, false)); document.querySelectorAll(".carte-acc.actif").forEach(c => c.classList.remove("actif")); badge("prêt"); }
-function jouerCanaux(canaux, { boucle = false, suivi = null, bouton = null, evenements = null, colonnes = null, continuer = false } = {}) {
+function jouerCanaux(canaux, { boucle = false, suivi = null, bouton = null, evenements = null, colonnes = null, continuer = false, depart = 0, niveau = 1, fondu = 0 } = {}) {
   // continuer : une boucle déjà en cours est remplacée sans s'arrêter, au même point du morceau (fondu de 12 ms) : modifier un accord, le tempo, le style ou l'instrument s'entend tout de suite.
   const ancien = continuer && boucle && etat.lecture && etat.finSon === Infinity && etat.source && etat.vivant ? { s: etat.source, g: etat.gainBoucle, t0: etat.vivant.t0, duree: etat.vivant.duree } : null;
   if (!ancien) stop(); const ctx = contexte(), buf = ctx.createBuffer(canaux.length, canaux[0].length, SR); canaux.forEach((c, i) => buf.copyToChannel(c, i));
-  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = boucle; s.connect(g); g.connect(etat.analyseur); const debut = ctx.currentTime + 0.03; let decalage = 0;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; s.loop = boucle; s.connect(g); g.connect(etat.analyseur); const debut = ctx.currentTime + 0.03; let decalage = depart;
   if (ancien) {
     const pos = (((debut - ancien.t0) % ancien.duree) + ancien.duree) % ancien.duree; decalage = ((pos / ancien.duree) * buf.duration) % buf.duration;
     g.gain.setValueAtTime(0, debut); g.gain.linearRampToValueAtTime(1, debut + 0.012);
     if (ancien.g) { ancien.g.gain.setValueAtTime(1, debut); ancien.g.gain.linearRampToValueAtTime(0.0001, debut + 0.012); } try { ancien.s.stop(debut + 0.03); } catch (_) {}
   }
-  s.start(debut, decalage); const t0 = debut - decalage; etat.finSon = boucle ? Infinity : debut + buf.duration;
+  if (niveau !== 1 || fondu || depart) { const fin = debut + buf.duration - decalage; g.gain.setValueAtTime(depart ? 0 : niveau, debut); g.gain.linearRampToValueAtTime(niveau, debut + 0.03); if (fondu) { g.gain.setValueAtTime(niveau, Math.max(debut + 0.04, fin - fondu)); g.gain.linearRampToValueAtTime(0, fin); } }
+  s.start(debut, decalage); const t0 = debut - decalage; etat.finSon = boucle ? Infinity : debut + buf.duration - decalage;
   s.onended = () => { if (etat.source === s) stop(); };
   etat.source = s; etat.gainBoucle = g; etat.lecture = true; etat.vivant = evenements ? { evenements, colonnes, t0, duree: buf.duration, boucle, cle: "" } : null; etat.suivi = suivi ? { ...suivi, t0, duree: buf.duration } : null; if (bouton) etatBouton(bouton, true); badge("en écoute", "marche");
   etat.dernierRendu = { duree: buf.duration, canaux: canaux.length };
@@ -326,13 +327,16 @@ document.addEventListener("keydown", e => { if (etat.vue !== "composer" || !(e.c
 // ---------------------------------------------------------------- onglets et démarrage
 // Le chemin (premier onglet) joue toujours au piano, quel que soit l'instrument choisi ailleurs ; les enregistrements viennent de la sonothèque du cours.
 const tamponsSons = {};
-async function jouerFichier(cle, bouton) {
+// Les extraits sous licence « sans modification » ne sont jamais retouchés : leur volume et leur fondu de fin se règlent ici, à la lecture (valeurs : outils/enregistrements.json, « niveau »).
+const NIVEAUX = { "basse-obstinee": 1.202, "autre-planete": 1.778, webern: 1.012 };
+async function jouerFichier(cle, bouton, depart = 0) {
   stop(); contexte(); const libelle = bouton.dataset.libelle; bouton.textContent = "Un instant…"; const mien = etat.attente = {};
   try {
     const b = tamponsSons[cle] || await fetch(`../../faust/banque/studio/${cle}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(a => new OfflineAudioContext(1, 1, SR).decodeAudioData(a));
     if (etat.attente !== mien || !bouton.isConnected) { bouton.textContent = libelle; return; }
     tamponsSons[cle] = b;
-    jouerCanaux(Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)), { bouton });
+    jouerCanaux(Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)), { bouton, depart, niveau: NIVEAUX[cle] || 1, fondu: NIVEAUX[cle] ? 1.8 : 0 });
+    return { t0: etat.finSon - b.duration, duree: b.duration };
   } catch (_) { delete tamponsSons[cle]; bouton.textContent = libelle; dispatchEvent(new Event("sons-indisponibles")); }
 }
 function jouerPiano(ev, bouton = null) { etat.attente = null; jouerCanaux(rendreSuite(ev, { instrument: "piano" }), { evenements: ev, bouton }); return etat.finSon; }

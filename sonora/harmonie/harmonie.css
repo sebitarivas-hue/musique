@@ -186,3 +186,19 @@ body.sur-chemin .vivant, body.sur-chemin .mots-h, body.sur-chemin .o-photo, body
 .ch-bloc > * { min-width: 0; }
 .ch-carte .ch-leg { font-size: .8rem; color: #55534c; margin: 4px 0 0; } .ch-carte .ch-leg a { font-weight: 400; color: inherit; }
 @media (max-width: 700px) { .onglets-h { display: grid; grid-template-columns: repeat(6, 1fr); } .onglets-h button { grid-column: span 2; padding: 0 4px; } .onglets-h button:nth-child(n+4) { grid-column: span 3; } }
+
+/* Écoutes guidées (28/12/2026) : la musique avance sur la barre, le moment en cours s'allume ; chaque moment se rejoue d'un clic. */
+.ch-piece + .ch-piece { margin-top: 34px; } .ch-piste { height: 8px; background: rgba(17, 17, 15, .14); margin: 6px 0 0; } .ch-piste i { display: block; height: 100%; width: 0; background: #11110f; }
+#v-chemin .ch-moments { list-style: none; margin: 0; padding: 0; border-top: 4px solid #11110f; }
+.ch-moments button { display: grid; grid-template-columns: 56px minmax(0, 13em) minmax(0, 1fr); gap: 4px 16px; align-items: baseline; width: 100%; text-align: left; background: none; color: inherit; border: 0; border-bottom: 1px solid rgba(17, 17, 15, .3); border-radius: 0; padding: 11px 10px; font: inherit; cursor: pointer; min-height: 44px; }
+.ch-moments small { font-variant-numeric: tabular-nums; font-size: .9rem; } .ch-moments b { font-weight: 700; } .ch-moments span { line-height: 1.45; }
+.ch-moments button:hover { background: rgba(17, 17, 15, .07); } .ch-moments button[aria-current] { background: var(--acide); color: #11110f; }
+#v-chemin .ch-consigne { margin: 26px 0; font-size: 1.1rem; max-width: 60ch; }
+.ch-station { border-top: 4px solid #11110f; margin-top: 34px; } .ch-station > header { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: end; padding: 0 0 18px; }
+.ch-station > header .ch-photo { display: block; height: 170px; min-height: 0; width: 100%; background-size: cover; background-position: 50% 25%; } .ch-station > header p { margin: 0; font-weight: 700; }
+#v-chemin .ch-station h2 { font-family: "Archivo Variable", Archivo, sans-serif; font-stretch: 62%; font-weight: 800; text-transform: uppercase; font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: .9; margin: 6px 0 12px; } .ch-station strong { display: inline-block; background: var(--c); color: var(--k); padding: 5px 10px; }
+.ch-station-c { padding-left: 244px; } .ch-texte { margin-top: 22px; max-width: 68ch; } .ch-vers-atlas { display: flex; flex-wrap: wrap; gap: 8px 22px; } .ch-vers-atlas a { color: inherit; text-underline-offset: 4px; min-height: 32px; }
+.ch-mots dl { margin: 0; } .ch-mots dl div { display: grid; grid-template-columns: 12em minmax(0, 1fr); gap: 4px 16px; padding: 9px 0; border-bottom: 1px solid rgba(17, 17, 15, .25); } .ch-mots dt { font-weight: 700; } .ch-mots dd { margin: 0; }
+.ch-groupes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; } #v-chemin .ch-groupes h3 { font-size: 1rem; margin: 0 0 8px; }
+@media (max-width: 760px) { .ch-moments button { grid-template-columns: 46px minmax(0, 1fr); padding: 11px 6px; } .ch-moments span { grid-column: 2; } .ch-station > header { grid-template-columns: 1fr; gap: 14px; } .ch-station-c { padding-left: 0; } .ch-mots dl div, .ch-groupes { grid-template-columns: 1fr; } }
+.ch-groupes { margin-top: 24px; }
