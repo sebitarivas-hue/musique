@@ -84,7 +84,7 @@ window.PORTES = (() => {
   }
 
   /* ---------- Le son des outils ---------- */
-  let TOUR = 0, FINS = [];
+  let TOUR = 0, FINS = [], QUITTE = null;
   const temps = (f, ms) => FINS.push(setTimeout(f, ms));
   function stop() { TOUR++; FINS.forEach(clearTimeout); FINS = []; try { toutArreter(); } catch (_) {} document.querySelectorAll("#ea-outil .joue").forEach(x => x.classList.remove("joue")); const b = el("ea-lance"); if (b) b.textContent = b.dataset.t; }
   async function lancer(noms, f) {   // f(t0) programme les sons et rend la durée en secondes
@@ -186,9 +186,10 @@ window.PORTES = (() => {
   };
   const curseur = (sel, n, P) => { for (let i = 0; i < n; i++) temps(() => document.querySelectorAll(`${sel} [data-c="${i}"]`).forEach(b => { b.classList.add("joue"); setTimeout(() => b.classList.remove("joue"), P * 850); }), i * P * 1000 + 100); };
   const suivreNoeud = n => suivre(n);
-  const kit = { el, lire, garder, bouton, choix, press, lancer, tourner, N, temps, stop, allume, curseur, audio: () => audio(), t: () => audio().currentTime, sortie: () => MASTER, suivre: n => suivre(n), deverrouiller: () => deverrouiller(), charger: L => chargerInstruments(L), machine: () => chargerMachine(), frappe: (n, t, v) => frappe(n, t, v) };
+  const kit = { el, lire, garder, bouton, choix, press, lancer, tourner, N, temps, stop, allume, curseur, audio: () => audio(), t: () => audio().currentTime, sortie: () => MASTER, suivre: n => suivre(n), deverrouiller: () => deverrouiller(), charger: L => chargerInstruments(L), machine: () => chargerMachine(), frappe: (n, t, v) => frappe(n, t, v), quitter: f => { QUITTE = f; } };
   const ajouter = o => { Object.assign(E, o.E); Object.assign(SEANCES, o.SEANCES); Object.assign(JEUX, o.JEUX); Object.assign(SVG, o.SVG); Object.assign(OUTILS, o.OUTILS); };
   function brancher(v) {
+    if (QUITTE) { const f = QUITTE; QUITTE = null; try { f(); } catch (_) {} }
     const id = v.startsWith("escale-") ? v.slice(7) : ""; brancherHasard(id); if (!id) return; const o = lire(), V = (o.vues || []).filter(x => x !== id); garder("vues", [...V, id]);
     const z = el("ea-outil"); if (z) OUTILS[E[id].outil](z, E[id], id);
   }
