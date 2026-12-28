@@ -843,6 +843,36 @@ window.PHOTOS = {
 "Maurice Ravel, 1925.",
 "Unknown authorUnknown author The image holder, the Bibliothèque nationale de France has no, domaine public",
 "https://commons.wikimedia.org/wiki/File:Maurice_Ravel_1925.jpg"
+],
+"oe-reims": [
+"La cathédrale de Reims, où Machaut était chanoine.",
+"Gennadii Saus i Segura, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Exterior_view_of_the_west_facade_of_Notre-Dame_Cathedral_in_Reims.jpg"
+],
+"oe-anges": [
+"La Vierge et l'Enfant entourés d'anges, Colyn de Coter, vers 1490.",
+"Colyn de Coter, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/16257"
+],
+"oe-monteverdi": [
+"Claudio Monteverdi, peint par Bernardo Strozzi, vers 1630.",
+"Bernardo Strozzi, domaine public",
+"https://commons.wikimedia.org/wiki/File:Bernardo_Strozzi_-_Claudio_Monteverdi_(c.1630).jpg"
+],
+"oe-hiver": [
+"Des voyageurs dans une tempête de neige, Francisco de Goya, vers 1786.",
+"Francisco José de Goya y Lucientes, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/93450"
+],
+"oe-alouette": [
+"Le Chant de l'alouette, Jules Breton, 1884. Une moissonneuse s'arrête pour écouter.",
+"Jules Breton, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/94841"
+],
+"oe-hebrides": [
+"La grotte de Fingal, dans les Hébrides, dessin de John Clevely, II, 1772.",
+"John Clevely, II, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/82752"
 ]
 };
 window.PHOTOS_SITE = {
