@@ -1,11 +1,11 @@
 // SONORA Orchestre, espace 04 : comprendre les variations. On part d'un thème (celui de l'élève, sinon le sujet d'exemple) et on le transforme de huit façons ; chaque variation s'écoute avec l'instrument de son choix,
 // après le thème, pour entendre à la fois ce qui change (la forme) et ce qui reste (l'identité). Le Rondeau de Purcell, thème de Britten, s'ajoutera quand une partition libre sera dans le dépôt.
-import { FAMILLES, parId, nomNote } from "./donnees.js?v=882a6b21ae";
-import { caler, PAS } from "./fugue_logique.js?v=882a6b21ae";
-import { SUJET_EXEMPLE, melodie, TRANSFORMATIONS, FAMILLES_THEME, dureeTemps, evenements } from "./variations_logique.js?v=882a6b21ae";
-import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=882a6b21ae";
-import { liensEcoute } from "./ecoutes.js?v=882a6b21ae";
-import { rendreMelodie, sommer, lire, arreter, message, debut, perimee } from "./audio.js?v=882a6b21ae";
+import { FAMILLES, parId, nomNote } from "./donnees.js?v=29f68e9e00";
+import { caler, PAS } from "./fugue_logique.js?v=29f68e9e00";
+import { SUJET_EXEMPLE, melodie, TRANSFORMATIONS, FAMILLES_THEME, dureeTemps, evenements } from "./variations_logique.js?v=29f68e9e00";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=29f68e9e00";
+import { liensEcoute } from "./ecoutes.js?v=29f68e9e00";
+import { rendreMelodie, sommer, lire, arreter, message, debut, perimee } from "./audio.js?v=29f68e9e00";
 
 const $ = id => document.getElementById(id), CLE_FUGUE = "sonora.orchestre.fugue";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

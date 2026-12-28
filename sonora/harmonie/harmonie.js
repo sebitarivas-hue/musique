@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=882a6b21ae";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=882a6b21ae";
-import { BANQUE, preparer } from "./echantillons.js?v=882a6b21ae";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=882a6b21ae";
-import { chargerKit } from "./batterie.js?v=882a6b21ae";
-import { heros, etatBouton } from "../studio/heros.js?v=882a6b21ae";
-import { encoderWAV } from "../studio/wav.js?v=882a6b21ae";
-import { dessinerOscillo } from "../studio/visuels.js?v=882a6b21ae";
-import * as P from "../pistes/projet.js?v=882a6b21ae";
-import { Stockage } from "../pistes/stockage.js?v=882a6b21ae";
-import * as A from "./accords.js?v=882a6b21ae";
-import * as V from "./voicings.js?v=882a6b21ae";
-import * as G from "./grille.js?v=882a6b21ae";
-import { partitionSVG } from "./partition.js?v=882a6b21ae";
-import { monterNotions } from "../pistes/notions.js?v=882a6b21ae";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=882a6b21ae";
-import { monterChemin } from "./chemin.js?v=882a6b21ae";
+import * as H from "./theorie.js?v=29f68e9e00";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=29f68e9e00";
+import { BANQUE, preparer } from "./echantillons.js?v=29f68e9e00";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=29f68e9e00";
+import { chargerKit } from "./batterie.js?v=29f68e9e00";
+import { heros, etatBouton } from "../studio/heros.js?v=29f68e9e00";
+import { encoderWAV } from "../studio/wav.js?v=29f68e9e00";
+import { dessinerOscillo } from "../studio/visuels.js?v=29f68e9e00";
+import * as P from "../pistes/projet.js?v=29f68e9e00";
+import { Stockage } from "../pistes/stockage.js?v=29f68e9e00";
+import * as A from "./accords.js?v=29f68e9e00";
+import * as V from "./voicings.js?v=29f68e9e00";
+import * as G from "./grille.js?v=29f68e9e00";
+import { partitionSVG } from "./partition.js?v=29f68e9e00";
+import { monterNotions } from "../pistes/notions.js?v=29f68e9e00";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=29f68e9e00";
+import { monterChemin } from "./chemin.js?v=29f68e9e00";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)

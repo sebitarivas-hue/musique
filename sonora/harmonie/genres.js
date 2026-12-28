@@ -1,9 +1,9 @@
 // L'accompagnement par genre d'Harmonie : on choisit un genre (rap boom bap, trap, pop, rock, reggae, blues, bossa nova, house, valse), et les accords de la progression sont joués
 // avec une batterie, une basse et une façon de jouer les accords qui ressemblent à ce genre, au bon tempo. Chaque genre a trois variations (le beat de base, une variante, un roulement
 // toutes les quatre mesures) et renvoie à son entrée de l'Atlas des musiques. Sans DOM, sans hasard : testé dans Node.
-import { rendreSuite } from "./son.js?v=882a6b21ae";
-import { rendreBatterie } from "./batterie.js?v=882a6b21ae";
-import { rendreSuiteEch } from "./echantillons.js?v=882a6b21ae";
+import { rendreSuite } from "./son.js?v=29f68e9e00";
+import { rendreBatterie } from "./batterie.js?v=29f68e9e00";
+import { rendreSuiteEch } from "./echantillons.js?v=29f68e9e00";
 
 // Instruments enregistrés de l'accompagnement (la basse électrique de outils/banque_basses.py). Tant qu'ils ne sont pas chargés, la basse de synthèse du genre joue à leur place.
 const REELS = {};
@@ -38,23 +38,23 @@ export const GENRES = {
       { nom: "Variante, charleston ouvert", batterie: { kick: "x.......x.x.....", snare: "....x.......x...", hato: "x...x...x...x..." }, basse: [[0, 4, "r"], [4, 4, "r"], [8, 4, "r"], [12, 4, "q"]], accords: [[0, 8], [8, 8]] },
       { nom: "Avec roulement", batterie: { kick: "x.......x.x.....", snare: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[0, 2, "r"], [2, 2, "r"], [4, 2, "r"], [6, 2, "r"], [8, 2, "r"], [10, 2, "r"], [12, 2, "r"], [14, 2, "r"]], accords: [[0, 4], [4, 4], [8, 4], [12, 4]], roulement: { snare: "....x...x.x.xxxx", tom: "............x.x." } }] },
   reggae: { nom: "Reggae", reelle: "basse", tempo: 76, plage: [66, 86], swing: 0, kit: "reel", basse: "sub", accords: "orgueRock", atlas: "reggae",
-    texte: "Le premier temps reste vide : tout le poids tombe sur le troisième, avec la grosse caisse et le rimshot ensemble. Les accords claquent sur les contretemps.",
+    texte: "Compte vite, un, deux, trois, quatre, deux fois par mesure : le un reste vide, tout le poids tombe sur le trois, grosse caisse et rimshot ensemble. Les accords claquent sur le deux et le quatre.",
     variations: [
-      { nom: "One drop", batterie: { kick: "........x.......", rim: "........x.......", hatc: "x.x.x.x.x.x.x.x." }, basse: [[2, 5, "r"], [8, 6, "r"]], accords: [[2, 1], [6, 1], [10, 1], [14, 1]] },
+      { nom: "One drop", batterie: { kick: "....x.......x...", rim: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[2, 5, "r"], [8, 6, "r"]], accords: [[2, 1], [6, 1], [10, 1], [14, 1]] },
       { nom: "Variante, rockers", batterie: { kick: "x...x...x...x...", rim: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[0, 3, "r"], [4, 3, "r"], [8, 3, "r"], [12, 3, "q"]], accords: [[2, 1], [6, 1], [10, 1], [14, 1]] },
-      { nom: "Avec roulement", batterie: { kick: "........x.......", rim: "........x.......", hatc: "x.x.x.x.x.x.x.x." }, basse: [[2, 5, "r"], [8, 6, "r"]], accords: [[2, 1], [6, 1], [10, 1], [14, 1]], roulement: { tom: "........xxxx....", rim: "........x......." } }] },
+      { nom: "Avec roulement", batterie: { kick: "....x.......x...", rim: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[2, 5, "r"], [8, 6, "r"]], accords: [[2, 1], [6, 1], [10, 1], [14, 1]], roulement: { tom: "........xxx.....", rim: "....x.......x..." } }] },
   blues: { nom: "Blues shuffle", reelle: "basse", tempo: 100, plage: [80, 120], swing: 0.33, kit: "reel", basse: "sub", accords: "orgueRock", atlas: "blues",
     texte: "Les croches sont inégales, longue puis brève, comme balancées : c'est le shuffle. La basse suit la fondamentale, puis la quinte.",
     variations: [
       { nom: "Shuffle de base", batterie: { kick: "x.......x.......", snare: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[0, 2, "r"], [2, 2, "r"], [4, 2, "q"], [6, 2, "q"], [8, 2, "r"], [10, 2, "r"], [12, 2, "q"], [14, 2, "q"]], accords: [[0, 3], [4, 3], [8, 3], [12, 3]] },
       { nom: "Variante, accords sur le contretemps", batterie: { kick: "x.......x.......", snare: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[0, 4, "r"], [4, 4, "q"], [8, 4, "r"], [12, 4, "q"]], accords: [[2, 2], [6, 2], [10, 2], [14, 2]] },
       { nom: "Avec roulement", batterie: { kick: "x.......x.......", snare: "....x.......x...", hatc: "x.x.x.x.x.x.x.x." }, basse: [[0, 2, "r"], [2, 2, "r"], [4, 2, "q"], [6, 2, "q"], [8, 2, "r"], [10, 2, "r"], [12, 2, "q"], [14, 2, "q"]], accords: [[0, 3], [4, 3], [8, 3], [12, 3]], roulement: { snare: "....x...x.x.xxxx" } }] },
-  bossa: { nom: "Bossa nova", reelle: "basse", tempo: 128, plage: [110, 150], swing: 0, kit: "reel", basse: "sub", accords: "guitare", atlas: "bossa-nova",
+  bossa: { nom: "Bossa nova", reelle: "basse", tempo: 66, plage: [54, 78], swing: 0, kit: "reel", basse: "sub", accords: "guitare", atlas: "bossa-nova",
     texte: "Une clave légère de cinq coups sur seize pas, une basse qui alterne fondamentale et quinte, des accords de guitare doux placés entre les temps.",
     variations: [
-      { nom: "Le balancement de base", batterie: { rim: "x..x..x...x..x..", kick: "x.....x.x.....x.", hatc: "o.o.o.o.o.o.o.o." }, basse: [[0, 6, "r"], [6, 4, "q"], [8, 6, "r"], [14, 2, "q"]], accords: [[3, 3], [6, 3], [10, 3], [13, 3]] },
-      { nom: "Variante, accords plus ouverts", batterie: { rim: "x..x..x...x..x..", kick: "x.......x.......", hatc: "o.o.o.o.o.o.o.o." }, basse: [[0, 8, "r"], [8, 8, "q"]], accords: [[3, 5], [10, 5]] },
-      { nom: "Avec roulement", batterie: { rim: "x..x..x...x..x..", kick: "x.....x.x.....x.", hatc: "o.o.o.o.o.o.o.o." }, basse: [[0, 6, "r"], [6, 4, "q"], [8, 6, "r"], [14, 2, "q"]], accords: [[3, 3], [6, 3], [10, 3], [13, 3]], roulement: { tom: "............xxxx", rim: "x..x..x...x..x.." } }] },
+      { nom: "Le balancement de base", batterie: { rim: "x..x..x...x..x..", kick: "x..xx..xx..xx..x", hatc: "oooooooooooooooo" }, basse: [[0, 3, "r"], [3, 1, "q"], [4, 3, "q"], [7, 1, "r"], [8, 3, "r"], [11, 1, "q"], [12, 3, "q"], [15, 1, "r"]], accords: [[0, 2], [3, 2], [6, 3], [10, 2], [13, 2]] },
+      { nom: "Variante, accords plus ouverts", batterie: { rim: "x..x..x...x..x..", kick: "x...x...x...x...", hatc: "oooooooooooooooo" }, basse: [[0, 8, "r"], [8, 8, "q"]], accords: [[3, 5], [10, 5]] },
+      { nom: "Avec roulement", batterie: { rim: "x..x..x...x..x..", kick: "x..xx..xx..xx..x", hatc: "oooooooooooooooo" }, basse: [[0, 3, "r"], [3, 1, "q"], [4, 3, "q"], [7, 1, "r"], [8, 3, "r"], [11, 1, "q"], [12, 3, "q"], [15, 1, "r"]], accords: [[0, 2], [3, 2], [6, 3], [10, 2], [13, 2]], roulement: { tom: "............xxxx", rim: "x..x..x...x..x.." } }] },
   house: { nom: "House", tempo: 124, plage: [118, 130], swing: 0, kit: "909", basse: "sub", accords: "stab", atlas: "house",
     texte: "La grosse caisse sur chaque temps, un clap sur les temps 2 et 4, un charleston ouvert sur les contretemps, des accords brefs entre les coups : la house.",
     variations: [

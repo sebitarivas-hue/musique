@@ -20,6 +20,7 @@ window.FIL = (() => {
     if ((m = depuis()) && v !== D_ICI) return [["Cours", "cours"], [titreSeance(m), D_ICI], [/^quiz-/.test(v) ? "Le quiz" : ici, v]];
     if ((m = v.match(/^cours-([3-6]e)-(\d+)$/))) return [...L, [seq(m[1], m[2]).titre, v]];
     if ((m = v.match(/^quiz-([3-6]e)-(\d+)$/))) return [...L, S(m[1], m[2]), ["Le quiz", v]];
+    if ((m = PAGES.outilDe(v))) return [["Labo", "labo"], [m.verbe, "labo-" + m.id], [m.nom, v]];
     if (/^escale-/.test(v)) { const s = window.SIECLE && SIECLE.E[v.slice(7)]; return [...L, s ? ["Le siècle", "siecle"] : ["Se perdre", "escales"], [ici, v]]; }
     if ((m = v.match(/^ensemble-(.+)$/)) && enGroupe(m[1])) return [...L, enGroupe(m[1]).oe ? ["Les grandes œuvres", "oeuvres"] : ["Les ensembles", "ensembles"], [ici, v]];
     if (/^choeur-/.test(v)) return [...L, ["Le chœur", "choeur"], [ici, v]];

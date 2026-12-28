@@ -11,8 +11,8 @@
   const I = { "6e": 0, "5e": 1, "4e": 2, "3e": 3 };
   const norm = t => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  const ORDRE = ["Cours", "Fiche", "Jeu", "Laboratoire", "SONORA", "Atlas", "Monde", "Chorale", "Tutoriel"];
-  const NOMS = { Cours: "Dans le cours", Fiche: "Fiches de notions", Jeu: "Jeux", Laboratoire: "Laboratoire de programmation", SONORA: "SONORA, les outils du son", Atlas: "Atlas des musiques", Monde: "Musiques du monde", Chorale: "Chorale", Tutoriel: "Vidéos tutoriels" };
+  const ORDRE = ["Outil", "Cours", "Fiche", "Jeu", "Laboratoire", "SONORA", "Atlas", "Monde", "Chorale", "Tutoriel"];
+  const NOMS = { Outil: "Outils du Labo", Cours: "Dans le cours", Fiche: "Fiches de notions", Jeu: "Jeux", Laboratoire: "Laboratoire de programmation", SONORA: "SONORA, les outils du son", Atlas: "Atlas des musiques", Monde: "Musiques du monde", Chorale: "Chorale", Tutoriel: "Vidéos tutoriels" };
   let INDEX = null, charge = null, ouvert = false, choix = -1, liens = [];
   const adresse = a => a.charAt(0) === "#" ? racine + (espace() === "eleves" ? "eleves/index.html" : window.COFFRE_CLE ? "prof.html" : "index.html") + a : racine + a;
   const charger = () => charge || (charge = fetch((dossier || racine) + "recherche.json").then(r => r.json()).then(j => { INDEX = j.e.concat(window.RECHERCHE_PLUS || []);  /* RECHERCHE_PLUS : le lycée, dans l'espace enseignant déchiffré (outils/coffre.py) */ return INDEX; }).catch(e => { charge = null; throw e; }));

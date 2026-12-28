@@ -448,12 +448,12 @@ function swingJazz() {
   };
 }
 
-// ================================================================ 10. REGGAE : 74 par minute, la mineur transposé en do mineur, contretemps et basse chantante
+// ================================================================ 10. REGGAE : 144 par minute, la mineur transposé en do mineur, contretemps et basse chantante
 function reggae() {
   const cm = seg("Do mineur", 36, [55, 60, 63], [0, 3, 7, 10]), fm = seg("Fa mineur", 41, [56, 60, 65], [5, 8, 0, 3]), bb = seg("Si bémol", 34, [53, 58, 62], [10, 2, 5, 8]), ab = seg("La bémol", 32, [56, 60, 63], [8, 0, 3, 7]), g = seg("Sol mineur", 31, [55, 58, 62], [7, 10, 2, 5]);
   const H = [[cm], [fm], [cm], [bb], [ab], [g], [ab], [bb]];
   const skank = mesures8(k => vivant([1, 3].flatMap(t => plaque(H[k][0].voix, t, 0.18, 0.72)).concat(k % 4 === 3 ? plaque(H[k][0].voix, 3.5, 0.14, 0.45) : []), 3700 + k, { placement: 0.008, force: 0.05 }));
-  const orgue = mesures8(k => vivant([0.5, 0.75, 1.5, 1.75, 2.5, 2.75, 3.5, 3.75].flatMap((t, i) => H[k][0].voix.map(n => nt(t, 0.14, n + 12 * (k >= 4), i % 2 ? 0.3 : 0.44))), 3800 + k, { placement: 0.008, force: 0.04 }));
+  const orgue = mesures8(k => vivant([0.5, 1, 1.5, 2.5, 3, 3.5].flatMap((t, i) => H[k][0].voix.map(n => nt(t, 0.22, n + 12 * (i % 3 === 1), i % 3 === 1 ? 0.46 : 0.36))), 3800 + k, { placement: 0.008, force: 0.04 }));
   const basse = mesures8(k => {
     const r = H[k][0].fond, ap = approche(r, suivantDe(H, k).fond), tierce = H[k][0].pcs[1] - H[k][0].pcs[0], t3 = r + ((tierce % 12) + 12) % 12;
     const n = k % 2 ? [nt(0, 0.45, r, 0.86), nt(0.5, 0.45, r + 7, 0.7), nt(1, 0.9, r + 12, 0.78), nt(2.5, 0.4, r + 7, 0.66), nt(3, 0.4, t3, 0.66), nt(3.5, 0.4, ap, 0.62)] : [nt(0, 0.7, r, 0.9), nt(0.75, 0.2, r, 0.6), nt(1.5, 0.4, t3, 0.7), nt(2, 0.9, r + 7, 0.8), nt(3.5, 0.4, r, 0.6)];
@@ -472,8 +472,8 @@ function reggae() {
     [nt(0, 0.9, 75, 0.74), nt(1, 0.9, 72, 0.68), nt(2, 1.4, 68, 0.7)], [nt(0, 0.9, 74, 0.72), nt(1, 0.9, 70, 0.66), nt(2, 1.4, 67, 0.68)], [nt(0, 0.45, 68, 0.64), nt(0.5, 0.45, 70, 0.64), nt(1, 0.9, 72, 0.7), nt(2, 1.4, 75, 0.76)], [nt(0, 1.4, 77, 0.78), nt(1.5, 0.45, 75, 0.62), nt(2, 1.4, 74, 0.72)],
   ].map((m, k) => vivant(m, 4100 + k, { placement: 0.014, force: 0.04 }));
   return {
-    id: "mod-reggae", niveau: 0.58, temps: 4, nom: "Reggae : guitare, orgue et trombone", tempo: 74, mesures: 8,
-    aide: "Huit mesures à 74 par minute en do mineur. La grosse caisse ne joue pas sur le premier temps mais sur le troisième : ce vide s'appelle le « one drop ». La guitare gratte des accords très courts à contretemps, l'orgue les prolonge en doubles croches, et c'est la basse, chantante, qui porte la mélodie du dessous. Le trombone répond par des phrases longues.",
+    id: "mod-reggae", niveau: 0.58, temps: 4, nom: "Reggae : guitare, orgue et trombone", tempo: 144, mesures: 8,
+    aide: "Huit mesures à 144 par minute en do mineur, mais on danse deux fois plus lentement. La grosse caisse ne joue pas sur le premier temps mais sur le troisième : ce vide s'appelle le « one drop ». La guitare gratte des accords très courts sur les temps 2 et 4 (le « skank »), l'orgue répond entre les temps, comme des bulles, et c'est la basse, chantante, qui porte la mélodie du dessous. Le trombone répond par des phrases longues.",
     harmonie: H,
     lignes: [
       { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
