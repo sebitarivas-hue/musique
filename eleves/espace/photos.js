@@ -693,6 +693,16 @@ window.PHOTOS = {
 "Les cuivres des Skatalites, groupe jamaïcain de ska, en concert.",
 "Yerpo, CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Skatalites-njoki-horn_section.jpg"
+],
+"bigband": [
+"Des trombones de big band, à New York, en 1947.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023868888/"
+],
+"orleans-groupe": [
+"L'orchestre du trompettiste Bunk Johnson, venu de La Nouvelle-Orléans, à New York en 1946.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023867893/"
 ]
 };
 window.PHOTOS_SITE = {

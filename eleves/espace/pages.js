@@ -5,9 +5,9 @@ window.PAGES = (() => {
   const J = n => "jeux/" + n, P = n => "photos/" + n, NIVX = "[3-6]e", COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#0b6d5a", "#fff"], ["#FFC400", "#11110F"], ["#FF5638", "#11110F"]];
   const fond = f => `background-image:url(${window.PBASE || "espace/"}${f}.jpg)`, k0 = () => maClasse() || defautNiv(), faits = () => jeu().faits || {};
   /* ---------- Une photo par page ---------- */
-  const LABO = { "@sonora_orchestre": J("orchestre"), "@sonora_timbre": J("timbre-quiz"), "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
+  const LABO = { "@sonora_orchestre": J("orchestre"), ensembles: P("bigband"), "@sonora_timbre": J("timbre-quiz"), "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
     "@sonora_science": P("onde"), "@sonora_library": P("disque"), "@sonora_academy": P("daisy"), "@sonora_code": P("robots"), faust: "3e-3" };
-  const ECOUTER = { "pratiquer-{k}": J("phonographe"), themes: J("quiz-trajets"), "@atlas": J("quiz-lieux"), chorale: P("bulgares"), choeur: P("canon") };
+  const ECOUTER = { "pratiquer-{k}": J("phonographe"), themes: J("quiz-trajets"), "@atlas": J("quiz-lieux"), chorale: P("bulgares"), choeur: P("canon"), ensembles: P("bigband") };
   const RUB = { jeux: "oreille", oeuvres: "instruments", partitions: P("neumes"), sons: P("disque"), playlist: P("bts"), atelier: J("frequence") };
   const FICHES = { parametres: P("reglages"), nuances: J("nuances"), tempo: J("pulsation"), figures: J("compose-rythme"), plans: J("superposition"), instruments: J("quelle-famille"), voix: J("quelle-voix"), formes: J("refrain"), gammes: J("clavier"), ecoute: J("phonographe"), lexique: J("quiz-mots"),
     origines: "6e-1", notation: P("hourrite"), histoire: J("quiz-ordre"), physique: P("onde"), objet_sonore: P("henry"), maths: P("corde"), spiritualite: P("organum"), eglise_catholique: J("jeu-organum"), judaisme: P("judaisme"), islam: P("qawwali"), hindouisme: P("hindouisme"), sikhisme: P("sikhisme"),
@@ -23,7 +23,7 @@ window.PAGES = (() => {
     if ((m = v.match(/^fiche-(.+)$/))) return FICHES[m[1]] || "scene";
     if ((m = v.match(/^fils-(.+)$/))) return FILS[m[1]] || J("leitmotiv");
     if ((m = v.match(/^theme-(.+)$/))) { const r = D.parcoursThemes.religions.find(x => x[1] === m[1]); return r && FICHES[r[0]] || J("quiz-trajets"); }
-    if (/^reviser/.test(v)) return J("quiz-ordre"); if (/^resonancias/.test(v)) return P("gamelan"); if (/^chorale/.test(v)) return P("bulgares"); if (/^choeur/.test(v)) return P("canon"); if (/^projets/.test(v)) return P("swingle");
+    if (/^reviser/.test(v)) return J("quiz-ordre"); if (/^resonancias/.test(v)) return P("gamelan"); if (/^chorale/.test(v)) return P("bulgares"); if (/^choeur/.test(v)) return P("canon"); if ((m = v.match(/^ensemble-(.+)$/)) && window.enPhoto && enPhoto(m[1])) return enPhoto(m[1]); if (/^ensemble/.test(v)) return P("bigband"); if (/^projets/.test(v)) return P("swingle");
     if (/^faust/.test(v)) return "3e-3"; if (/^(jeu-|classiques)/.test(v)) return "oreille"; if (/^fete/.test(v)) return P("starwars");
     return { fiches: P("collecte"), themes: J("quiz-trajets"), fils: J("leitmotiv"), vocabulaire: J("quiz-mots"), sortie: J("quiz-cours"), "seance-accueil": P("orchestre") }[v] || (/^option/.test(v) ? P("saisons") : P("orchestre"));
   }
@@ -65,7 +65,7 @@ window.PAGES = (() => {
       ${bloc("", "Ce que j'apprends", `<ul>${c.objectifs.map(o => `<li>${insec(o)}</li>`).join("")}</ul>`)}
       <section class="ea-s" id="p-retenir"><h2 class="ea-t">Je dois savoir</h2><div class="ea-voc">${vocabHtml(k, a, s.vocabulaire)}</div><h2 class="ea-t ea-t2">Je retiens</h2><div class="ea-trace">${c.trace.map(t => `<p>${insec(t)}</p>`).join("")}</div></section>
       </div></div>
-      <section class="ea-s ea-eval"><h2 class="ea-t">Évaluation${ev ? `, semaine du ${esc(ev.semaine)}` : ""}</h2><p>${insec(c.eval.consigne)}</p><a class="ea-gros" href="#quiz-${k}-${a}">S'entraîner au quiz</a><a class="ea-lien" href="#reviser-${k}">Critères de réussite</a></section>
+      ${pistesHtml(fiches)}<section class="ea-s ea-eval"><h2 class="ea-t">Évaluation${ev ? `, semaine du ${esc(ev.semaine)}` : ""}</h2><p>${insec(c.eval.consigne)}</p><a class="ea-gros" href="#quiz-${k}-${a}">S'entraîner au quiz</a><a class="ea-lien" href="#reviser-${k}">Critères de réussite</a></section>
       ${projet ? `<div class="ea-portes">${ligne("#projets", "Projet de l'année", `La planche en groupe. Sujet libre, choisi par le groupe. Présentation en cinq minutes avec un extrait d'une minute, en séance ${Object.keys(N.etapes).find(x => N.etapes[x] === "presenter")}. Consignes, rôles et grille.`, P("swingle"))}</div>` : ""}
       <p class="ea-avance">${a > 1 ? `<a href="#cours-${k}-${a - 1}">Séquence ${a - 1}</a>` : "<span></span>"}<a href="#cours-${k}">Toute l'année</a>${a < n.sequences.length ? `<a href="#cours-${k}-${a + 1}">Séquence ${a + 1}</a>` : "<span></span>"}</p>`;
   }

@@ -1,9 +1,9 @@
 // SONORA Orchestre, espace 03 : reconnaître les timbres. Un test à l'aveugle (famille ou instrument, éventuellement tous sur la même note) et une comparaison de deux timbres sur la même note.
-import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=3addd23c19";
-import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=3addd23c19";
-import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=3addd23c19";
-import { registresDe_ } from "./audio_aide.js?v=3addd23c19";
-import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=3addd23c19";
+import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=ab18f7b958";
+import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=ab18f7b958";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=ab18f7b958";
+import { registresDe_ } from "./audio_aide.js?v=ab18f7b958";
+import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=ab18f7b958";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
