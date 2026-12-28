@@ -1,0 +1,55 @@
+/* L'entrée de Pistes : les styles en photo, le guide « À toi », les boucles prêtes. Même langage que le reste du site : photos en noir teintées d'une couleur, capitales serrées, angles droits. */
+.styles[hidden], .guide-toi[hidden], .boucles[hidden] { display: none; }
+#pistes-app .styles { order: -1; padding: 4px 0 6px; }
+.styles h2, .guide-toi h2, .guide-toi h3, .boucles h2 { font-family: "Archivo Variable", "Archivo", sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; letter-spacing: 0; line-height: .95; margin: 0; }
+.styles h2 { font-size: 2rem; color: #F5F5E9; margin: 6px 0 12px; }
+.st-grille { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+#pistes-app .st { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; padding: 0; margin: 0; min-height: 0; border: 0; border-radius: 0; background: var(--c); color: #11110F; text-align: left; overflow: hidden; cursor: pointer; box-shadow: none; }
+.st-ph { position: relative; display: block; padding-top: 75%; background: var(--c); overflow: hidden; }
+.st-ph img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; transition: transform .35s; }
+#pistes-app .st:hover .st-ph img, #pistes-app .st:focus-visible .st-ph img { transform: scale(1.05); }
+#pistes-app .st:focus-visible { outline: 4px solid #F5F5E9; outline-offset: 2px; }
+#pistes-app .st b { display: block; padding: 8px 10px 0; font-family: "Archivo Variable", "Archivo", sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; font-size: 1.35rem; line-height: .95; }
+#pistes-app .st small { display: block; padding: 4px 10px 10px; font-size: .8rem; line-height: 1.25; }
+#pistes-app .st::after { content: ""; position: absolute; right: 8px; top: 8px; width: 38px; height: 38px; background: #11110F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23F5F5E9' d='M8 5l11 7-11 7z'/%3E%3C/svg%3E") center/24px no-repeat; }
+#pistes-app .st-charge::after { animation: st-att .7s steps(2) infinite; } @keyframes st-att { 50% { opacity: .25; } }
+.styles[aria-busy="true"] .st:not(.st-charge) { opacity: .35; }
+/* Les styles sont le titre de la page : le grand bandeau reste pour les lecteurs d'écran, il ne prend plus la moitié de l'écran. */
+body .bandeau-page { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
+
+.guide-toi { position: relative; display: grid; grid-template-columns: 150px minmax(0, 1fr); background: #F5F5E9; color: #11110F; }
+.gt-ph { position: relative; min-height: 150px; background: var(--c); } .gt-ph img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; mix-blend-mode: multiply; }
+.gt-ph span { position: absolute; left: 0; bottom: 0; padding: 3px 8px; background: #11110F; color: #F5F5E9; font-size: .75rem; } .gt-ph small { display: block; font-size: .62rem; line-height: 1.25; }
+.gt-t { padding: 12px 56px 8px 16px; } .gt-t h2 { display: inline; font-size: 1.9rem; margin-right: 12px; } .gt-t p { margin: 6px 0 0; line-height: 1.4; } .guide-toi .gt-ou { display: inline; font-size: .85rem; } .gt-t details { margin-top: 4px; } .gt-t summary { cursor: pointer; font-weight: 700; min-height: 32px; line-height: 32px; }
+.guide-toi .gt-liens { margin-top: 2px; } .gt-liens a, #pistes-app .gt-autre { display: inline-block; margin: 0 16px 0 0; padding: 6px 0; min-height: 0; border: 0; background: transparent; box-shadow: none; font: inherit; color: #11110F; font-weight: 700; text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--c); text-underline-offset: 4px; cursor: pointer; }
+.gt-g { grid-column: 1 / 3; display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 6px; align-items: stretch; padding: 8px; background: var(--c); } .gt-g h3 { font-size: 1.7rem; align-self: center; padding: 0 8px; }
+#pistes-app .guide-toi .gt-g button { display: flex; align-items: center; gap: 9px; min-height: 48px; margin: 0; padding: 4px 8px 4px 4px; border: 0; border-radius: 0; background: #F5F5E9; color: #11110F; text-align: left; box-shadow: none; cursor: pointer; }
+#pistes-app .guide-toi .gt-g button:hover { background: #fff; }
+.gt-g i { flex: none; width: 38px; height: 38px; background: #11110F; color: #F5F5E9; font: 900 1.25rem/38px "Archivo Variable", sans-serif; font-stretch: 62%; text-align: center; } .gt-g b { display: block; font-size: .92rem; line-height: 1.15; } .gt-g small { display: block; font-size: .74rem; line-height: 1.2; font-weight: 500; }
+.guide-toi > .croix-b { position: absolute; right: 8px; top: 8px; }
+.gt-ici { outline: 4px solid #FF5638 !important; outline-offset: 3px; animation: gt-ici .8s ease-in-out 4; } @keyframes gt-ici { 50% { outline-offset: 8px; } }
+
+#pistes-app .boucles { background: #F5F5E9; color: #11110F; border: 0; padding: 14px 16px 16px; }
+#pistes-app .boucles h2 { font-size: 1.8rem; color: #11110F; } .boucles .midi-haut { flex-wrap: nowrap; gap: 16px; } .boucles .midi-haut .petit { flex: 1; margin: 0; color: #11110F; }
+.bo-fam { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+#pistes-app .bo-fam button { min-height: 44px; padding: 0 18px; border: 2px solid #11110F; border-radius: 0; background: transparent; color: #11110F; font-weight: 700; box-shadow: none; } #pistes-app .bo-fam button[aria-pressed="true"] { background: #11110F; color: #F5F5E9; }
+.bo-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+.bo-liste li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; background: var(--c); }
+#pistes-app .bo-ec { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 60px; padding: 6px 8px; border: 0; border-radius: 0; background: transparent; color: #11110F; text-align: left; box-shadow: none; }
+.bo-pi { grid-row: 1 / 3; width: 44px; height: 44px; } .bo-pi svg { width: 100%; height: 100%; } #pistes-app .bo-ec b { align-self: end; font-size: 1rem; line-height: 1.1; } #pistes-app .bo-ec small { align-self: start; font-size: .8rem; }
+#pistes-app .bo-ec[aria-pressed="true"] { background: #11110F; color: #F5F5E9; }
+#pistes-app .bo-plus { border: 0; border-left: 2px solid #11110F; border-radius: 0; background: transparent; color: #11110F; font: 900 1.9rem/1 "Archivo Variable", sans-serif; box-shadow: none; } #pistes-app .bo-plus:hover { background: #11110F; color: #F5F5E9; }
+.bo-liste em { grid-column: 1 / 3; padding: 4px 8px; background: rgba(255, 255, 255, .6); font-style: normal; font-size: .78rem; }
+.ic-boucle { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4 12a7 7 0 0 1 7-7h6M14 2l3 3-3 3M20 12a7 7 0 0 1-7 7H7M10 16l-3 3 3 3'/%3E%3C/svg%3E"); }
+
+/* Une couleur par famille d'instruments dans la grille des blocs : on distingue les lignes d'un coup d'œil. */
+.blocs .bl-bloc { background: var(--col); border-color: var(--col); } .blocs .bl-bloc:hover { background: var(--col); filter: brightness(1.08); }
+
+@media (max-width: 1000px) { .st-grille { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gt-g { grid-template-columns: repeat(5, 168px); overflow-x: auto; } .gt-g h3 { display: none; } }
+@media (max-width: 700px) {
+  .styles h2 { font-size: 1.45rem; margin: 2px 0 8px; } .st-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  #pistes-app .st b { padding: 6px 7px 7px; font-size: 1.02rem; } #pistes-app .st small { display: none; } #pistes-app .st::after { width: 28px; height: 28px; right: 5px; top: 5px; background-size: 18px; } #pistes-app .st-charge::after { background-color: #FF5638; }
+  .guide-toi { grid-template-columns: 84px minmax(0, 1fr); } .gt-ph { min-height: 120px; } .gt-ph small { display: none; } .gt-t { padding: 8px 46px 6px 12px; } .gt-t h2 { font-size: 1.5rem; } .guide-toi .gt-ou { display: block; margin: 2px 0 0; } .gt-t p { font-size: .92rem; } .gt-liens a, #pistes-app .gt-autre { margin-right: 12px; padding: 4px 0; }
+  .boucles .midi-haut .petit { display: none; } .bo-fam { flex-wrap: nowrap; overflow-x: auto; } #pistes-app .bo-fam button { flex: none; padding: 0 12px; } .bo-liste { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .gt-ici, #pistes-app .st-charge::after { animation: none; } .st-ph img { transition: none; } }

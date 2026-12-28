@@ -3,7 +3,7 @@
 // ici chaque note est un enregistrement réel, transposé au plus près de la hauteur demandée, bouclé s'il est tenu, relâché en douceur.
 // La partie qui mélange (choisir, mixer, rendreSuiteEch) est synchrone et sans DOM : testée dans Node avec des tampons fabriqués. Le chargement (fetch et décodage) est séparé.
 
-import { INSTRUMENTS_ECH } from "./instruments_banque.js?v=375cddfc9a";
+import { INSTRUMENTS_ECH } from "./instruments_banque.js?v=c977c1a200";
 
 // Instruments de l'harmonie -> instrument de la banque. Les clés sont celles déjà gardées dans le navigateur (piano, orgue, cordes).
 export const BANQUE = { piano: "clavier", orgue: "orgue", cordes: "cordes", harpe: "harpe", guitare: "guitare", clavecin: "clavecin", violoncelle: "violoncelle", flute: "souffle", guitareElec: "guitare-elec", guitareJazz: "guitare-jazz", guitareFolk: "guitare-folk", violonsOrch: "violons-ens", corsOrch: "cors-ens", clarinettesOrch: "clarinettes-ens", choeur: "choeur-f", celesta: "celesta" };
@@ -131,9 +131,18 @@ export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
         return { id: e.id, f: e.f, canal, sr, off: o / sr, a, b: b2, c: e.c };
       } catch (err) { return null; }
     };
-    const L = [];
-    for (let i = 0; i < entrees.length; i += 8) L.push(...await Promise.all(entrees.slice(i, i + 8).map(un)));
-    const ok = L.filter(Boolean);
+    const lot = async l => { const L = []; for (let i = 0; i < l.length; i += 8) L.push(...await Promise.all(l.slice(i, i + 8).map(un))); return L.filter(Boolean); };
+    // 28/12/2026 : le piano compte plus de 170 fichiers ; sur un réseau lent, il restait muet plus d'une minute. Un gros instrument sonne dès que seize notes réparties du grave à l'aigu sont là ;
+    // les autres arrivent ensuite dans la même liste. `complet` attend le tout : l'export et les mesures s'en servent, pour un résultat toujours identique.
+    if (entrees.length > 32) {
+      const tri = [...entrees].sort((x, y) => x.f - y.f), choix = new Set(Array.from({ length: 16 }, (_, k) => tri[Math.round(k * (tri.length - 1) / 15)])), tete = await lot([...choix]);
+      if (tete.length) {
+        tete.sort((x, y) => x.f - y.f);
+        const complet = lot(entrees.filter(e => !choix.has(e))).then(suite => { tete.push(...suite); tete.sort((x, y) => x.f - y.f); if (tete.length < entrees.length) delete CACHE.instruments[nomBanque]; return tete; });
+        Object.defineProperty(tete, "complet", { value: complet, enumerable: false }); return tete;
+      }
+    }
+    const ok = await lot(entrees);
     if (entrees.length && !ok.length && typeof window !== "undefined" && window.dispatchEvent) { try { window.dispatchEvent(new CustomEvent("sons-indisponibles", { detail: { instrument: nomBanque } })); } catch (_) {} }
     if (ok.length < entrees.length) delete CACHE.instruments[nomBanque];   // un fichier manquant : on réessaie au prochain son
     return ok.sort((x, y) => x.f - y.f);
@@ -143,4 +152,5 @@ export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
 }
 export const tamponsPrets = nomBanque => CACHE.instruments[nomBanque] && CACHE.instruments[nomBanque].resolved;
 // Mémorise le résultat une fois chargé, pour que les appels synchrones de la page sachent si l'instrument est prêt.
-export async function preparer(nomBanque, ctx, base) { const L = await chargerInstrument(nomBanque, ctx, base); if (CACHE.instruments[nomBanque]) CACHE.instruments[nomBanque].resolved = L.length ? L : null; return L.length ? L : null; }
+// `vite` : rendre l'instrument dès ses premières notes (la lecture de Pistes). Sinon, on attend toutes les notes : ce qui est calculé une fois pour toutes doit l'être avec les meilleures.
+export async function preparer(nomBanque, ctx, base, vite) { const L = await chargerInstrument(nomBanque, ctx, base); if (!vite && L.complet) await L.complet; if (CACHE.instruments[nomBanque]) CACHE.instruments[nomBanque].resolved = L.length ? L : null; return L.length ? L : null; }

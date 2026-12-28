@@ -8,9 +8,9 @@
 <meta name="description" content="Un séquenceur audio dans le navigateur : glisser des sons, enregistrer au micro, les placer sur des pistes, mixer et exporter.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#22364d">
 <link rel="apple-touch-icon" href="../../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pistes">
-<link rel="stylesheet" href="../studio/studio.css?v=375cddfc9a">
-<link rel="stylesheet" href="pistes.css?v=375cddfc9a"><link rel="stylesheet" href="blocs.css?v=375cddfc9a"><link rel="stylesheet" href="console.css?v=375cddfc9a"><link rel="stylesheet" href="notions.css?v=375cddfc9a">
-<link rel="stylesheet" href="../../eleves/espace/outils.css?v=4a942932">
+<link rel="stylesheet" href="../studio/studio.css?v=c977c1a200">
+<link rel="stylesheet" href="pistes.css?v=c977c1a200"><link rel="stylesheet" href="blocs.css?v=c977c1a200"><link rel="stylesheet" href="console.css?v=c977c1a200"><link rel="stylesheet" href="notions.css?v=c977c1a200"><link rel="stylesheet" href="depart.css?v=c977c1a200">
+<link rel="stylesheet" href="../../eleves/espace/outils.css?v=09323076">
 </head>
 <body>
 <a class="saut" href="#ligne">Aller aux pistes</a>
@@ -50,6 +50,7 @@
       <label class="bouton-fichier" data-court="Partition" data-tip="Ouvrir une partition : MusicXML, .mxl, MIDI, ou PDF et image (lus par le service de lecture de partitions) : chaque instrument devient une piste de notes avec son timbre, que tu peux modifier"><span class="ic ic-importer" aria-hidden="true"></span> Importer une partition<input type="file" id="fichier-midi" accept=".pdf,.png,.jpg,.jpeg,.mxl,.musicxml,.xml,.mid,.midi,audio/midi,audio/x-midi,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml"></label>
       <button type="button" data-court="Sons" id="b-biblio" aria-expanded="false" aria-controls="biblio" data-tip="Des batteries, des rythmes du monde, des instruments : écoute puis ajoute sur la piste"><span class="ic ic-biblio" aria-hidden="true"></span> Sons et rythmes</button>
       <button type="button" data-court="Instrument" id="b-midi" aria-expanded="false" aria-controls="midi" data-tip="Un clavier pour jouer un instrument et enregistrer tes notes sur la piste (clavier MIDI, ordinateur ou écran)"><span class="ic ic-piano" aria-hidden="true"></span> Jouer un instrument</button>
+      <button type="button" data-court="Boucles" id="b-boucles" data-ouvre-boucles aria-controls="boucles" data-tip="Des rythmes, des basses, des accords et des mélodies prêts à poser, dans douze styles"><span class="ic ic-boucle" aria-hidden="true"></span> Boucles prêtes</button>
       <button type="button" data-court="Rythme" id="b-pas" aria-expanded="false" aria-controls="pas" data-tip="Allumer des cases pour fabriquer un rythme de batterie, puis l'ajouter comme un clip"><span class="ic ic-pas" aria-hidden="true"></span> Fabriquer un rythme</button>
       <label class="mini" data-avance data-tip="Un instrument enregistré ou un son fabriqué par SONORA : choisis-le dans la liste puis ajoute-le">Son SONORA<select id="choix-sonora"><option value="">Choisir…</option></select></label>
       <button type="button" id="b-ajout-sonora" data-avance data-tip="Ajouter le son SONORA choisi sur la piste"><span class="ic ic-plus" aria-hidden="true"></span> Ajouter</button>
@@ -101,6 +102,9 @@
     <p class="petit" id="midi-etat" role="status" aria-live="polite">Aucun clavier MIDI branché : utilise le clavier de l'ordinateur ou les touches de l'écran.</p>
     <div class="midi-clavier" id="midi-clavier" role="group" aria-label="Touches de piano"></div>
   </section>
+  <section class="styles" id="styles" aria-labelledby="styles-t" hidden></section>
+  <section class="guide-toi" id="guide-toi" aria-label="Ce que tu entends, et à toi" hidden></section>
+  <section class="midi boucles" id="boucles" aria-label="Boucles prêtes" hidden></section>
   <section class="tempo-trouve" id="tempo-trouve" aria-label="Tempo du son" hidden>
     <p id="tt-texte" role="status" aria-live="polite"></p>
     <div class="tt-actions"><button type="button" id="tt-caler" class="principal"></button><button type="button" id="tt-projet"></button><button type="button" id="tt-fermer">Fermer</button></div>
@@ -161,7 +165,7 @@
     <div class="entetes" id="entetes"></div>
     <div class="defile" id="defile"><div class="regle" id="regle" aria-label="Règle : clique pour placer le curseur"></div><div class="voies" id="voies"></div><div class="curseur" id="curseur" aria-hidden="true"></div>
   <section class="debut" id="debut" aria-label="Par où commencer ?" hidden>
-    <h2>Par où commencer ?</h2>
+    <h2>Ou pars de zéro</h2>
     <div class="debut-cartes">
       <button type="button" data-go="blocs" style="--c:#F26BA3"><span class="ic ic-pas" aria-hidden="true"></span><b>Composer par blocs</b><span>Une case par mesure, un instrument par ligne : tu construis ta musique morceau par morceau.</span></button>
       <button type="button" data-go="instrument" style="--c:#4C9BF5"><span class="ic ic-piano" aria-hidden="true"></span><b>Jouer un instrument</b><span>Un clavier sur l'écran ou sur ton ordinateur : tes notes s'enregistrent toutes seules.</span></button>
@@ -305,13 +309,13 @@
 </section>
   </div>
 </div>
-<script type="module" src="pistes.js?v=375cddfc9a"></script>
-<script src="../barre-cours.js?v=375cddfc9a"></script>
-<script src="../retour.js?v=375cddfc9a"></script>
+<script type="module" src="pistes.js?v=c977c1a200"></script>
+<script src="../barre-cours.js?v=c977c1a200"></script>
+<script src="../retour.js?v=c977c1a200"></script>
 <script>if ("serviceWorker" in navigator && location.pathname.indexOf("/sonora/pistes/") >= 0) navigator.serviceWorker.register("../../sw.js").catch(() => {});</script>
 <script src="../../eleves/espace/photos.js?v=b9e61627"></script>
 <script src="../../eleves/espace/jeux.js?v=12a5bff7"></script>
-<script src="../../eleves/espace/outils.js?v=ec5d39d2"></script>
+<script src="../../eleves/espace/outils.js?v=dc5bd555"></script>
 <script defer src="../../neige.js?v=cabf498521"></script>
 </body>
 </html>

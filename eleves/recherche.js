@@ -16,7 +16,7 @@
   let INDEX = null, charge = null, ouvert = false, choix = -1, liens = [];
   const adresse = a => a.charAt(0) === "#" ? racine + (espace() === "eleves" ? "eleves/index.html" : window.COFFRE_CLE ? "prof.html" : "index.html") + a : racine + a;
   const charger = () => charge || (charge = fetch((dossier || racine) + "recherche.json").then(r => r.json()).then(j => { INDEX = j.e.concat(window.RECHERCHE_PLUS || []);  /* RECHERCHE_PLUS : le lycée, dans l'espace enseignant déchiffré (outils/coffre.py) */ return INDEX; }).catch(e => { charge = null; throw e; }));
-  const permis = x => { if (!x[5]) return true; if (espace() !== "eleves") return true; const c = classe(); if (!(c in I)) return true; return I[c] >= I[x[5]]; };
+  const permis = x => { if (!x[5]) return true; if (espace() !== "eleves") return true; if (x[5] === "lycee") return false; const c = classe(); if (!(c in I)) return true; return I[c] >= I[x[5]]; };
   const pourEleve = x => !(espace() === "eleves" && x[1] === "Cours" && /^#(seq|seance)-/.test(x[2]) && classe() in I && x[5] && x[5] !== classe());
 
   function chercher(q) {

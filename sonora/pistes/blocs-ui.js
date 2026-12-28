@@ -1,10 +1,10 @@
 // L'écran du mode blocs de SONORA Pistes (le modèle est dans blocs.js, sans DOM et testé dans Node).
 // Une grille : une ligne par instrument (une pastille de couleur que l'on touche pour changer d'instrument), une colonne par mesure, quatre mesures à la fois.
 // Toucher une case vide pose un bloc et ouvre ses notes ; toucher un bloc l'ouvre. Le piano roll et la partition existants servent d'éditeur : rien n'est doublé.
-import * as B from "./blocs.js?v=375cddfc9a";
-import * as M from "./motifs.js?v=375cddfc9a";
-import { PICTOS } from "./pictos.js?v=375cddfc9a";
-import { NOM_NOTE } from "./bibliotheque.js?v=375cddfc9a";
+import * as B from "./blocs.js?v=c977c1a200";
+import * as M from "./motifs.js?v=c977c1a200";
+import { PICTOS } from "./pictos.js?v=c977c1a200";
+import { NOM_NOTE } from "./bibliotheque.js?v=c977c1a200";
 
 // Les instruments qu'on propose en gros boutons quand on touche une pastille : les plus connus d'abord, les autres dans la liste.
 const PRINCIPAUX = [["ech:clavier", "Piano"], ["ech:rhodes", "Piano électrique"], ["ech:guitare-folk", "Guitare"], ["ech:basse-moderne", "Basse"], ["ech:sax-alto", "Saxophone"], ["ech:synthe", "Synthé"], ["ech:violoncelle-solo", "Violoncelle"], ["batt:reel", "Batterie"]];
@@ -289,5 +289,5 @@ export function creerVueBlocs(d) {
     trait.hidden = false; trait.style.left = `calc(var(--bl-pastille) + var(--bl-gap) + (100% - var(--bl-pastille) - var(--bl-gap)) * ${pos.x.toFixed(4)})`;
   }
   montrerNote(null);
-  return { montrer, montrerNote, basculer: () => montrer(!v.actif), afficher: dessiner, suivre, get actif() { return v.actif; }, etat: v };
+  return { montrer, poserMorceau, montrerNote, basculer: () => montrer(!v.actif), afficher: dessiner, suivre, get actif() { return v.actif; }, etat: v };
 }

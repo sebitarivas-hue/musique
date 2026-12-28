@@ -1,42 +1,43 @@
 // SONORA Pistes : séquenceur audio. Les sons sont importés (glisser-déposer, sélecteur de fichiers), enregistrés au micro, ou rendus depuis la Library.
 // La lecture et l'export WAV construisent le même graphe Web Audio (construire) : ce que l'on entend est ce que l'on exporte.
-import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=375cddfc9a";
-import * as Ed from "./editions.js?v=375cddfc9a";
-import * as P from "./projet.js?v=375cddfc9a";
-import * as TR from "./transport.js?v=375cddfc9a";
-import { Stockage } from "./stockage.js?v=375cddfc9a";
-import { creerBouton } from "./bouton.js?v=375cddfc9a";
-import * as MI from "./midi.js?v=375cddfc9a";
-import * as N from "./notes.js?v=375cddfc9a";
-import { Rouleau } from "./rouleau.js?v=375cddfc9a";
-import { PanneauPartition } from "./partition/panneau.js?v=375cddfc9a";
-import { separer, NOMS_PARTIES } from "./separation.js?v=375cddfc9a";
-import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=375cddfc9a";
-import * as BM from "./batterie_midi.js?v=375cddfc9a";
-import { detecterTempo, etirerCanaux } from "./tempo.js?v=375cddfc9a";
-import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=375cddfc9a";
-import * as INS from "./instruments.js?v=375cddfc9a";
-import { lirePartition, depuisMusicXml } from "./musicxml.js?v=375cddfc9a";
-import * as OMR from "./omr.js?v=375cddfc9a";
-import { creerConsole } from "./console.js?v=375cddfc9a";
-import { creerVueBlocs } from "./blocs-ui.js?v=375cddfc9a";
-import { creerMaster } from "./master.js?v=375cddfc9a";
-import { rendreSuiteEch } from "../harmonie/echantillons.js?v=375cddfc9a";
-import * as MO from "./moteurs.js?v=375cddfc9a";
-import { monterPanneaux } from "./panneaux.js?v=375cddfc9a";
-import { monterNotions } from "./notions.js?v=375cddfc9a";
-import { DEMOS } from "./demos.js?v=375cddfc9a";
-import * as B from "./bibliotheque.js?v=375cddfc9a";
-import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=375cddfc9a";
-import { encoderWAV } from "../studio/wav.js?v=375cddfc9a";
-import { ENTREES } from "../library/catalogue.js?v=375cddfc9a";
-import { compiler } from "../src/index.js?v=375cddfc9a";
-import { rendre } from "../src/rendu.js?v=375cddfc9a";
+import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=c977c1a200";
+import * as Ed from "./editions.js?v=c977c1a200";
+import * as P from "./projet.js?v=c977c1a200";
+import * as TR from "./transport.js?v=c977c1a200";
+import { Stockage } from "./stockage.js?v=c977c1a200";
+import { creerBouton } from "./bouton.js?v=c977c1a200";
+import * as MI from "./midi.js?v=c977c1a200";
+import * as N from "./notes.js?v=c977c1a200";
+import { Rouleau } from "./rouleau.js?v=c977c1a200";
+import { PanneauPartition } from "./partition/panneau.js?v=c977c1a200";
+import { separer, NOMS_PARTIES } from "./separation.js?v=c977c1a200";
+import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=c977c1a200";
+import * as BM from "./batterie_midi.js?v=c977c1a200";
+import { detecterTempo, etirerCanaux } from "./tempo.js?v=c977c1a200";
+import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=c977c1a200";
+import * as INS from "./instruments.js?v=c977c1a200";
+import { lirePartition, depuisMusicXml } from "./musicxml.js?v=c977c1a200";
+import * as OMR from "./omr.js?v=c977c1a200";
+import { creerConsole } from "./console.js?v=c977c1a200";
+import { creerVueBlocs } from "./blocs-ui.js?v=c977c1a200";
+import { monterDepart } from "./depart.js?v=c977c1a200";
+import { creerMaster } from "./master.js?v=c977c1a200";
+import { rendreSuiteEch } from "../harmonie/echantillons.js?v=c977c1a200";
+import * as MO from "./moteurs.js?v=c977c1a200";
+import { monterPanneaux } from "./panneaux.js?v=c977c1a200";
+import { monterNotions } from "./notions.js?v=c977c1a200";
+import { DEMOS } from "./demos.js?v=c977c1a200";
+import * as B from "./bibliotheque.js?v=c977c1a200";
+import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=c977c1a200";
+import { encoderWAV } from "../studio/wav.js?v=c977c1a200";
+import { ENTREES } from "../library/catalogue.js?v=c977c1a200";
+import { compiler } from "../src/index.js?v=c977c1a200";
+import { rendre } from "../src/rendu.js?v=c977c1a200";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-let vueBlocs = null, laConsole = null;   // le mode blocs (blocs-ui.js), créé plus bas
+let vueBlocs = null, laConsole = null, depart = null;   // le mode blocs (blocs-ui.js), créé plus bas
 const PXS_DEFAUT = matchMedia("(max-width: 700px)").matches ? 38 : 60;   // sur téléphone, quatre mesures et demie visibles au lieu de deux
 const etat = { projet: null, buffers: {}, ctx: null, lecture: false, enreg: false, tete: 0, debutCtx: 0, debutTete: 0, sources: [], arme: null, pxs: PXS_DEFAUT, metro: null };
 // La sélection de clips : `choisi` est le clip principal (celui que les réglages de la barre visent), `choisis` tous les clips choisis. Écrire `etat.choisi = id` revient à choisir ce seul clip.
@@ -74,7 +75,7 @@ function reponseSalle(ctx, duree) {
 let FAUST = null, NREV = 0;
 async function usineReverb() {
   if (!FAUST) FAUST = (async () => {
-    const fw = await import("./faust/faustwasm.js?v=375cddfc9a"), base = new URL("./faust/reverb/", import.meta.url);
+    const fw = await import("./faust/faustwasm.js?v=c977c1a200"), base = new URL("./faust/reverb/", import.meta.url);
     const json = await (await fetch(new URL("dsp-meta.json", base))).text(), module = await WebAssembly.compile(await (await fetch(new URL("dsp-module.wasm", base))).arrayBuffer());
     const adresses = {}; (function w(l) { for (const i of l) i.items ? w(i.items) : (adresses[i.shortname || i.label] = i.address); })(JSON.parse(json).ui);
     return { fw, fac: { module, json, soundfiles: {} }, adresses };
@@ -90,7 +91,14 @@ async function reverbFaust(ctx, duree, aigus) {
 async function chainePiste(ctx, pi, sortie) {
   const e = P.effetsDe(pi), bus = ctx.createGain(), vol = ctx.createGain(), veilles = []; vol.gain.value = pi.volume;
   let pre = bus;
-  if (e.filtre.actif) { const f = ctx.createBiquadFilter(); f.type = e.filtre.type === "passe-haut" ? "highpass" : "lowpass"; f.frequency.value = e.filtre.frequence; f.Q.value = 0.707; bus.connect(f); pre = f; }
+  // La saturation d'abord, comme une guitare dans son ampli : une tangente hyperbolique (l'écrasement), un peu dissymétrique, puis le haut-parleur qui arrondit les aigus. Le niveau reste proche de celui du son direct.
+  if (e.satur.actif) {
+    const g = ctx.createGain(), sh = ctx.createWaveShaper(), hp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), sec = ctx.createGain(), hum = ctx.createGain(), som = ctx.createGain(), N = 2048, y = new Float32Array(N);
+    for (let i = 0; i < N; i++) y[i] = Math.tanh((i / (N - 1) * 2 - 1) * 4 + .12) - Math.tanh(.12);   // la courbe couvre -4 à +4 : au-delà, l'onde est déjà plate
+    sh.curve = y; sh.oversample = "4x"; g.gain.value = e.satur.gain / 4; hp.type = "highpass"; hp.frequency.value = 80; lp.type = "lowpass"; lp.frequency.value = 4800; sec.gain.value = 1 - e.satur.melange; hum.gain.value = e.satur.melange * .9 / Math.sqrt(e.satur.gain);
+    bus.connect(sec); sec.connect(som); bus.connect(g); g.connect(sh); sh.connect(hp); hp.connect(lp); lp.connect(hum); hum.connect(som); pre = som;
+  }
+  if (e.filtre.actif) { const f = ctx.createBiquadFilter(); f.type = e.filtre.type === "passe-haut" ? "highpass" : "lowpass"; f.frequency.value = e.filtre.frequence; f.Q.value = 0.707; pre.connect(f); pre = f; }
   pre.connect(vol);
   if (e.echo.actif) { const d = ctx.createDelay(2), fb = ctx.createGain(), w = ctx.createGain(); d.delayTime.value = e.echo.temps; fb.gain.value = e.echo.retour; w.gain.value = e.echo.melange; pre.connect(d); d.connect(fb); fb.connect(d); d.connect(w); w.connect(vol); }
   if (e.reverb.actif) {
@@ -178,7 +186,7 @@ function chargerInstruments(ctx, projet) {
   return Promise.all(att);
 }
 // Pour l'export (hors ligne) : on attend vraiment les instruments.
-async function instrumentsProjet(ctx, projet) { await chargerInstruments(ctx, projet); return instrumentsPrets(projet); }
+async function instrumentsProjet(ctx, projet) { await chargerInstruments(ctx, projet); const I = instrumentsPrets(projet); await Promise.all(Object.values(I).map(x => x.tampons && x.tampons.complet)); return I; }
 // Un clip de notes sans audio rendu ne peut sonner qu'avec son instrument : dans ce cas seulement, la lecture attend (en le disant).
 const sansRendu = (projet, ids) => projet.pistes.some(pi => pi.clips.some(c => { const so = projet.sons[c.son]; return P.estMidi(so) && !etat.buffers[c.son] && ids.includes(P.instrumentDeClip(pi, so)); }));
 const precharger = () => { try { chargerInstruments(contexte(), etat.projet); } catch (_) { /* repli sur l'audio rendu */ } };
@@ -198,7 +206,7 @@ async function lire() {
   try { chaines = await chainesProjet(ctx, etat.projet, sortieProjet(ctx, etat.projet)); const manque = instrumentsManquants(etat.projet);
     if (manque.length) {
       const att = chargerInstruments(ctx, etat.projet);
-      if (sansRendu(etat.projet, manque)) { message("Chargement de l'instrument, un instant…"); await Promise.race([att, new Promise(ok => setTimeout(ok, 20000))]); if (ctx.state !== "running") { try { await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 1500))]); } catch (_) {} } }
+      if (sansRendu(etat.projet, manque)) { message("Chargement de l'instrument, un instant…"); await Promise.race([att, new Promise(ok => setTimeout(ok, 40000))]); att.then(() => { if (etat.lecture && Object.keys(etat.instruments || {}).length < P.instrumentsUtilises(etat.projet).size) replanifierLecture(); }); if (ctx.state !== "running") { try { await Promise.race([ctx.resume(), new Promise(ok => setTimeout(ok, 1500))]); } catch (_) {} } }
       else att.then(() => { if (etat.lecture) replanifierLecture(); });   // on joue l'audio rendu tout de suite, les notes prennent le relais dès que l'instrument est là
     }
     etat.instruments = instrumentsPrets(etat.projet);
@@ -960,7 +968,7 @@ function majAuto() {
     : n ? `${k === "pan" ? "Panoramique" : "Volume"} : ${n} point${n > 1 ? "s" : ""}. Clique un point pour le choisir, ou clique dans le vide pour en poser un autre.` : `${k === "pan" ? "Panoramique" : "Volume"} : aucun point. Clique sur la piste pour poser le premier : la courbe fait bouger ${k === "pan" ? "le son de gauche à droite" : "le volume au fil du temps"}.`;
 }
 // « Par où commencer ? » : visible tant que le projet n'a aucun clip et qu'on n'enregistre rien ; chaque carte ouvre le bon outil.
-function majDebut() { const vide = etat.projet.pistes.every(p => p.clips.length === 0) && !etat.enreg && !etat.notes; $("debut").hidden = !vide; }
+function majDebut() { const vide = etat.projet.pistes.every(p => p.clips.length === 0) && !etat.enreg && !etat.notes; $("debut").hidden = !vide; if (depart) depart.afficher(); }
 $("debut").onclick = e => { const b = e.target.closest("[data-go]"); if (!b) return; const go = b.dataset.go;
   if (go === "blocs") { vueBlocs.montrer(true); $("blocs").scrollIntoView({ block: "nearest" }); }
   else if (go === "instrument") { if ($("midi").hidden) $("b-midi").click(); $("midi").scrollIntoView({ block: "nearest" }); }
@@ -1005,13 +1013,13 @@ const avecAide = el => { const n = el.nextElementSibling; return n && n.classLis
 const groupe = (cible, classe, ...enfants) => { const g = document.createElement("div"); g.className = classe; cible.appendChild(g); for (const e of enfants) deplacer(e, g); return g; };
 const railFixe = $("rail");
 // Le rail d'icônes à droite de l'arrangement (grand écran) : instrument, rythme, voix, sons, audio, MIDI, partition. Les vrais boutons y sont déplacés (rien n'est copié).
-function monterRail() { for (const el of [$("b-midi"), $("b-pas"), $("b-biblio"), $("fichiers").closest("label"), $("fichier-midi").closest("label")]) deplacer(el, railFixe); }
+function monterRail() { for (const el of [$("b-boucles"), $("b-midi"), $("b-pas"), $("b-biblio"), $("fichiers").closest("label"), $("fichier-midi").closest("label")]) deplacer(el, railFixe); }
 function deplacerPourTelephone() {
   const A = $("fa-corps"), R = $("fr-corps");
   if (mobile.matches) {
     A.replaceChildren(); R.replaceChildren();
     for (const id of ["fichiers", "fichier-midi"]) deplacer($(id).closest("label"), A);
-    for (const id of ["b-biblio", "b-pas", "b-midi", "b-piste"]) deplacer($(id), A);
+    for (const id of ["b-boucles", "b-biblio", "b-pas", "b-midi", "b-piste"]) deplacer($(id), A);
     const son = groupe(A, "tuile-son"); deplacer($("choix-sonora").closest("label"), son); deplacer($("b-ajout-sonora"), son);
     for (const id of ["tempo", "aimant", "multi", "entree-audio"]) for (const e of avecAide($(id).closest("label"))) deplacer(e, R);   // métronome, précompte et boucle restent dans la barre du bas
     const z = document.createElement("div"); z.className = "rl-groupe"; z.innerHTML = "<span>Zoom de la règle</span>"; R.appendChild(z); deplacer($("b-zoom-moins"), z); deplacer($("b-zoom-plus"), z);
@@ -1178,14 +1186,17 @@ const clipsChoisis = () => [...etat.choisis].filter(i => P.trouverClip(etat.proj
 
 // ---------------------------------------------------------------- effets d'une piste : un rack d'appareils, chacun avec son interrupteur, sa croix, ses boutons et son schéma
 const pc = v => Math.round(v * 100) + " %", sec = v => (+v).toFixed(2).replace(".", ",") + " s", hzf = v => (v >= 1000 ? (v / 1000).toFixed(1).replace(".", ",") + " kHz" : Math.round(v) + " Hz");
-const NOMS_FX = { filtre: "Filtre", echo: "Écho", reverb: "Réverbération" };
-const SCHEMAS_FX = { filtre: "Courbe de réponse du filtre : le niveau laissé passer, pour chaque fréquence.", echo: "Les répétitions : une barre par écho, de plus en plus petite.", reverb: "Décroissance de la réverbération : le niveau en décibels au cours du temps." };
+const NOMS_FX = { satur: "Saturation", filtre: "Filtre", echo: "Écho", reverb: "Réverbération" };
+const SCHEMAS_FX = { satur: "Une onde pure, en gris, et la même onde écrasée par la saturation, en vert.", filtre: "Courbe de réponse du filtre : le niveau laissé passer, pour chaque fréquence.", echo: "Les répétitions : une barre par écho, de plus en plus petite.", reverb: "Décroissance de la réverbération : le niveau en décibels au cours du temps." };
 // Schémas calculés à partir des réglages (la réponse du filtre est celle d'un filtre de Butterworth du second ordre, comme celui du moteur audio ; le schéma de l'écho est la suite des amplitudes du moteur ; celui de la réverbération représente la définition de la durée, 60 dB de perte).
 function schemaFx(cv, k, e) {
   const d = devicePixelRatio || 1, r = cv.getBoundingClientRect(), w = cv.width = Math.max(40, Math.round((r.width || 220) * d)), h = cv.height = Math.max(30, Math.round((r.height || 70) * d)), g = cv.getContext("2d");
   g.fillStyle = "#11110F"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(240,239,232,.18)"; g.lineWidth = d; g.fillStyle = "rgba(240,239,232,.6)"; g.font = `${9 * d}px monospace`;
   const L = P.LIMITES_EFFETS; g.strokeStyle = "#D6FF00"; g.lineWidth = 2 * d;
-  if (k === "filtre") {
+  if (k === "satur") {
+    const G = e.satur.gain, m = e.satur.melange, onde = (fn, col, l) => { g.strokeStyle = col; g.lineWidth = l * d; g.beginPath(); for (let i = 0; i <= w; i++) { const y = h / 2 - fn(Math.sin(i / w * 4 * Math.PI)) * (h / 2 - 5 * d); i ? g.lineTo(i, y) : g.moveTo(0, y); } g.stroke(); };
+    onde(x => x, "rgba(240,239,232,.45)", 1); onde(x => (1 - m) * x + m * Math.tanh(x * G) / Math.tanh(G), "#D6FF00", 2);
+  } else if (k === "filtre") {
     const f0 = 20, f1 = 20000, fc = e.filtre.frequence, haut = e.filtre.type === "passe-haut", y = db => h - 4 * d - (db + 40) / 43 * (h - 10 * d);
     for (const db of [0, -20, -40]) { g.beginPath(); g.moveTo(0, y(db)); g.lineTo(w, y(db)); g.strokeStyle = "rgba(240,239,232,.18)"; g.lineWidth = d; g.stroke(); g.fillText(db + " dB", 3 * d, y(db) - 2 * d); }
     g.strokeStyle = "#D6FF00"; g.lineWidth = 2 * d; g.beginPath();
@@ -1203,6 +1214,7 @@ function schemaFx(cv, k, e) {
   }
 }
 const REGLAGES_FX = {
+  satur: [["gain", "Gain", "gain", true, 0, v => "× " + (+v).toFixed(1).replace(".", ","), 6], ["melange", "Mélange", "melange", false, 0.01, pc, 0.8]],
   filtre: [["frequence", "Coupure", "frequence", true, 0, hzf, 1500]],
   echo: [["temps", "Temps", "temps", false, 0.01, sec, 0.35], ["retour", "Retour", "retour", false, 0.01, pc, 0.4], ["melange", "Mélange", "melange", false, 0.01, pc, 0.35]],
   reverb: [["duree", "Durée", "duree", false, 0.1, sec, 2], ["aigus", "Aigus", "aigus", true, 0, hzf, 6000], ["melange", "Mélange", "melange", false, 0.01, pc, 0.3]],
@@ -1214,7 +1226,7 @@ function afficherEffets() {
   z.innerHTML = `<div class="fx-haut"><h2>Effets de la piste « ${esc(pi.nom)} »</h2><button type="button" class="notion" data-notion="effets" aria-label="Comprendre : les effets">?</button>
     <label class="fx-ajout"><span class="sr-seul">Ajouter un effet</span><select id="fx-ajouter" aria-label="Ajouter un effet"><option value="">+ Ajouter un effet</option>${manque.map(k => `<option value="${k}">${NOMS_FX[k]}</option>`).join("")}</select></label>
     <button type="button" class="croix-b" id="fx-fermer" aria-label="Fermer les effets"><span class="croix" aria-hidden="true"></span></button></div>
-    <p class="petit">Les effets s'appliquent à toute la piste, dans l'ordre filtre, puis écho et réverbération ajoutés au son direct. Ils sont aussi dans le WAV exporté. L'interrupteur éteint un effet sans perdre ses réglages ; la croix le retire du rack. Double clic sur un bouton : valeur de départ.</p>
+    <p class="petit">Les effets s'appliquent à toute la piste, dans l'ordre saturation, filtre, puis écho et réverbération ajoutés au son direct. Ils sont aussi dans le WAV exporté. L'interrupteur éteint un effet sans perdre ses réglages ; la croix le retire du rack. Double clic sur un bouton : valeur de départ.</p>
     <div class="fx-rack" id="fx-rack">${rack.length ? "" : `<p class="fx-vide">Aucun effet sur cette piste. Choisis-en un avec « Ajouter un effet ».</p>`}</div>`;
   const zone = z.querySelector("#fx-rack");
   for (const k of rack) {
@@ -1238,11 +1250,15 @@ function afficherEffets() {
 }
 
 // ---------------------------------------------------------------- export
+// Le projet calculé d'un trait, comme on l'entend : { canaux, sr }. Sert à l'export et au contrôle des niveaux (outils/tests/niveaux.js).
+async function rendreProjet(p, sr = 44100) {
+  const queue = Math.max(0.05, P.queueMax(p), p.master === "pro" ? 2 : 0, ...p.pistes.map(pi => { const e = P.effetsDe(pi); return Math.max(e.reverb.actif ? e.reverb.duree : 0, e.echo.actif ? Math.min(6, e.echo.temps * Math.ceil(Math.log(0.001) / Math.log(Math.max(0.01, e.echo.retour)))) : 0); }));
+  const ctx = new OfflineAudioContext(2, Math.ceil((P.dureeTotale(p) + queue) * sr), sr), chaines = await chainesProjet(ctx, p, sortieProjet(ctx, p));
+  planifier(ctx, p, 0, 0, chaines, null, await instrumentsProjet(ctx, p)); appliquerEnveloppes(p, chaines, 0, 0); const buf = await ctx.startRendering(); return { canaux: [buf.getChannelData(0), buf.getChannelData(1)], sr };
+}
 async function exporter() {
   const p = etat.projet, duree = P.dureeTotale(p); if (!duree) { message("Rien à exporter : ajoute d'abord un son."); return; }
-  const queue = Math.max(0.05, P.queueMax(p), p.master === "pro" ? 2 : 0, ...p.pistes.map(pi => { const e = P.effetsDe(pi); return Math.max(e.reverb.actif ? e.reverb.duree : 0, e.echo.actif ? Math.min(6, e.echo.temps * Math.ceil(Math.log(0.001) / Math.log(Math.max(0.01, e.echo.retour)))) : 0); }));
-  const sr = 44100, ctx = new OfflineAudioContext(2, Math.ceil((duree + queue) * sr), sr), t0 = performance.now();
-  const chaines = await chainesProjet(ctx, p, sortieProjet(ctx, p)); planifier(ctx, p, 0, 0, chaines, null, await instrumentsProjet(ctx, p)); appliquerEnveloppes(p, chaines, 0, 0); const buf = await ctx.startRendering(), canaux = [buf.getChannelData(0), buf.getChannelData(1)];
+  const t0 = performance.now(), { canaux, sr } = await rendreProjet(p);
   const w = encoderWAV(canaux, sr, 16); etat.dernierExport = { octets: w.octets.length, ecretes: w.ecretes, duree };
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([w.octets], { type: "audio/wav" })); a.download = (p.titre || "pistes").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9_-]+/g, "-") + ".wav"; document.body.appendChild(a); a.click(); a.remove();
   if (etat.toutEcoute && P.dureeTotale(p) >= 8 && p.pistes.reduce((n, pi) => n + pi.clips.length, 0) >= 2) points("pistes:export", 10, "sonora"); // points : tout le projet écouté du début à la fin, sans modification depuis
@@ -1604,6 +1620,8 @@ const niveauSimple = () => { try { return localStorage.getItem("pistes-simple") 
 function appliquerNiveau() { const s = niveauSimple(); document.body.classList.toggle("simple", s); $("b-niveau").setAttribute("aria-pressed", String(!s)); $("b-niveau-t").textContent = s ? "Tous les outils" : "Seulement l'essentiel"; }
 $("b-niveau").onclick = () => { try { localStorage.setItem("pistes-simple", niveauSimple() ? "0" : "1"); } catch (_) {} appliquerNiveau(); };
 appliquerNiveau();
+depart = monterDepart({ $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle });
+window.PISTES_DEPART = depart; window.PISTES_RENDU = rendreProjet;
 window.PISTES_PRET = true;
   if (location.hash === "#projets") $("b-projets").click();   // venu de « Mes projets » (accueil SONORA)
 }

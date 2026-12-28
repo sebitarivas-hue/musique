@@ -14,13 +14,13 @@
   const tuile = (a, f, i, titre, txt, grande) => { a.className = "o-tuile" + (grande ? " grande" : ""); a.style.setProperty("--c", COUL[i % 5][0]); a.style.setProperty("--k", COUL[i % 5][1]); a.textContent = ""; a.append(image(f, "")); const b = document.createElement("b"); b.textContent = titre; if (txt) { const e = document.createElement("em"); e.textContent = txt; b.append(e); } a.append(b); return a; };
 
   /* ---------- L'accueil de Sonora ---------- */
-  const SON = { Apprendre: P("daisy"), "Découvertes": J("pluck-nappe"), Resonancias: P("gamelan"), Harmonie: P("basse8"), Pistes: P("ison"), Studio: P("reglages"), "Synthé": "3e-3", Science: P("onde"), Library: P("disque"), Code: P("robots"), "L'orchestre": J("orchestre"), "Voir la musique": P("neumes"), "Mes projets": P("couches"), "Atlas des musiques": J("quiz-lieux"), "Carte du monde": J("quiz-trajets") };
+  const SON = { Apprendre: P("daisy"), "Découvertes": J("pluck-nappe"), Resonancias: P("gamelan"), Harmonie: P("basse8"), Pistes: P("ison"), Studio: P("reglages"), "Synthé": "3e-3", Science: P("onde"), Library: P("disque"), Code: P("robots"), "L'orchestre": J("orchestre"), "TIMBRE, le jeu de l'oreille": J("timbre-quiz"), "Voir la musique": P("neumes"), "Mes projets": P("couches"), "Atlas des musiques": J("quiz-lieux"), "Carte du monde": J("quiz-trajets") };
   function accueil() {
     const mur = el('<div class="o-mur"></div>'), bas = el('<div class="o-mur"></div>'); let i = 0;
     $$(".parcours li").forEach(li => { const h = li.querySelector("h2").textContent, p = li.querySelector("p").textContent, f = li.classList.contains("ferme");
       li.querySelectorAll(".liens a").forEach((a, n) => { const t = n ? a.textContent : h, x = tuile(a, SON[t] || "scene", i++, t, n ? "Cinq petites expériences pour comprendre le son." : p); if (f) x.classList.add("ferme"); if (!n) { x.classList.add("etape"); x.dataset.t = h; } mur.append(x); }); });
     $$(".plus a").forEach(a => { const t = a.textContent; bas.append(tuile(a, SON[t] || "scene", i++, t)); });
-    [mur, bas].forEach(m => { if (m.children.length % 2) m.firstElementChild.classList.add("grande"); });
+    [mur, bas].forEach(m => { if (m.children.length % 2) m.firstElementChild.classList.add("grande"); if (m.children.length === 3) m.classList.add("trois"); });
     $(".parcours").replaceWith(mur); $(".plus").replaceWith(bas); bas.before(el("<h2>Et aussi</h2>")); $("main").prepend(image("son", "o-photo"));
   }
 

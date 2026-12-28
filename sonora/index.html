@@ -25,13 +25,12 @@ h1 { margin: 4px 0 2px; font: 900 clamp(1.9rem, 9vw, 3.6rem)/.92 "Archivo Variab
 .parcours a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 12px; border: 1.5px solid #5A5A53; border-radius: 10px; text-decoration: none; font-size: .86rem; line-height: 1.15; text-align: center; }
 .parcours a:hover, .parcours a:focus-visible { border-color: var(--acide); }
 .parcours a.entree { background: var(--acide); color: var(--noir); border-color: var(--acide); font-weight: 700; }
-.parcours li.ferme { opacity: .55; } .parcours li.ferme .liens a { pointer-events: none; border-style: dashed; color: var(--gris); background: none; }
 .plus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .plus a { display: flex; align-items: center; min-height: 44px; padding: 4px 12px; border: 1.5px solid #5A5A53; border-radius: 10px; text-decoration: none; font-size: .86rem; } .plus a:hover, .plus a:focus-visible { border-color: var(--acide); }
 @media (min-width: 701px) { .parcours { grid-template-columns: 1fr 1fr; gap: 10px; } .parcours li { min-height: 76px; padding: 8px 10px 8px 14px; } .parcours h2 { font-size: 1.3rem; } .parcours p { font-size: .9rem; } .parcours a { font-size: 1rem; } .plus a { font-size: 1rem; } }
 @media (max-width: 380px) { .parcours p { display: none; } .parcours li { min-height: 48px; } }
 </style>
-<link rel="stylesheet" href="../eleves/espace/outils.css?v=4a942932">
+<link rel="stylesheet" href="../eleves/espace/outils.css?v=09323076">
 </head>
 <body>
 <main>
@@ -39,29 +38,28 @@ h1 { margin: 4px 0 2px; font: 900 clamp(1.9rem, 9vw, 3.6rem)/.92 "Archivo Variab
   <p class="sous">Apprendre, composer, fabriquer, programmer</p>
   <ol class="parcours">
     <li data-espace="academy"><div class="texte"><h2>Apprendre</h2><p>Écouter, comprendre, pas à pas.</p></div><div class="liens"><a class="entree" href="academy/index.html">Les leçons</a><a href="decouverte/index.html">Découvertes</a></div></li>
-    <li><div class="texte"><h2>Resonancias</h2><p>Les sources sonores, le disco-forum, le livre.</p></div><div class="liens"><a class="entree" id="lien-resonancias" href="../index.html#resonancias">Ouvrir</a></div></li>
+    <li data-espace="lycee"><div class="texte"><h2>Resonancias</h2><p>Les sources sonores, le disco-forum, le livre.</p></div><div class="liens"><a class="entree" id="lien-resonancias" href="../index.html#resonancias">Ouvrir</a></div></li>
     <li><div class="texte"><h2>Harmonie</h2><p>Accords, gammes, accompagnement.</p></div><div class="liens"><a class="entree" href="harmonie/index.html">Ouvrir</a></div></li>
     <li><div class="texte"><h2>Pistes</h2><p>Monter, enregistrer, mixer.</p></div><div class="liens"><a class="entree" href="pistes/index.html">Ouvrir</a></div></li>
     <li data-espace="studio"><div class="texte"><h2>Studio</h2><p>Fabriquer un son et le jouer.</p></div><div class="liens"><a class="entree" href="studio/index.html">Ouvrir</a></div></li>
-    <li data-espace="synthe"><div class="texte"><h2>Synthé</h2><p>Brancher des modules, entendre le chemin du son.</p></div><div class="liens"><a class="entree" href="synthe/index.html">Ouvrir</a></div></li>
+    <li><div class="texte"><h2>Synthé</h2><p>Brancher des modules, entendre le chemin du son.</p></div><div class="liens"><a class="entree" href="synthe/index.html">Ouvrir</a></div></li>
     <li data-espace="science"><div class="texte"><h2>Science</h2><p>Mesurer et comprendre le son.</p></div><div class="liens"><a class="entree" href="science/index.html">Ouvrir</a></div></li>
     <li data-espace="library"><div class="texte"><h2>Library</h2><p>Sons, instruments et effets.</p></div><div class="liens"><a class="entree" href="library/index.html">Ouvrir</a></div></li>
     <li data-espace="code"><div class="texte"><h2>Code</h2><p>Programmer ses propres sons.</p></div><div class="liens"><a class="entree" href="code/index.html">Ouvrir</a></div></li>
   </ol>
   <script>/* Resonancias vit dans le site du cours : on ouvre l'espace d'où l'on vient (élève ou professeur). */ try { if (localStorage.getItem("cours:espace") === "eleves") document.getElementById("lien-resonancias").href = "../eleves/index.html#resonancias"; } catch (e) {}</script>
-  <div class="plus"><a href="orchestre/index.html" id="lien-orchestre">L'orchestre</a><a href="voir/index.html">Voir la musique</a><a href="pistes/index.html#projets">Mes projets</a><a href="../atlas/index.html">Atlas des musiques</a><a href="../#monde">Carte du monde</a></div>
+  <div class="plus"><a href="orchestre/index.html" id="lien-orchestre">L'orchestre</a><a href="timbre/index.html">TIMBRE, le jeu de l'oreille</a><a href="voir/index.html" data-espace="voir">Voir la musique</a><a href="pistes/index.html#projets">Mes projets</a><a href="../atlas/index.html">Atlas des musiques</a><a href="../#monde">Carte du monde</a></div>
 </main>
-<script src="barre-cours.js?v=375cddfc9a"></script>
+<script src="barre-cours.js?v=c977c1a200"></script>
 <script>
-// Pour un élève dont la classe n'a pas encore l'outil, l'étape reste visible et dit à partir de quand (décision du 09/11/2026 : tout est visible).
-(function () { var P = window.SONORA_PEUT; if (!P) return; document.querySelectorAll(".parcours li[data-espace]").forEach(function (li) { var e = li.dataset.espace; if (P(e)) return; li.classList.add("ferme"); var m = (window.SONORA_MIN || {})[e];
-  var p = li.querySelector("p"); if (p) p.textContent = "À partir de la " + m + "."; li.querySelectorAll(".liens a").forEach(function (a) { a.setAttribute("aria-disabled", "true"); a.setAttribute("tabindex", "-1"); }); }); })();
+// Au collège : Harmonie, Pistes et Synthé (28/12/2026). Les autres outils sont pour les enseignants et le lycée.
+(function () { if (!window.BARRE_COURS || window.BARRE_COURS.espace !== "eleves") return; document.querySelectorAll("[data-espace]").forEach(function (x) { x.remove(); }); var o = document.querySelector(".parcours"); ["pistes", "synthe", "harmonie"].forEach(function (n) { o.appendChild(o.querySelector('a[href^="' + n + '/"]').closest("li")); }); document.querySelector(".sous").textContent = "Écouter, composer, fabriquer un son"; })();
 </script>
 <script>/* Depuis l'espace enseignant (?prof), la carte mène à la version complète de l'orchestre ; sinon, à la version élève. */
 try { if (/[?&]prof(\b|=|&|$)/.test(location.search)) { const l = document.getElementById("lien-orchestre"); if (l) l.setAttribute("href", "orchestre/prof.html"); } } catch (e) {}</script>
 <script src="../eleves/espace/photos.js?v=b9e61627"></script>
 <script src="../eleves/espace/jeux.js?v=12a5bff7"></script>
-<script src="../eleves/espace/outils.js?v=ec5d39d2"></script>
+<script src="../eleves/espace/outils.js?v=dc5bd555"></script>
 <script defer src="../neige.js?v=cabf498521"></script>
 </body>
 </html>

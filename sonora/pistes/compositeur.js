@@ -1,4 +1,4 @@
-// Les morceaux de départ du mode blocs de SONORA Pistes : six petits morceaux de huit mesures, écrits comme un compositeur les écrirait.
+// Les morceaux de départ du mode blocs de SONORA Pistes : douze petits morceaux de huit mesures, écrits comme un compositeur les écrirait.
 // Ce ne sont pas des motifs recopiés : chaque morceau a son tempo, son swing, son harmonie (accords à neuvième, treizième, emprunts au mode mineur), ses voix qui se suivent d'un accord à l'autre,
 // une basse qui prépare l'accord suivant, une batterie avec des notes fantômes et des relances, des mélodies écrites mesure par mesure sur les accords, et un relief (deux sections, des nuances).
 // Toutes les notes sont écrites en do (do majeur, ou do mineur) ; la tonalité choisie les transpose, sauf la batterie. Tout est déterministe : le même morceau est toujours le même.
@@ -82,14 +82,14 @@ function lofi() {
     [nt(0, 0.5, 73, 0.58), nt(0.5, 0.5, 76, 0.55), nt(1, 1.5, 77, 0.66), nt(3, 0.9, 76, 0.6)],
   ].map((m, k) => vivant(m.map(x => ({ ...x, t: swing(x.t, 0.07) })), 400 + k, { placement: 0.01, force: 0.04 }));
   return {
-    id: "mod-lofi", niveau: 0.4, temps: 4, nom: "Lo-fi : Rhodes et vibraphone", tempo: 76, mesures: 8,
+    id: "mod-lofi", niveau: 0.41, temps: 4, nom: "Lo-fi : Rhodes et vibraphone", tempo: 76, mesures: 8,
     aide: "Huit mesures à 76 par minute. Le Rhodes joue des accords à neuvième qui glissent d'un accord à l'autre en bougeant le moins possible ; la quatrième mesure prépare le retour et la sixième emprunte le fa mineur au mode mineur, pour une couleur douce-amère. La batterie a un swing léger, des notes fantômes et une relance à la fin de chaque moitié.",
     harmonie: H,
     lignes: [
-      { nom: "Batterie", instrument: "batt:jazz", volume: 0.8, mesures: batterie },
-      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.62, mesures: basse, role: "basse" },
-      { nom: "Rhodes", instrument: "ech:rhodes", volume: 0.62, mesures: accords, role: "accords" },
-      { nom: "Vibraphone", instrument: "ech:vibraphone", volume: 0.6, mesures: mel, role: "melodie" },
+      { nom: "Batterie", instrument: "batt:jazz", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.487, mesures: basse, role: "basse" },
+      { nom: "Rhodes", instrument: "ech:rhodes", volume: 0.361, mesures: accords, role: "accords" },
+      { nom: "Vibraphone", instrument: "ech:vibraphone", volume: 0.455, mesures: mel, role: "melodie" },
     ],
   };
 }
@@ -127,15 +127,15 @@ function house() {
     return vivant(motifs[k].map(([t, n], i) => nt(t, 0.2, n + (k >= 4 ? 12 : 0), i % 2 ? 0.45 : 0.62)), 800 + k, { placement: 0.004, force: 0.04 });
   });
   return {
-    id: "mod-house", niveau: 0.9, temps: 4, nom: "House profonde", tempo: 122, mesures: 8,
+    id: "mod-house", niveau: 0.41, temps: 4, nom: "House profonde", tempo: 122, mesures: 8,
     aide: "Huit mesures à 122 par minute en do mineur. Grosse caisse à chaque temps, charleston ouvert sur les contretemps, accords de synthé frappés à contre-temps et une basse qui joue entre les coups de grosse caisse. À la mesure 5, une nappe et un cymbale s'ajoutent, le motif du Rhodes monte d'une octave ; une montée de claps annonce chaque retour.",
     harmonie: H,
     lignes: [
-      { nom: "Batterie", instrument: "batt:club", volume: 0.82, mesures: batterie },
-      { nom: "Basse", instrument: "syn:sub", volume: 0.5, mesures: basse, role: "basse" },
-      { nom: "Accords", instrument: "ech:synthe", volume: 0.5, mesures: accords, role: "accords" },
-      { nom: "Nappe", instrument: "syn:nappe", volume: 0.4, mesures: nappe, role: "accords" },
-      { nom: "Motif", instrument: "ech:rhodes", volume: 0.55, mesures: hook, role: "melodie" },
+      { nom: "Batterie", instrument: "batt:club", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "syn:sub", volume: 0.239, mesures: basse, role: "basse" },
+      { nom: "Accords", instrument: "ech:synthe", volume: 0.323, mesures: accords, role: "accords" },
+      { nom: "Nappe", instrument: "syn:nappe", volume: 0.258, mesures: nappe, role: "accords" },
+      { nom: "Motif", instrument: "ech:rhodes", volume: 0.639, mesures: hook, role: "melodie" },
     ],
   };
 }
@@ -175,14 +175,14 @@ function boombap() {
   ];
   const mel = A.map((m, k) => vivant(m.map(x => ({ ...x, t: swing(x.t, 0.08) })), 1200 + k, { placement: 0.012, force: 0.05 }));
   return {
-    id: "mod-boombap", niveau: 0.55, temps: 4, nom: "Boom-bap : sax ténor et piano", tempo: 88, mesures: 8,
+    id: "mod-boombap", niveau: 0.58, temps: 4, nom: "Boom-bap : sax ténor et piano", tempo: 88, mesures: 8,
     aide: "Huit mesures à 88 par minute en do mineur, sur la descente do, si bémol, la bémol, sol (la basse descend d'un degré à chaque mesure et le sol 7 ramène au do). La caisse claire tombe un peu en retard et la grosse caisse esquive le temps : c'est ce qui donne le balancement. Le sax ténor chante une phrase qui répond à elle-même ; la seconde moitié passe par le fa mineur.",
     harmonie: H,
     lignes: [
-      { nom: "Batterie", instrument: "batt:hiphop", volume: 0.8, mesures: batterie },
-      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.62, mesures: basse, role: "basse" },
-      { nom: "Piano", instrument: "ech:clavier", volume: 0.6, mesures: piano, role: "accords" },
-      { nom: "Sax ténor", instrument: "ech:sax-tenor", volume: 0.68, mesures: mel, role: "melodie" },
+      { nom: "Batterie", instrument: "batt:hiphop", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.378, mesures: basse, role: "basse" },
+      { nom: "Piano", instrument: "ech:clavier", volume: 0.156, mesures: piano, role: "accords" },
+      { nom: "Sax ténor", instrument: "ech:sax-tenor", volume: 0.349, mesures: mel, role: "melodie" },
     ],
   };
 }
@@ -224,14 +224,14 @@ function bossa() {
     [nt(0, 0.9, 74, 0.62), nt(1, 0.9, 77, 0.58), nt(2, 0.9, 76, 0.6), nt(3, 0.9, 79, 0.62)],
   ].map((m, k) => vivant(m, 1600 + k, { placement: 0.012, force: 0.04 }));
   return {
-    id: "mod-bossa", niveau: 0.36, temps: 4, nom: "Bossa nova : guitare et flûte", tempo: 136, mesures: 8,
+    id: "mod-bossa", niveau: 0.32, temps: 4, nom: "Bossa nova : guitare et flûte", tempo: 136, mesures: 8,
     aide: "Huit mesures à 136 par minute en do majeur, avec deux accords par mesure : ré mineur 9 et sol 13, mi mineur 7 et la 7, comme dans les standards brésiliens. La batterie joue la clave (3 puis 2) à la baguette, la contrebasse alterne fondamentale et quinte, la guitare place ses accords à contretemps. La flûte garde le même contour d'une mesure à l'autre.",
     harmonie: H,
     lignes: [
-      { nom: "Percussions", instrument: "batt:perc", volume: 0.72, mesures: batterie },
-      { nom: "Contrebasse", instrument: "ech:contrebasse", volume: 0.7, mesures: basse, role: "basse" },
-      { nom: "Guitare", instrument: "ech:guitare", volume: 0.6, mesures: accords, role: "accords" },
-      { nom: "Flûte", instrument: "ech:souffle", volume: 0.66, mesures: M, role: "melodie" },
+      { nom: "Percussions", instrument: "batt:perc", volume: 1, mesures: batterie },
+      { nom: "Contrebasse", instrument: "ech:contrebasse", volume: 0.638, mesures: basse, role: "basse" },
+      { nom: "Guitare", instrument: "ech:guitare", volume: 0.25, mesures: accords, role: "accords" },
+      { nom: "Flûte", instrument: "ech:souffle", volume: 0.708, mesures: M, role: "melodie" },
     ],
   };
 }
@@ -268,14 +268,14 @@ function funk() {
     [nt(0, 0.3, 74, 0.82), nt(0.5, 0.2, 71, 0.65), nt(1, 0.3, 70, 0.7), nt(1.5, 0.3, 67, 0.7), nt(2, 1.4, 65, 0.8)],
   ].map((m, k) => vivant(m, 2000 + k, { placement: 0.008, force: 0.05 }));
   return {
-    id: "mod-funk", niveau: 0.75, temps: 4, nom: "Funk : pianet, basse et cuivre", tempo: 100, mesures: 8,
+    id: "mod-funk", niveau: 0.49, temps: 4, nom: "Funk : pianet, basse et cuivre", tempo: 100, mesures: 8,
     aide: "Huit mesures à 100 par minute en do dorien. La grosse caisse et la basse se répondent sur les doubles croches, le charleston ne s'arrête jamais et la caisse claire a des notes fantômes qu'on sent plus qu'on ne les entend. Le pianet gratte l'accord sur des doubles croches choisies ; le riff du sax ténor tourne sur do mineur 9, fa 9 puis sol 7 dièse 9, et la seconde moitié le monte.",
     harmonie: H,
     lignes: [
-      { nom: "Batterie", instrument: "batt:reel", volume: 0.8, mesures: batterie },
-      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.66, mesures: basse, role: "basse" },
-      { nom: "Pianet", instrument: "ech:pianet", volume: 0.5, mesures: accords, role: "accords" },
-      { nom: "Cuivre", instrument: "ech:sax-tenor", volume: 0.66, mesures: riff, role: "melodie" },
+      { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.595, mesures: basse, role: "basse" },
+      { nom: "Pianet", instrument: "ech:pianet", volume: 0.326, mesures: accords, role: "accords" },
+      { nom: "Cuivre", instrument: "ech:sax-tenor", volume: 0.602, mesures: riff, role: "melodie" },
     ],
   };
 }
@@ -310,17 +310,255 @@ function ballade() {
     return vivant(n, 2300 + k, { placement: 0.012, force: 0.05 });
   });
   return {
-    id: "mod-ballade", niveau: 0.45, temps: 4, nom: "Ballade : piano et violoncelle", tempo: 68, mesures: 8,
+    id: "mod-ballade", niveau: 0.58, temps: 4, nom: "Ballade : piano et violoncelle", tempo: 68, mesures: 8,
     aide: "Huit mesures à 68 par minute en do majeur. La basse descend par degrés conjoints (do, si, la, sol, puis fa, mi, ré, sol) pendant que le piano arpège : c'est la mélodie de la basse qui fait avancer l'harmonie. Le violoncelle chante des notes longues vers l'aigu. À la mesure 5, les cordes et une batterie très douce arrivent, et la phrase monte jusqu'au fa.",
     harmonie: H,
     lignes: [
-      { nom: "Piano", instrument: "ech:clavier", volume: 0.66, mesures: piano, role: "accords" },
-      { nom: "Violoncelle", instrument: "ech:violoncelle-solo", volume: 0.64, mesures: mel, role: "melodie" },
-      { nom: "Cordes", instrument: "ech:cordes", volume: 0.5, mesures: cordes, role: "accords" },
+      { nom: "Piano", instrument: "ech:clavier", volume: 0.248, mesures: piano, role: "accords" },
+      { nom: "Violoncelle", instrument: "ech:violoncelle-solo", volume: 0.344, mesures: mel, role: "melodie" },
+      { nom: "Cordes", instrument: "ech:cordes", volume: 0.188, mesures: cordes, role: "accords" },
       { nom: "Batterie", instrument: "batt:jazz", volume: 0.5, mesures: batterie },
     ],
   };
 }
 
-export const MORCEAUX = [lofi(), house(), boombap(), bossa(), funk(), ballade()].map(m => Object.freeze(m));
+// ================================================================ 7. ROCK : 126 par minute, do mineur, deux guitares
+function rock() {
+  const acc = (nom, fond, pcs) => seg(nom, fond, [fond + 12, fond + 19, fond + 24], pcs);
+  const c = acc("Do 5", 36, [0, 7, 3, 10]), ab = acc("La bémol", 32, [8, 0, 3, 7]), bb = acc("Si bémol", 34, [10, 2, 5, 0]), eb = acc("Mi bémol", 39, [3, 7, 10, 2]), g = acc("Sol 7", 31, [7, 11, 2, 5]);
+  const H = [[c], [c], [ab], [bb], [c], [eb], [ab], [g]];
+  const riff = mesures8(k => {
+    const v = H[k][0].voix, m = k >= 4, n = [];
+    if (!m) { n.push(...plaque(v, 0, 0.9, 0.85)); for (const t of [1, 1.5, 2]) n.push(...plaque(v.slice(0, 2), t, 0.24, 0.5)); n.push(...plaque(v, 2.5, 0.9, 0.8), ...plaque(v.slice(0, 2), 3.5, 0.24, 0.52)); }
+    else for (let i = 0; i < 8; i++) n.push(...plaque(i % 4 === 0 ? v : v.slice(0, 2), i / 2, i % 4 === 0 ? 0.48 : 0.3, i % 4 === 0 ? 0.86 : 0.56));
+    return vivant(n, 2400 + k, { placement: 0.008, force: 0.05 });
+  });
+  const basse = mesures8(k => {
+    const r = H[k][0].fond, ap = approche(r, suivantDe(H, k).fond), n = [];
+    for (let i = 0; i < 8; i++) n.push(nt(i / 2, 0.42, i === 7 && k % 2 ? ap : r, i % 2 ? 0.66 : 0.84));
+    return vivant(n, 2500 + k, { placement: 0.006, force: 0.05 });
+  });
+  const batterie = mesures8(k => {
+    const n = [], fin = k === 3 || k === 7, B = k >= 4;
+    (k % 2 ? [0, 0.5, 2, 2.5] : [0, 2, 2.5]).forEach((t, i) => n.push(nt(t, 0.3, K, i ? 0.8 : 0.96)));
+    n.push(nt(1, 0.3, S, 0.95), nt(fin ? 2.98 : 3, 0.3, S, 0.95)); if (k % 2 === 0) n.push(nt(1.75, 0.15, S, 0.24)); else n.push(nt(3.25, 0.15, S, 0.22));
+    for (let i = 0; i < 8; i++) if (!(fin && i >= 7)) n.push(nt(i / 2, 0.2, B ? RIDE : HF, i % 2 ? 0.4 : 0.66));
+    if (k === 0 || k === 4) n.push(nt(0, 0.9, CRASH, 0.75));
+    if (fin) [[3.25, TH], [3.5, TM], [3.75, TB], [3.875, TB]].forEach(([t, p], i) => n.push(nt(t, 0.2, p, 0.6 + 0.08 * i)));
+    return vivant(n, 2600 + k, { placement: 0.008, force: 0.05 });
+  });
+  const mel = [
+    [nt(0, 0.9, 72, 0.75), nt(1, 0.4, 70, 0.6), nt(1.5, 0.4, 67, 0.6), nt(2, 1.4, 70, 0.74)], [nt(0, 0.4, 67, 0.66), nt(0.5, 0.4, 70, 0.62), nt(1, 1.9, 72, 0.78), nt(3, 0.45, 75, 0.66), nt(3.5, 0.4, 74, 0.6)],
+    [nt(0, 1.4, 72, 0.76), nt(1.5, 0.4, 75, 0.62), nt(2, 0.9, 72, 0.7), nt(3, 0.45, 70, 0.6), nt(3.5, 0.4, 68, 0.6)], [nt(0, 1.4, 70, 0.74), nt(1.5, 0.4, 72, 0.6), nt(2, 1.9, 74, 0.78)],
+    [nt(0, 0.45, 75, 0.8), nt(0.5, 0.45, 77, 0.7), nt(1, 1.4, 79, 0.86), nt(2.5, 0.4, 77, 0.66), nt(3, 0.9, 75, 0.72)], [nt(0, 1.4, 79, 0.84), nt(1.5, 0.4, 77, 0.66), nt(2, 0.9, 75, 0.74), nt(3, 0.9, 70, 0.68)],
+    [nt(0, 0.9, 72, 0.74), nt(1, 0.9, 75, 0.74), nt(2, 1.4, 80, 0.88), nt(3.5, 0.4, 79, 0.66)], [nt(0, 1.9, 79, 0.84), nt(2, 0.9, 77, 0.74), nt(3, 0.9, 74, 0.72)],
+  ].map((m, k) => vivant(m, 2700 + k, { placement: 0.012, force: 0.04 }));
+  return {
+    id: "mod-rock", niveau: 0.41, temps: 4, nom: "Rock : deux guitares électriques", tempo: 126, mesures: 8,
+    aide: "Huit mesures à 126 par minute en do mineur. La première guitare joue des accords de puissance : la fondamentale et la quinte, sans la tierce, ce qui leur donne ce son plein, ni majeur ni mineur. La basse martèle des croches avec la grosse caisse. À la mesure 5, le batteur passe sur la grande cymbale et la seconde guitare monte à l'octave : c'est le refrain.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:rouille", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.441, mesures: basse, role: "basse" },
+      { nom: "Guitare rythmique", instrument: "ech:guitare-noire", volume: 0.123, pan: -0.35, effets: { satur: { gain: 12, melange: 0.9 }, reverb: { duree: 1.2, melange: 0.14 } }, mesures: riff, role: "accords" },
+      { nom: "Guitare solo", instrument: "ech:guitare-verte", volume: 0.241, pan: 0.3, effets: { satur: { gain: 8, melange: 0.8 }, echo: { temps: 0.357, retour: 0.25, melange: 0.18 } }, mesures: mel, role: "melodie" },
+    ],
+  };
+}
+
+// ================================================================ 8. BLUES : 84 par minute, do, ternaire (shuffle), la grille ramassée en huit mesures
+function blues() {
+  const sept = (nom, fond, voix) => { const f = fond % 12; return seg(nom, fond, voix, [f, f + 4, f + 7, f + 10, f + 9, f + 2]); };
+  const c7 = () => sept("Do 7", 36, [52, 58, 62, 67].map((x, i) => i === 2 ? 60 : x)), f7 = () => sept("Fa 7", 41, [51, 57, 60, 65]), g7 = () => sept("Sol 7", 43, [53, 59, 62, 67]);
+  const H = [[c7()], [g7()], [f7()], [f7()], [c7()], [g7()], [{ ...c7(), len: 2 }, { ...f7(), len: 2, t: 2 }], [{ ...c7(), len: 2 }, { ...g7(), len: 2, t: 2 }]];
+  const T = 0.17;
+  const orgue = mesures8(k => vivant(comping(H, k, k % 2 ? [[0, 1.6, 0.5], [swing(2.5, T), 0.3, 0.56]] : [[swing(0.5, T), 0.3, 0.55], [2, 1.5, 0.48]], (s, t, d, v) => plaque(s.voix, t, d, v)), 2800 + k, { placement: 0.012, force: 0.05 }));
+  const basse = mesures8(k => {
+    const n = [], M = H[k], suiv = suivantDe(H, k).fond;
+    if (M.length === 1) { const r = M[0].fond; [r, r + 4, r + 7, approche(r, suiv)].forEach((x, i) => n.push(nt(i, 0.85, i === 3 ? x : x, [0.82, 0.7, 0.76, 0.66][i]))); if (k % 2) n.push(nt(swing(2.5, T), 0.25, r + 7, 0.42)); }
+    else M.forEach((s, i) => n.push(nt(s.t, 0.85, s.fond, 0.82), nt(s.t + 1, 0.85, i ? approche(s.fond, suiv) : s.fond + 4, 0.7)));
+    return vivant(n.map(x => x.t % 4 >= 3 ? { ...x, d: 0.8 } : x), 2900 + k, { placement: 0.01, force: 0.04 });
+  });
+  const batterie = mesures8(k => {
+    const n = [], fin = k === 3 || k === 7;
+    [0, 2].forEach(t => n.push(nt(t, 0.3, K, 0.85))); if (k % 2) n.push(nt(swing(2.5, T), 0.3, K, 0.55));
+    n.push(nt(1.02, 0.3, S, 0.84), nt(3.02, 0.3, S, 0.84)); n.push(nt(swing(k % 2 ? 1.5 : 3.5, T), 0.15, S, 0.24));
+    for (let i = 0; i < 8; i++) if (!(fin && i >= 7)) n.push(nt(swing(i / 2, T), 0.2, k >= 4 ? RIDE : HF, i % 2 ? 0.34 : 0.62));
+    if (fin) [3.33, 3.5, 3.67, 3.83].forEach((t, i) => n.push(nt(t, 0.15, i < 2 ? S : TB, 0.42 + 0.1 * i)));
+    if (k === 4) n.push(nt(0, 0.9, CRASH, 0.5));
+    return vivant(n, 3000 + k, { placement: 0.014, force: 0.06 });
+  });
+  const mel = [
+    [nt(0.5, 0.4, 67, 0.62), nt(1, 0.4, 70, 0.66), nt(1.5, 1.4, 72, 0.8), nt(3, 0.45, 70, 0.6), nt(3.5, 0.4, 67, 0.56)], [nt(0, 1.4, 65, 0.7), nt(1.5, 0.4, 67, 0.56), nt(2, 0.4, 65, 0.6), nt(2.5, 1.2, 62, 0.66)],
+    [nt(0.5, 0.4, 67, 0.6), nt(1, 0.4, 70, 0.66), nt(1.5, 0.4, 72, 0.7), nt(2, 1.4, 75, 0.84)], [nt(0, 0.45, 72, 0.7), nt(0.5, 0.45, 70, 0.62), nt(1, 1.9, 72, 0.76)],
+    [nt(0.5, 0.4, 72, 0.66), nt(1, 0.4, 75, 0.74), nt(1.5, 0.3, 76, 0.8), nt(2, 1.4, 79, 0.86)], [nt(0, 0.45, 77, 0.76), nt(0.5, 0.45, 75, 0.68), nt(1, 0.45, 72, 0.66), nt(1.5, 1.4, 74, 0.74), nt(3, 0.45, 70, 0.6)],
+    [nt(0, 0.9, 72, 0.74), nt(1, 0.45, 70, 0.62), nt(1.5, 0.4, 67, 0.6), nt(2, 0.9, 69, 0.7), nt(3, 0.45, 67, 0.6), nt(3.5, 0.4, 65, 0.56)], [nt(0, 0.45, 67, 0.66), nt(0.5, 0.45, 63, 0.6), nt(1, 0.9, 60, 0.72), nt(2, 1.4, 62, 0.62)],
+  ].map((m, k) => vivant(m.map(x => ({ ...x, t: swing(x.t, T), d: Math.min(x.d, 3.98 - swing(x.t, T)) })), 3100 + k, { placement: 0.02, force: 0.05 }));
+  return {
+    id: "mod-blues", niveau: 0.41, temps: 4, nom: "Blues : guitare et orgue", tempo: 84, mesures: 8,
+    aide: "Une grille de blues ramassée en huit mesures, à 84 par minute : do 7, sol 7, fa 7, puis le retour. Tous les accords portent une septième, même celui de repos : c'est la couleur du blues. Les croches sont inégales, longue puis courte : la batterie boite et la musique avance. La guitare joue les notes bleues, mi bémol et si bémol, sur des accords qui contiennent un mi.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.436, mesures: basse, role: "basse" },
+      { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.056, pan: -0.25, mesures: orgue, role: "accords" },
+      { nom: "Guitare", instrument: "ech:guitare-jazz", volume: 0.728, pan: 0.15, effets: { satur: { gain: 3, melange: 0.6 } }, mesures: mel, role: "melodie" },
+    ],
+  };
+}
+
+// ================================================================ 9. SWING : 132 par minute, un quintette de jazz (trompette, sax ténor, piano, contrebasse, batterie)
+function swingJazz() {
+  const dm = (len = 4, t = 0) => seg("Ré mineur 9", 38, [53, 57, 60, 64], [2, 5, 9, 0, 4], len, t), g = (len = 4, t = 0) => seg("Sol 13", 43, [53, 59, 64], [7, 11, 2, 5, 9, 4], len, t),
+    c = (len = 4, t = 0) => seg("Do majeur 9", 36, [52, 55, 59, 62], [0, 4, 7, 11, 2], len, t), a = (len = 4, t = 0) => seg("La 7 (b9)", 45, [55, 58, 61, 64], [9, 1, 4, 7, 10], len, t),
+    f = seg("Fa majeur 7", 41, [57, 60, 64], [5, 9, 0, 4]), fm = seg("Fa mineur 6", 41, [56, 60, 62], [5, 8, 0, 2]);
+  const H = [[dm()], [g()], [c()], [a()], [f], [fm], [dm(2), g(2, 2)], [c(2), a(2, 2)]], T = 0.15;
+  const piano = mesures8(k => vivant(comping(H, k, [[[0, 0.3, 0.5], [swing(1.5, T), 0.3, 0.58]], [[swing(0.5, T), 0.3, 0.55], [2, 0.9, 0.46]], [[1, 0.3, 0.5], [swing(2.5, T), 0.9, 0.56]], [[swing(1.5, T), 0.8, 0.52], [3, 0.3, 0.46]]][k % 4], (s, t, d, v) => plaque(s.voix, t, d, v)), 3200 + k, { placement: 0.014, force: 0.05 }));
+  const marche = [[38, 41, 45, 44], [43, 47, 50, 49], [36, 40, 43, 46], [45, 49, 52, 42], [41, 45, 48, 45], [41, 44, 48, 39], [38, 45, 43, 47], [36, 43, 45, 49]];
+  const basse = marche.map((m, k) => vivant(m.map((x, i) => nt(i, i === 3 || (i === 1 && H[k].length > 1) ? 0.86 : 0.88, x, [0.78, 0.7, 0.76, 0.7][i])), 3300 + k, { placement: 0.01, force: 0.04 }));
+  const batterie = mesures8(k => {
+    const n = [], fin = k === 3 || k === 7;
+    [[0, 0.62], [1, 0.72], [1.5, 0.4], [2, 0.6], [3, 0.72], [3.5, 0.4]].forEach(([t, v]) => { if (!(fin && t === 3.5)) n.push(nt(swing(t, T), 0.4, RIDE, v)); });
+    n.push(nt(1, 0.2, HF, 0.5), nt(3, 0.2, HF, 0.5)); for (let i = 0; i < 4; i++) n.push(nt(i, 0.3, K, 0.2));
+    [[1.5], [2.5, 0.5], [3.5], [0.5]][k % 4].forEach(t => { if (!(fin && t >= 3.4)) n.push(nt(swing(t, T), 0.2, S, 0.34)); });
+    if (fin) [[3.33, S], [3.5, TH], [3.67, TM], [3.85, K]].forEach(([t, p], i) => n.push(nt(t, 0.14, p, 0.45 + 0.1 * i)));
+    if (k === 4) n.push(nt(0, 0.9, CRASH, 0.45));
+    return vivant(n, 3400 + k, { placement: 0.012, force: 0.05 });
+  });
+  const theme = [
+    [nt(0.5, 0.4, 69, 0.6), nt(1, 0.4, 72, 0.64), nt(1.5, 0.4, 74, 0.62), nt(2, 1.4, 77, 0.78), nt(3.5, 0.4, 76, 0.6)], [nt(0, 0.9, 74, 0.7), nt(1, 0.4, 71, 0.6), nt(1.5, 1.2, 69, 0.66), nt(3, 0.9, 67, 0.6)],
+    [nt(0, 1.4, 64, 0.7), nt(1.5, 0.4, 67, 0.6), nt(2, 1.4, 71, 0.74), nt(3.5, 0.4, 72, 0.58)], [nt(0, 0.9, 73, 0.72), nt(1, 0.4, 70, 0.6), nt(1.5, 0.4, 69, 0.58), nt(2, 1.4, 67, 0.66)],
+    [nt(0.5, 0.4, 72, 0.64), nt(1, 0.4, 76, 0.68), nt(1.5, 0.4, 79, 0.7), nt(2, 1.4, 81, 0.84), nt(3.5, 0.4, 79, 0.6)], [nt(0, 0.9, 80, 0.78), nt(1, 0.4, 77, 0.64), nt(1.5, 1.2, 74, 0.68), nt(3, 0.9, 72, 0.62)],
+    [nt(0, 0.4, 69, 0.62), nt(0.5, 0.4, 72, 0.62), nt(1, 0.9, 77, 0.74), nt(2, 0.4, 76, 0.66), nt(2.5, 0.4, 74, 0.62), nt(3, 0.9, 71, 0.66)], [nt(0, 1.4, 72, 0.74), nt(2, 0.4, 73, 0.6), nt(2.5, 1.2, 76, 0.7)],
+  ];
+  const sw = (m, g, force = 1) => vivant(m.map(x => ({ ...x, t: swing(x.t, T), d: Math.min(x.d, 3.98 - swing(x.t, T)), v: x.v * force })), g, { placement: 0.012, force: 0.04 });
+  // la deuxième voix : la note de l'accord juste au-dessous du thème (tierce ou quarte), comme deux souffleurs qui jouent ensemble
+  const dessous = (x, k) => { const s = segDe(H[k], x.t); let n = x.n - 3; while (!s.pcs.includes(((n % 12) + 12) % 12)) n--; return { ...x, n }; };
+  return {
+    id: "mod-swing", niveau: 0.41, temps: 4, nom: "Swing : quintette de jazz", tempo: 132, mesures: 8,
+    aide: "Huit mesures à 132 par minute pour un quintette : trompette, saxophone ténor, piano, contrebasse et batterie. La contrebasse marche, une note par temps ; la cymbale dit le swing ; le piano ponctue sans remplir. Les deux souffleurs exposent le thème ensemble, le saxophone une tierce ou une quarte plus bas. L'enchaînement ré mineur, sol 7, do est le plus courant du jazz : deux, cinq, un.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:jazz", volume: 1, mesures: batterie },
+      { nom: "Contrebasse", instrument: "ech:contrebasse", volume: 0.441, mesures: basse, role: "basse" },
+      { nom: "Piano", instrument: "ech:clavier", volume: 0.256, pan: -0.25, mesures: piano, role: "accords" },
+      { nom: "Trompette", instrument: "ech:trompette", volume: 0.379, pan: 0.2, mesures: theme.map((m, k) => sw(m, 3500 + k)), role: "melodie" },
+      { nom: "Sax ténor", instrument: "ech:sax-tenor", volume: 0.338, pan: -0.1, mesures: theme.map((m, k) => sw(m.map(x => dessous(x, k)), 3600 + k, 0.9)), role: "melodie" },
+    ],
+  };
+}
+
+// ================================================================ 10. REGGAE : 74 par minute, la mineur transposé en do mineur, contretemps et basse chantante
+function reggae() {
+  const cm = seg("Do mineur", 36, [55, 60, 63], [0, 3, 7, 10]), fm = seg("Fa mineur", 41, [56, 60, 65], [5, 8, 0, 3]), bb = seg("Si bémol", 34, [53, 58, 62], [10, 2, 5, 8]), ab = seg("La bémol", 32, [56, 60, 63], [8, 0, 3, 7]), g = seg("Sol mineur", 31, [55, 58, 62], [7, 10, 2, 5]);
+  const H = [[cm], [fm], [cm], [bb], [ab], [g], [ab], [bb]];
+  const skank = mesures8(k => vivant([1, 3].flatMap(t => plaque(H[k][0].voix, t, 0.18, 0.72)).concat(k % 4 === 3 ? plaque(H[k][0].voix, 3.5, 0.14, 0.45) : []), 3700 + k, { placement: 0.008, force: 0.05 }));
+  const orgue = mesures8(k => vivant([0.5, 0.75, 1.5, 1.75, 2.5, 2.75, 3.5, 3.75].flatMap((t, i) => H[k][0].voix.map(n => nt(t, 0.14, n + 12 * (k >= 4), i % 2 ? 0.3 : 0.44))), 3800 + k, { placement: 0.008, force: 0.04 }));
+  const basse = mesures8(k => {
+    const r = H[k][0].fond, ap = approche(r, suivantDe(H, k).fond), tierce = H[k][0].pcs[1] - H[k][0].pcs[0], t3 = r + ((tierce % 12) + 12) % 12;
+    const n = k % 2 ? [nt(0, 0.45, r, 0.86), nt(0.5, 0.45, r + 7, 0.7), nt(1, 0.9, r + 12, 0.78), nt(2.5, 0.4, r + 7, 0.66), nt(3, 0.4, t3, 0.66), nt(3.5, 0.4, ap, 0.62)] : [nt(0, 0.7, r, 0.9), nt(0.75, 0.2, r, 0.6), nt(1.5, 0.4, t3, 0.7), nt(2, 0.9, r + 7, 0.8), nt(3.5, 0.4, r, 0.6)];
+    return vivant(n, 3900 + k, { placement: 0.01, force: 0.04 });
+  });
+  const batterie = mesures8(k => {
+    const n = [nt(2, 0.3, K, 0.95), nt(2, 0.3, RIM, 0.8)], fin = k === 3 || k === 7;
+    for (let i = 0; i < 8; i++) if (!(fin && i === 7)) n.push(nt(swing(i / 2, 0.06), 0.2, HF, i % 2 ? 0.32 : 0.6));
+    n.push(nt(swing(k % 2 ? 0.75 : 2.75, 0.06), 0.12, HF, 0.26)); if (k % 2) n.push(nt(3.75, 0.15, RIM, 0.28)); if (k === 5) n.push(nt(1.5, 0.3, HO, 0.4));
+    if (fin) [[3.25, S], [3.5, TH], [3.667, TM], [3.833, TB]].forEach(([t, p], i) => n.push(nt(t, 0.15, p, 0.55 + 0.1 * i)));
+    if (k === 0 || k === 4) n.push(nt(0, 0.9, CRASH, 0.5));
+    return vivant(n, 4000 + k, { placement: 0.01, force: 0.05 });
+  });
+  const mel = [
+    [nt(0.5, 0.45, 67, 0.62), nt(1, 0.45, 70, 0.64), nt(1.5, 1.4, 72, 0.74)], [nt(0, 0.9, 72, 0.7), nt(1, 0.45, 70, 0.6), nt(1.5, 1.4, 68, 0.68)], [nt(0.5, 0.45, 67, 0.62), nt(1, 0.45, 70, 0.64), nt(1.5, 0.9, 75, 0.76), nt(2.5, 1.2, 72, 0.7)], [nt(0, 1.9, 74, 0.72), nt(2, 0.45, 72, 0.6), nt(2.5, 1.2, 70, 0.64)],
+    [nt(0, 0.9, 75, 0.74), nt(1, 0.9, 72, 0.68), nt(2, 1.4, 68, 0.7)], [nt(0, 0.9, 74, 0.72), nt(1, 0.9, 70, 0.66), nt(2, 1.4, 67, 0.68)], [nt(0, 0.45, 68, 0.64), nt(0.5, 0.45, 70, 0.64), nt(1, 0.9, 72, 0.7), nt(2, 1.4, 75, 0.76)], [nt(0, 1.4, 77, 0.78), nt(1.5, 0.45, 75, 0.62), nt(2, 1.4, 74, 0.72)],
+  ].map((m, k) => vivant(m, 4100 + k, { placement: 0.014, force: 0.04 }));
+  return {
+    id: "mod-reggae", niveau: 0.58, temps: 4, nom: "Reggae : guitare, orgue et trombone", tempo: 74, mesures: 8,
+    aide: "Huit mesures à 74 par minute en do mineur. La grosse caisse ne joue pas sur le premier temps mais sur le troisième : ce vide s'appelle le « one drop ». La guitare gratte des accords très courts à contretemps, l'orgue les prolonge en doubles croches, et c'est la basse, chantante, qui porte la mélodie du dessous. Le trombone répond par des phrases longues.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.39, mesures: basse, role: "basse" },
+      { nom: "Guitare", instrument: "ech:guitare-elec", volume: 0.105, pan: 0.35, mesures: skank, role: "accords" },
+      { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.062, pan: -0.35, mesures: orgue, role: "accords" },
+      { nom: "Trombone", instrument: "ech:trombone", volume: 0.308, effets: { echo: { temps: 0.405, retour: 0.35, melange: 0.25 } }, mesures: mel, role: "melodie" },
+    ],
+  };
+}
+
+// ================================================================ 11. AFROBEAT : 108 par minute, do dorien, des ostinatos qui s'emboîtent
+function afrobeat() {
+  const cm = seg("Do mineur 7", 36, [51, 55, 58, 62], [0, 3, 7, 10, 2, 5]), f = seg("Fa 13", 41, [51, 55, 57, 60], [5, 9, 0, 3, 7, 2]);
+  const H = [[cm], [cm], [f], [f], [cm], [cm], [f], [f]];
+  const cel = [[0.5, 0.75, 1.5, 2.25, 2.75, 3.5], [0, 0.75, 1.25, 2, 2.75, 3.25]];
+  const guitare = mesures8(k => vivant(cel[k % 2].map((t, i) => { const v = H[k][0].voix, seq = [3, 2, 1, 2, 0, 1]; return nt(t, 0.2, v[seq[i]] + 12, i % 2 ? 0.5 : 0.68); }), 4200 + k, { placement: 0.006, force: 0.05 }));
+  const orgue = mesures8(k => vivant((k % 2 ? [[1.5, 0.3, 0.55], [2, 0.3, 0.5]] : [[0, 0.3, 0.55], [1.5, 0.9, 0.5]]).flatMap(([t, d, v]) => plaque(H[k][0].voix, t, d, v)), 4300 + k, { placement: 0.008, force: 0.05 }));
+  const basse = mesures8(k => { const r = H[k][0].fond, n = k % 2 ? [nt(0, 0.4, r, 0.86), nt(0.75, 0.2, r + 7, 0.62), nt(1.5, 0.4, r + 10, 0.7), nt(2.5, 0.4, r + 7, 0.72), nt(3.25, 0.2, r + 5 + 2 * (k > 3), 0.56), nt(3.5, 0.4, approche(r, suivantDe(H, k).fond), 0.6)] : [nt(0, 0.4, r, 0.9), nt(0.75, 0.2, r, 0.56), nt(1.5, 0.4, r + 12, 0.74), nt(2.25, 0.2, r + 10, 0.6), nt(2.5, 0.8, r + 7, 0.74)]; return vivant(n, 4400 + k, { placement: 0.006, force: 0.04 }); });
+  const batterie = mesures8(k => {
+    const n = [], fin = k === 3 || k === 7;
+    (k % 2 ? [0, 0.75, 2.5, 3.25] : [0, 1.5, 2.5]).forEach((t, i) => n.push(nt(t, 0.3, K, i ? 0.7 : 0.88)));
+    [1, 1.75, 2.25, 3, 3.75].forEach((t, i) => { if (!(fin && t > 3.4)) n.push(nt(t, 0.15, S, [0.62, 0.24, 0.26, 0.66, 0.24][i])); });
+    for (let i = 0; i < 16; i++) if (i % 4 !== 1 && !(fin && i >= 14)) n.push(nt(i / 4, 0.12, i % 8 === 6 ? HO : HF, i % 4 === 0 ? 0.56 : i % 2 ? 0.26 : 0.42));
+    if (fin) [[3.5, TH], [3.625, TM], [3.75, TM], [3.875, TB]].forEach(([t, p], i) => n.push(nt(t, 0.14, p, 0.5 + 0.1 * i)));
+    if (k === 4) n.push(nt(0, 0.8, CRASH, 0.5));
+    return vivant(n, 4500 + k, { placement: 0.008, force: 0.05 });
+  });
+  const djembe = mesures8(k => vivant((k % 2 ? [0, 0.75, 1, 1.75, 2.5, 3, 3.5, 3.75] : [0, 0.5, 0.75, 1.5, 2, 2.75, 3, 3.5]).map((t, i) => nt(t, 0.3, [60, 64, 67, 60, 67][(i * 2 + k) % 5], i % 3 === 0 ? 0.72 : 0.42)), 4600 + k, { placement: 0.01, force: 0.05 }));
+  const cuivres = [
+    [], [nt(0, 0.4, 70, 0.7), nt(0.75, 0.2, 72, 0.7), nt(1.5, 1.4, 75, 0.82)], [nt(0, 0.4, 72, 0.7), nt(0.75, 0.2, 69, 0.64), nt(1.5, 1.4, 67, 0.76)], [nt(0, 0.2, 69, 0.7), nt(0.5, 0.2, 72, 0.7), nt(1, 0.9, 74, 0.76), nt(2.5, 0.4, 72, 0.66)],
+    [nt(0, 0.4, 75, 0.78), nt(0.75, 0.2, 77, 0.74), nt(1.5, 1.4, 79, 0.86)], [nt(0, 0.4, 77, 0.76), nt(0.75, 0.2, 75, 0.7), nt(1.5, 0.4, 72, 0.7), nt(2.5, 1.2, 70, 0.74)], [nt(0, 0.4, 69, 0.7), nt(0.75, 0.2, 72, 0.7), nt(1.5, 0.4, 75, 0.76), nt(2, 1.4, 77, 0.84)], [nt(0, 0.9, 75, 0.78), nt(1, 0.4, 72, 0.7), nt(1.5, 0.4, 69, 0.66), nt(2, 1.2, 67, 0.72)],
+  ].map((m, k) => vivant(m, 4700 + k, { placement: 0.01, force: 0.04 }));
+  return {
+    id: "mod-afrobeat", niveau: 0.32, temps: 4, nom: "Afrobeat : guitare, djembé et cuivres", tempo: 108, mesures: 8,
+    aide: "Huit mesures à 108 par minute, sur deux accords seulement : do mineur 7 et fa 13. Rien ne presse l'harmonie, tout se passe dans l'emboîtement : la guitare, l'orgue, la basse, le djembé et la batterie répètent chacun leur ostinato, et aucun ne tombe exactement comme les autres. C'est une polyrythmie. Le cuivre entre à la deuxième mesure et lance des appels.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
+      { nom: "Djembé", instrument: "ech:djembe", volume: 0.833, pan: -0.4, mesures: djembe },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.729, mesures: basse, role: "basse" },
+      { nom: "Guitare", instrument: "ech:guitare-elec", volume: 0.21, pan: 0.4, mesures: guitare, role: "accords" },
+      { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.116, pan: -0.2, mesures: orgue, role: "accords" },
+      { nom: "Sax baryton", instrument: "ech:sax-baryton", volume: 0.908, mesures: cuivres.map(m => octave(m, -1)), role: "melodie" },
+    ],
+  };
+}
+
+// ================================================================ 12. TRAP : 140 par minute ressentis à 70, do mineur
+function trap() {
+  const cm = seg("Do mineur", 36, [60, 63, 67], [0, 3, 7, 2, 10]), ab = seg("La bémol majeur 7", 32, [60, 63, 67], [8, 0, 3, 7]), fm = seg("Fa mineur 9", 29, [60, 63, 68], [5, 8, 0, 3, 7]), g = seg("Sol 7 (b9)", 31, [59, 65, 68], [7, 11, 2, 5, 8]);
+  const H = [[cm], [cm], [ab], [ab], [fm], [fm], [g], [g]];
+  const cloches = [
+    [nt(0, 0.45, 72, 0.7), nt(0.5, 0.45, 75, 0.56), nt(1, 0.45, 79, 0.66), nt(1.5, 0.45, 75, 0.5), nt(2, 0.45, 74, 0.6), nt(2.5, 0.45, 75, 0.5), nt(3, 0.85, 67, 0.62)], [nt(0, 0.45, 72, 0.7), nt(0.5, 0.45, 75, 0.56), nt(1, 0.45, 79, 0.66), nt(1.5, 0.45, 82, 0.6), nt(2, 1.4, 79, 0.66)],
+    [nt(0, 0.45, 72, 0.7), nt(0.5, 0.45, 75, 0.56), nt(1, 0.45, 80, 0.7), nt(1.5, 0.45, 75, 0.5), nt(2, 0.45, 79, 0.62), nt(2.5, 0.45, 75, 0.5), nt(3, 0.85, 72, 0.6)], [nt(0, 0.45, 68, 0.66), nt(0.5, 0.45, 72, 0.56), nt(1, 0.45, 75, 0.64), nt(2, 1.4, 79, 0.68)],
+    [nt(0, 0.45, 77, 0.74), nt(0.5, 0.45, 75, 0.58), nt(1, 0.45, 72, 0.62), nt(1.5, 0.45, 68, 0.52), nt(2, 0.45, 72, 0.6), nt(2.5, 0.45, 75, 0.54), nt(3, 0.85, 80, 0.7)], [nt(0, 0.45, 79, 0.7), nt(0.5, 0.45, 77, 0.58), nt(1, 0.9, 75, 0.64), nt(2, 1.4, 72, 0.64)],
+    [nt(0, 0.45, 74, 0.7), nt(0.5, 0.45, 77, 0.58), nt(1, 0.45, 80, 0.7), nt(1.5, 0.45, 77, 0.54), nt(2, 0.45, 74, 0.6), nt(2.5, 0.45, 71, 0.56), nt(3, 0.85, 74, 0.62)], [nt(0, 0.9, 71, 0.68), nt(1, 0.9, 74, 0.64), nt(2, 1.4, 79, 0.74)],
+  ].map((m, k) => vivant(m, 4800 + k, { placement: 0.01, force: 0.05 }));
+  const nappe = mesures8(k => H[k][0].voix.map((n, i) => nt(0.02 * i, 3.9 - 0.02 * i, n, 0.36 + 0.02 * k)));
+  const basse = mesures8(k => { const r = H[k][0].fond, n = k % 2 ? [nt(0, 0.7, r, 0.82), nt(1.5, 0.7, r, 0.8), nt(2.75, 0.6, r + 12, 0.66), nt(3.5, 0.4, r, 0.7)] : [nt(0, 1.4, r, 0.95), nt(2.5, 0.7, r, 0.82), nt(3.25, 0.5, r, 0.6)]; return vivant(n, 4900 + k, { placement: 0.006, force: 0.03 }); });
+  const batterie = mesures8(k => {
+    const n = [nt(2, 0.3, S, 0.92), nt(2.005, 0.3, CLAP, 0.7)], fin = k === 3 || k === 7;
+    (k % 2 ? [0, 1.5, 2.75] : [0, 0.75, 2.5]).forEach((t, i) => n.push(nt(t, 0.3, K, i ? 0.8 : 0.96)));
+    for (let i = 0; i < 8; i++) { if (fin && i === 7) continue; const t = i / 2; n.push(nt(t, 0.1, HF, i % 2 ? 0.4 : 0.6)); n.push(nt(t + 0.25, 0.1, HF, 0.27)); }
+    const roul = [[1.5, 3], [3, 4], [0.5, 3], [2.5, 6]][k % 4]; for (let i = 0; i < roul[1]; i++) n.push(nt(roul[0] + i * 0.5 / roul[1], 0.06, HF, 0.24 + 0.08 * i));
+    if (k % 4 === 2) n.push(nt(3.5, 0.3, HO, 0.44));
+    if (fin) [3.5, 3.625, 3.75, 3.875].forEach((t, i) => n.push(nt(t, 0.1, S, 0.35 + 0.13 * i)));
+    if (k === 4) n.push(nt(0, 0.9, CRASH, 0.45));
+    return vivant(n, 5000 + k, { placement: 0.004, force: 0.05 });
+  });
+  return {
+    id: "mod-trap", niveau: 0.58, temps: 4, nom: "Trap : basse 808 et célesta", tempo: 140, mesures: 8,
+    aide: "Huit mesures notées à 140 par minute, mais qu'on ressent deux fois plus lent : la caisse claire ne tombe que sur le troisième temps. Les charlestons se resserrent par moments en triolets et en roulements. La basse 808 est une grosse caisse étirée qui devient une note : elle porte à la fois le rythme et l'harmonie. Le célesta tourne une phrase en do mineur, de plus en plus tendue jusqu'au sol 7.",
+    harmonie: H,
+    lignes: [
+      { nom: "Batterie", instrument: "batt:tr808", volume: 1, mesures: batterie },
+      { nom: "Basse 808", instrument: "syn:basse808", volume: 0.149, mesures: basse, role: "basse" },
+      { nom: "Nappe", instrument: "syn:nappe", volume: 0.174, mesures: nappe, role: "accords" },
+      { nom: "Célesta", instrument: "ech:celesta", volume: 0.281, effets: { echo: { temps: 0.321, retour: 0.35, melange: 0.25 }, reverb: { duree: 2.5, melange: 0.2 } }, mesures: cloches, role: "melodie" },
+    ],
+  };
+}
+
+// La salle de chaque ligne (« un peu de réverb aussi », Sébastien, 28/12/2026) : la mélodie respire, les accords restent un peu derrière, la batterie garde son attaque et la basse reste sèche, au centre.
+const SALLE = { melodie: { duree: 1.8, aigus: 5200, melange: 0.2 }, accords: { duree: 1.5, aigus: 4600, melange: 0.15 }, batterie: { duree: 0.8, aigus: 5000, melange: 0.07 } };
+function avecSalle(l) { const s = l.role === "basse" ? null : SALLE[l.role || "batterie"]; return s && !(l.effets && l.effets.reverb) ? { ...l, effets: { ...(l.effets || {}), reverb: { ...s } } } : l; }
+export const MORCEAUX = [lofi(), house(), boombap(), bossa(), funk(), ballade(), rock(), blues(), swingJazz(), reggae(), afrobeat(), trap()].map(m => { m.lignes = m.lignes.map(avecSalle); return Object.freeze(m); });
 export const morceauDe = id => MORCEAUX.find(m => m.id === id) || null;

@@ -3,9 +3,9 @@
 // Aucune mélodie connue n'est écrite de mémoire. Les motifs avec hauteur sont écrits en do ; la tonalité choisie les transpose (la batterie n'est pas transposée).
 // Un motif dure une mesure : `temps` dit à combien de temps par mesure il est écrit (4 ou 3). Les notes sont en temps (1 = une noire), comme partout dans Pistes.
 // Sans DOM : testé dans Node (tests/motifs.test.js).
-import * as B from "./blocs.js?v=375cddfc9a";
-import * as P from "./projet.js?v=375cddfc9a";
-import { MORCEAUX } from "./compositeur.js?v=375cddfc9a";
+import * as B from "./blocs.js?v=c977c1a200";
+import * as P from "./projet.js?v=c977c1a200";
+import { MORCEAUX } from "./compositeur.js?v=c977c1a200";
 
 // Les notes de batterie (numéros généraux) : grosse caisse, caisse claire, baguette sur le cadre, charleston fermé et ouvert, claquement, tom, cloche à vache, cymbale
 const K = 36, S = 38, RIM = 37, HF = 42, HO = 46, CLAP = 39, TOM = 41, CRASH = 49;
@@ -150,7 +150,7 @@ export function poserModele(p, modeleOuId, groupe, tonique = 0) {
   mod.lignes.forEach((l, i) => {
     let pi = choix[i]; if (!pi) pi = B.ajouterPiste(p, l.instrument, l.nom);
     else { pi.instrument = l.instrument; pi.nom = pi.nom.startsWith("Piste ") ? l.nom : pi.nom; }
-    if (l.volume != null) pi.volume = l.volume;
+    if (l.volume != null) pi.volume = l.volume; if (l.pan != null) pi.pan = l.pan; P.appliquerEffets(pi, l.effets);
     const bat = l.instrument.startsWith("batt:");
     l.mesures.forEach((notes, k) => { if (!notes.length) return; const r = B.collerBloc(p, pi.id, m0 + k, { notes: notes.map(x => ({ ...x, n: bat ? x.n : Math.max(0, Math.min(127, x.n + tonique)) })) }); if (r) refaire.add(r.son); });
   });

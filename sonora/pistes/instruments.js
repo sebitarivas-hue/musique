@@ -3,14 +3,14 @@
 // Maintenant : un seul mécanisme pour tout. Chaque instrument est un jeu de notes (des « tampons ») : des enregistrements réels de la banque du site, ou des notes rendues
 // une fois par SONORA (synthèse) à plusieurs hauteurs. Le clavier les joue en direct par transposition (Sampleur) et le clip est mixé avec les mêmes tampons (mixer) :
 // ce qu'on entend est ce qui est mis sur la piste. Plus de dépendance au moteur temps réel : si le son sort ailleurs sur la page, il sort ici.
-import { compiler } from "../src/index.js?v=375cddfc9a";
-import { rendre } from "../src/rendu.js?v=375cddfc9a";
-import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=375cddfc9a";
-import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=375cddfc9a";
-import { ENTREES } from "../library/catalogue.js?v=375cddfc9a";
-import { preparer, choisir, NIVEAU, RELACHE } from "../harmonie/echantillons.js?v=375cddfc9a";
-import { INSTRUMENTS_ECH } from "./bibliotheque.js?v=375cddfc9a";
-import { INSTRUMENTS_BATTERIE, tamponsBatterieAsync, kitDe } from "./batterie_midi.js?v=375cddfc9a";
+import { compiler } from "../src/index.js?v=c977c1a200";
+import { rendre } from "../src/rendu.js?v=c977c1a200";
+import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=c977c1a200";
+import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=c977c1a200";
+import { ENTREES } from "../library/catalogue.js?v=c977c1a200";
+import { preparer, choisir, NIVEAU, RELACHE } from "../harmonie/echantillons.js?v=c977c1a200";
+import { INSTRUMENTS_ECH } from "./bibliotheque.js?v=c977c1a200";
+import { INSTRUMENTS_BATTERIE, tamponsBatterieAsync, kitDe } from "./batterie_midi.js?v=c977c1a200";
 
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 export const GROUPES = ["Claviers", "Cordes", "Orchestre", "Batteries", "Vents", "Voix", "Percussions à hauteurs", "Percussions du monde", "Synthés et basses", "Effets sonores"];
@@ -74,7 +74,7 @@ export async function charger(entree, ctx) {
   if (CACHE[entree.id]) return CACHE[entree.id];
   const p = (async () => {
     if (entree.source === "batt") { const t = await tamponsBatterieAsync(kitDe(entree.cle)); return { tampons: t, relache: 0.05, niveau: 1, instrument: "batterie", ponctuel: true }; }
-    if (entree.source === "ech") { const t = await preparer(entree.cle, ctx); if (!t || !t.length) throw new Error("la banque de sons n'est pas disponible"); return { tampons: t, relache: RELACHE[entree.cle] ?? 0.4, niveau: NIVEAU[entree.cle] ?? 1, instrument: entree.cle, ponctuel: entree.ponctuel }; }
+    if (entree.source === "ech") { const t = await preparer(entree.cle, ctx, undefined, true); if (!t || !t.length) throw new Error("la banque de sons n'est pas disponible"); return { tampons: t, relache: RELACHE[entree.cle] ?? 0.4, niveau: NIVEAU[entree.cle] ?? 1, instrument: entree.cle, ponctuel: entree.ponctuel }; }
     const code = entree.source === "lib" ? (ENTREES.find(e => e.id === entree.cle) || {}).code : entree.source === "syn" ? (SONS_SYNTHESE[entree.cle] || SONS_PERCUSSION[entree.cle] || {}).code : null;
     if (!code) throw new Error("instrument introuvable"); const r = compiler(code); if (!r.ok || !r.module || !r.module.voix) throw new Error("ce programme ne se compile pas");
     return { tampons: await tamponsSyntheseAsync(r.module, { note: entree.note, tenue: entree.tenue, duree: entree.duree || 2.5, sr: 44100 }), relache: entree.ponctuel ? 0.15 : 0.4, niveau: 1, instrument: "clavier", ponctuel: entree.ponctuel };

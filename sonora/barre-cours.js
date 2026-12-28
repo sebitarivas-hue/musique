@@ -25,11 +25,11 @@
       + '<a href="' + test + '" style="color:#d6ff00">Tester le son</a> <button type="button" style="margin-left:8px;background:none;border:1px solid #f0efe8;color:#f0efe8;border-radius:8px;padding:4px 10px;font:inherit;cursor:pointer">Fermer</button>';
     d.querySelector("button").onclick = () => d.remove(); document.body.appendChild(d);
   });
-  // Chaque classe a ses outils (03/11/2026) : un élève dont la classe est plus petite que celle de l'outil est ramené au Labo. Le professeur et les adresses sans classe connue ne sont pas touchés.
-  { const MIN = { science: "4e", studio: "6e", library: "5e", academy: "6e", code: "4e", synthe: "4e" }, I = { "6e": 0, "5e": 1, "4e": 2, "3e": 3 }, outil = (location.pathname.match(/\/sonora\/(science|studio|library|academy|code|synthe)\//) || [])[1];
-    let classe = ""; try { classe = localStorage.getItem("classe") || ""; } catch (_) {}
-    window.SONORA_PEUT = o => !(espace === "eleves" && I[classe] !== undefined && I[classe] < I[MIN[o]]); window.SONORA_MIN = MIN;   // l'accueil de SONORA s'en sert pour dire « dès la 4e »
-    if (espace === "eleves" && outil && I[classe] !== undefined && I[classe] < I[MIN[outil]]) { location.replace(racine + "eleves/index.html#labo"); return; } }
+  // 28/12/2026, décision de Sébastien : au collège, SONORA, c'est Pistes, Synthé et Harmonie (avec l'orchestre et TIMBRE, atteints depuis Jouer et les séances). Le reste est pour les enseignants et le lycée :
+  // un élève qui y arrive (vieux lien, marque-page) est ramené au Labo. Le professeur et les visiteurs sans espace connu ne sont pas touchés.
+  { const RESERVES = ["science", "studio", "library", "academy", "code", "decouverte", "voir"], outil = (location.pathname.match(/\/sonora\/(\w+)\//) || [])[1];
+    window.SONORA_PEUT = o => !(espace === "eleves" && RESERVES.includes(o));   // l'accueil de SONORA s'en sert pour ne montrer que les outils de l'élève
+    if (!window.SONORA_PEUT(outil)) { location.replace(racine + "eleves/index.html#labo"); return; } }
   const dernier = lire(localStorage, "cours:dernier");
   const coursU = dernier && memeSite(dernier.u) && (!espace || dernier.espace === espace) ? dernier.u : base ? base + "#cours" : racine + "choix.html";
   const retourU = origine ? origine.u : racine + "choix.html";
@@ -56,6 +56,8 @@
 .barre-cours .bc-b{border-color:#F0EFE8}.barre-cours .bc-xp{background:#D6FF00;color:#11110F;padding:1px 6px;font:700 11px monospace}
 .barre-cours .bc-rub{display:flex;gap:2px;margin-left:auto;padding-left:8px;border-left:1px solid #3A3A35}.barre-cours .bc-rub a{font-weight:500;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
 @media (max-width:700px){.barre-cours a{min-height:44px;display:inline-flex;align-items:center}.barre-cours .bc-rub{display:none}.barre-cours .bc-pre{display:none}.barre-cours .bc-retour{max-width:46vw}}`;
+  // Au collège, un lien vers un outil réservé ne se montre pas : il disparaît d'un menu ; au milieu d'une phrase, son mot reste, sans le lien.
+  if (espace === "eleves") { const R = ["science", "studio", "library", "academy", "code", "decouverte", "voir"], s = pre => R.map(o => `${pre}a[href*="${o}/index.html"]`).join(","); css.textContent += s("") + "{display:none!important}" + s("p ") + "{display:inline!important;pointer-events:none;color:inherit!important;text-decoration:none!important;border:0!important}"; }
   document.head.appendChild(css); document.body.insertBefore(nav, document.body.firstChild);
   // La recherche du site (racine/recherche.js), dont le bouton se range dans cette barre.
   // Seulement quand un espace est choisi ET que sa porte a été franchie (code de la classe ou du professeur déjà accepté sur cet appareil) : la recherche ne contourne aucun code.

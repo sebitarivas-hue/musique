@@ -28,6 +28,9 @@ export const NOTIONS = {
   effets: { titre: "Les effets", court: "Des transformations du son d'une piste.",
     corps: ["Un effet change le son d'une piste sans changer l'enregistrement d'origine. Ici : le filtre, l'écho et la réverbération.", "Ils s'enchaînent dans cet ordre : filtre, écho, réverbération. Tu peux les activer, les régler, les retirer."],
     essaie: "Ajoute une réverbération à ta voix et écoute comme elle « change de salle ».", liens: [{ libelle: "Fiche : le son, du point de vue de la physique", fiche: "physique" }] },
+  satur: { titre: "La saturation", court: "Pousser l'ampli trop fort, exprès.",
+    corps: ["Un amplificateur a une limite. Quand le son la dépasse, le haut de l'onde est écrasé : des harmoniques nouvelles apparaissent, le timbre devient rugueux.", "Les guitaristes de blues électrique puis de rock ont fait de ce défaut un son à part entière. On l'appelle aussi distorsion."],
+    essaie: "Pose une guitare, ajoute une saturation, puis monte le gain : la note devient plus rugueuse et dure plus longtemps.", liens: [{ libelle: "Fiche : le son, du point de vue de la physique", fiche: "physique" }, { libelle: "Fiche : les paramètres du son", fiche: "parametres" }] },
   filtre: { titre: "Le filtre", court: "Laisser passer certaines notes, étouffer les autres.",
     corps: ["Un son est fait de plusieurs fréquences : des graves et des aigus. Un filtre passe-bas garde les graves et étouffe les aigus, comme quand tu entends de la musique à travers un mur. Un filtre passe-haut fait l'inverse.", "Le timbre change parce que les aigus (les harmoniques) diminuent ou disparaissent."],
     essaie: "Mets un filtre passe-bas sur un rythme et baisse la fréquence : le son devient sourd, comme sous l'eau.", liens: [{ libelle: "Expérience : la résonance et le filtre", science: "resonance-filtre" }, { libelle: "Fiche : les paramètres du son", fiche: "parametres" }] },
@@ -75,7 +78,7 @@ export const NOTIONS = {
     essaie: "Zoome pour placer un clap exactement sur un temps.", liens: [] },
 };
 
-export const ORDRE = ["piste", "clip", "volume", "panoramique", "muet", "solo", "rec", "effets", "filtre", "echo", "reverb", "enveloppe", "tempo", "metronome", "aimant", "multi", "entree", "instrument", "sequenceur", "bibliotheque", "export", "zoom", "partition"];
+export const ORDRE = ["piste", "clip", "volume", "panoramique", "muet", "solo", "rec", "effets", "satur", "filtre", "echo", "reverb", "enveloppe", "tempo", "metronome", "aimant", "multi", "entree", "instrument", "sequenceur", "bibliotheque", "export", "zoom", "partition"];
 
 // Adresses des liens, relatives à sonora/pistes/index.html (publié sous sonora/pistes/ à la racine du site).
 export const adresse = l => l.url || (l.fiche ? `../../#fiche-${l.fiche}` : l.science ? `../science/index.html#${l.science}` : "#");

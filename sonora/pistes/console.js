@@ -1,7 +1,7 @@
 // La console de mixage de SONORA Pistes : une voie par piste (fader, panoramique, muet, solo, effets, vumètre), et la voie maître.
 // Elle lit et écrit le même projet que la vue pistes et la vue blocs : rien n'est doublé. Les vumètres lisent les analyseurs des chaînes de lecture (pistes.js).
-import * as B from "./blocs.js?v=375cddfc9a";
-import { pictoDe } from "./blocs-ui.js?v=375cddfc9a";
+import * as B from "./blocs.js?v=c977c1a200";
+import { pictoDe } from "./blocs-ui.js?v=c977c1a200";
 
 // Des couleurs fluo sur fond noir : le jaune acide reste la signature du site, les voies prennent les autres.
 export const COULEURS = ["#D6FF00", "#19E3FF", "#FF2BD6", "#FF8A1F", "#2BFF88", "#9B6BFF", "#3D7BFF", "#FF3D5A"];
@@ -11,7 +11,7 @@ export const texteDB = g => { const x = dB(g); return x === -Infinity ? "−∞"
 export const texteDePan = p => Math.abs(p) < 0.02 ? "C" : (p < 0 ? "G" : "D") + Math.round(Math.abs(p) * 100);
 // La position d'une valeur de niveau (en dB, de −60 à +6) sur la hauteur d'un vumètre, de 0 à 1.
 export const hauteurVU = x => x === -Infinity ? 0 : Math.max(0, Math.min(1, (x + 60) / 66));
-const SLOTS = [["filtre", "Filtre"], ["echo", "Écho"], ["reverb", "Salle"]];
+const SLOTS = [["satur", "Satur."], ["filtre", "Filtre"], ["echo", "Écho"], ["reverb", "Salle"]];
 
 export function creerConsole(d) {
   const { $, P, etat, esc, changer, ranger, message } = d;

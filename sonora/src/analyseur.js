@@ -1,7 +1,7 @@
 // Analyse syntaxique : descente récursive pour les déclarations, précédence pour les expressions.
 // Le premier défaut d'une déclaration est signalé, puis l'analyseur se resynchronise sur la déclaration ou le membre suivant.
-import { lexer } from "./lexeur.js?v=375cddfc9a";
-import { noeud } from "./ast.js?v=375cddfc9a";
+import { lexer } from "./lexeur.js?v=c977c1a200";
+import { noeud } from "./ast.js?v=c977c1a200";
 
 class ErreurSyntaxe extends Error {}
 

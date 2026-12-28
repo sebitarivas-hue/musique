@@ -8,18 +8,21 @@ export function nouveauProjet({ titre = "Sans titre", tempo = 100, temps = 4 } =
 }
 export function nouvellePiste(nom) { return { id: nouvelId("p"), nom, volume: 0.8, pan: 0, muet: false, solo: false, clips: [], effets: effetsParDefaut(), rack: [], enveloppe: [], envPan: [] }; }
 // Effets d'une piste : filtre, écho, réverbération. Chacun a un interrupteur et des réglages ; ils s'appliquent à toute la piste, avant le volume.
-export const effetsParDefaut = () => ({ filtre: { actif: false, type: "passe-bas", frequence: 1500 }, echo: { actif: false, temps: 0.35, retour: 0.4, melange: 0.35 }, reverb: { actif: false, duree: 2, aigus: 6000, melange: 0.3 } });
-export function effetsDe(pi) { const d = effetsParDefaut(), e = pi.effets || {}; return { filtre: { ...d.filtre, ...(e.filtre || {}) }, echo: { ...d.echo, ...(e.echo || {}) }, reverb: { ...d.reverb, ...(e.reverb || {}) } }; }
+export const effetsParDefaut = () => ({ satur: { actif: false, gain: 6, melange: 0.8 }, filtre: { actif: false, type: "passe-bas", frequence: 1500 }, echo: { actif: false, temps: 0.35, retour: 0.4, melange: 0.35 }, reverb: { actif: false, duree: 2, aigus: 6000, melange: 0.3 } });
+export function effetsDe(pi) { const d = effetsParDefaut(), e = pi.effets || {}; return { satur: { ...d.satur, ...(e.satur || {}) }, filtre: { ...d.filtre, ...(e.filtre || {}) }, echo: { ...d.echo, ...(e.echo || {}) }, reverb: { ...d.reverb, ...(e.reverb || {}) } }; }
 // Le rack : les effets que la piste montre, dans l'ordre fixe filtre, écho, réverbération. Un effet du rack peut être éteint (interrupteur) ou retiré (croix) ;
 // retirer garde ses réglages. Un ancien projet sans rack montre les effets qui étaient allumés.
-export const EFFETS_ORDRE = ["filtre", "echo", "reverb"];
+export const EFFETS_ORDRE = ["satur", "filtre", "echo", "reverb"];
+// Pose des effets déjà réglés sur une piste : { satur: { gain: 8 }, echo: { ... } }. Rien si `eff` est vide.
+export function appliquerEffets(pi, eff) { for (const [k, reg] of Object.entries(eff || {})) if (ajouterEffet(pi, k)) Object.assign(pi.effets[k], reg, { actif: true }); return pi; }
 export function rackDe(pi) { const e = effetsDe(pi), r = Array.isArray(pi.rack) ? pi.rack : null; return EFFETS_ORDRE.filter(k => (r ? r.includes(k) : e[k].actif)); }
 export function ajouterEffet(pi, k) { if (!EFFETS_ORDRE.includes(k)) return false; const e = pi.effets = effetsDe(pi); pi.rack = EFFETS_ORDRE.filter(x => x === k || rackDe(pi).includes(x)); e[k].actif = true; return true; }
 export function retirerEffet(pi, k) { if (!EFFETS_ORDRE.includes(k)) return false; const e = pi.effets = effetsDe(pi); pi.rack = rackDe(pi).filter(x => x !== k); e[k].actif = false; return true; }
 export function interrupteurEffet(pi, k, actif) { if (!EFFETS_ORDRE.includes(k)) return false; pi.rack = rackDe(pi); const e = pi.effets = effetsDe(pi); e[k].actif = !!actif; return true; } // l'effet reste dans le rack, éteint
-export const LIMITES_EFFETS = { frequence: [60, 12000], temps: [0.05, 1.5], retour: [0, 0.85], melange: [0, 1], duree: [0.3, 8], aigus: [1500, 20000] };
+export const LIMITES_EFFETS = { gain: [1, 30], frequence: [60, 12000], temps: [0.05, 1.5], retour: [0, 0.85], melange: [0, 1], duree: [0.3, 8], aigus: [1500, 20000] };
 // Explications données à côté de chaque effet.
 export const EXPLICATIONS = {
+  satur: "La saturation pousse le son plus fort que ce que l'ampli peut donner : le haut et le bas de l'onde sont écrasés. Cet écrasement ajoute des harmoniques, des sons plus aigus qui n'étaient pas joués : le timbre devient rugueux et la note tient plus longtemps. C'est un accident d'amplificateur devenu, dans les années 1950 et 1960, le son de la guitare du blues électrique et du rock. Le gain règle de combien on pousse, le mélange la part du son écrasé. Un accord de trois notes saturé devient vite confus : c'est pour cela que le rock joue souvent la fondamentale et la quinte seules.",
   filtre: "Un filtre ne garde qu'une partie des fréquences. Le passe-bas enlève les aigus : le son devient sourd, comme entendu derrière une porte. Le passe-haut enlève les graves : le son devient fin, comme au téléphone. La fréquence de coupure dit où passe la limite.",
   echo: "Le son revient après un retard, de plus en plus faible, comme quand on crie face à une falaise : il fait l'aller-retour. Le temps règle l'écart entre deux répétitions, le retour la part qui revient à chaque fois (plus il est haut, plus les répétitions durent), le mélange la part de l'effet dans ce qu'on entend.",
   reverb: "Dans une salle, le son rebondit sur les murs, le sol et le plafond des milliers de fois ; ces réflexions se mêlent et s'éteignent peu à peu. La durée est le temps que met le son à s'éteindre presque complètement (une perte de 60 décibels) : moins d'une seconde dans une salle de classe, plusieurs secondes dans une grande église. Les aigus s'éteignent plus vite que les graves, absorbés par l'air et les murs : le réglage « aigus » dit à partir de quelle fréquence. Elle est calculée par zita_rev1, une réverbération des bibliothèques du langage Faust.",

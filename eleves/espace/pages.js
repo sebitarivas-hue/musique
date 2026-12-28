@@ -5,7 +5,7 @@ window.PAGES = (() => {
   const J = n => "jeux/" + n, P = n => "photos/" + n, NIVX = "[3-6]e", COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#0b6d5a", "#fff"], ["#FFC400", "#11110F"], ["#FF5638", "#11110F"]];
   const fond = f => `background-image:url(${window.PBASE || "espace/"}${f}.jpg)`, k0 = () => maClasse() || defautNiv(), faits = () => jeu().faits || {};
   /* ---------- Une photo par page ---------- */
-  const LABO = { "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
+  const LABO = { "@sonora_orchestre": J("orchestre"), "@sonora_timbre": J("timbre-quiz"), "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
     "@sonora_science": P("onde"), "@sonora_library": P("disque"), "@sonora_academy": P("daisy"), "@sonora_code": P("robots"), faust: "3e-3" };
   const ECOUTER = { "pratiquer-{k}": J("phonographe"), themes: J("quiz-trajets"), "@atlas": J("quiz-lieux"), chorale: P("bulgares") };
   const RUB = { jeux: "oreille", oeuvres: "instruments", partitions: P("neumes"), sons: P("disque"), playlist: P("bts"), atelier: J("frequence") };
@@ -29,7 +29,7 @@ window.PAGES = (() => {
   }
   /* ---------- Morceaux communs ---------- */
   const tuile = ([href, titre, txt, photo], i, plus) => `<a class="ea-tuile${plus && plus.cl || ""}" href="${esc(href)}"${plus && plus.at || ""} style="--c:${COUL[i % 5][0]};--k:${COUL[i % 5][1]}"><i style="${fond(photo)}"></i>${plus && plus.mot ? `<small>${plus.mot}</small>` : ""}<b class="ea-t">${insec(titre)}${txt ? `<em>${insec(txt)}</em>` : ""}</b></a>`;
-  const mur = (L, at) => `<div class="ea-mur${L.length % 2 ? " impair" : ""}">${L.map((x, i) => tuile(x, i, at ? { at: at(x) } : null)).join("")}</div>`;
+  const mur = (L, at) => `<div class="ea-mur${L.length % 2 ? " impair" : ""}${L.length === 3 ? " trois" : ""}">${L.map((x, i) => tuile(x, i, at ? { at: at(x) } : null)).join("")}</div>`;
   const ligne = (href, t, s, photo) => `<a href="${esc(href)}"><i style="${fond(photo)}"></i><span><b class="ea-t">${insec(t)}</b>${s ? insec(s) : ""}</span></a>`;
   const lienDe = (h, k) => h[0] === "@" ? D[h.slice(1)] || "" : "#" + h.replace("{k}", k);
   const listeDe = (id, k) => D.nav.carrefours[id][2].filter(x => (x[3] === "tous" || x[3] === "eleve") && peut((D.nav.classeMin || {})[x[0]]) && lienDe(x[0], k)).map(x => [lienDe(x[0], k), x[1], x[2], (id === "labo" ? LABO : ECOUTER)[x[0]] || "scene"]);
@@ -84,12 +84,13 @@ window.PAGES = (() => {
 
   /* ---------- Labo : tous les outils de la classe, et le dernier ouvert en grand ---------- */
   function vueLabo() {
-    const k = k0(), L = listeDe("labo", k), [dh] = (get("labo-dernier", "") || "").split("|"), der = L.find(x => x[0] === dh), prem = der || L[0], at = x => ` data-t="${esc(x[1])}" data-labo`;
-    const txt = peut("4e") ? D.nav.carrefours.labo[1] : "Des activités guidées pour écouter, régler et fabriquer de la musique : on commence par l'atelier sonore, puis on compose avec les pistes et l'harmonie.";
-    return `<h1 class="ea-t ea-mur-t">Le labo</h1><p class="ea-intro"><b>Écoute, règle, compose, programme.</b> ${insec(txt)}</p>
+    const k = k0(), T = listeDe("labo", k), S3 = (D.nav.laboEleve || []).map(h => T.find(x => x[0] === lienDe(h, k))).filter(Boolean), suite = T.filter(x => !S3.includes(x)), L = S3.concat(suite), [dh] = (get("labo-dernier", "") || "").split("|"), der = L.find(x => x[0] === dh), prem = der || L[0], at = x => ` data-t="${esc(x[1])}" data-labo`;
+    const txt = "Compose avec les pistes, fabrique un son au synthé, trouve tes accords. Puis explore l'orchestre et l'atelier sonore.";
+    return `<h1 class="ea-t ea-mur-t">Le labo</h1><p class="ea-intro"><b>Écoute, règle, compose.</b> ${insec(txt)}</p>
       <div class="ea-mur une">${tuile(prem, 1, { cl: " grande", at: at(prem), mot: der ? "Continuer" : "Commencer" })}</div>
-      <h2 class="ea-t ea-famille">Tous les outils</h2><p class="ea-intro ea-compte">${L.length} pour ta classe</p>${mur(L, at)}
-      <div class="ea-portes ea-portes2">${D.sonora ? ligne(D.sonora, "Sonora", "L'accueil du laboratoire", "son") : ""}${D.sonora_pistes ? ligne(D.sonora_pistes + "#projets", "Mes projets enregistrés", "Retrouver mes sons et mes montages", P("couches")) : ""}${D.sonora_orchestre ? ligne(D.sonora_orchestre, "L'orchestre", "Le plan, les instruments, les timbres", J("orchestre")) : ""}</div>`;
+      <h2 class="ea-t ea-famille">Composer et fabriquer</h2><p class="ea-intro ea-compte">Les trois outils de Sonora</p>${mur(S3, at)}
+      <h2 class="ea-t ea-famille">Explorer</h2><p class="ea-intro ea-compte">L'orchestre, l'oreille, les paramètres du son</p>${mur(suite, at)}
+      <div class="ea-portes ea-portes2">${D.sonora ? ligne(D.sonora, "Sonora", "L'accueil du laboratoire", "son") : ""}${D.sonora_pistes ? ligne(D.sonora_pistes + "#projets", "Mes projets enregistrés", "Retrouver mes sons et mes montages", P("couches")) : ""}${D.atlas ? ligne(D.atlas, "L'Atlas des musiques", "Pars de la musique que tu aimes", P("collecte")) : ""}</div>`;
   }
 
   /* ---------- Adresses ---------- */
