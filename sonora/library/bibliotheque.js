@@ -1,17 +1,17 @@
 // SONORA Library : catalogue d'instruments et d'effets, recherche, écoute, mesure, ouverture dans le Studio, enregistrement dans les projets.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=29f68e9e00";
-import { MODULES } from "../src/index.js?v=29f68e9e00";
-import { Editeur } from "../studio/editeur.js?v=29f68e9e00";
-import { Projets } from "../studio/projets.js?v=29f68e9e00";
-import { encoder } from "../studio/partage.js?v=29f68e9e00";
-import { ENTREES } from "./catalogue.js?v=29f68e9e00";
-import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=29f68e9e00";
-import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=29f68e9e00";
-import { trouver } from "./recherche.js?v=29f68e9e00";
-import { preparer } from "../science/executeur.js?v=29f68e9e00";
-import { heros, etatBouton } from "../studio/heros.js?v=29f68e9e00";
-import { dessinerOscillo } from "../studio/visuels.js?v=29f68e9e00";
-import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=29f68e9e00";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=1f34a3eec0";
+import { MODULES } from "../src/index.js?v=1f34a3eec0";
+import { Editeur } from "../studio/editeur.js?v=1f34a3eec0";
+import { Projets } from "../studio/projets.js?v=1f34a3eec0";
+import { encoder } from "../studio/partage.js?v=1f34a3eec0";
+import { ENTREES } from "./catalogue.js?v=1f34a3eec0";
+import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=1f34a3eec0";
+import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=1f34a3eec0";
+import { trouver } from "./recherche.js?v=1f34a3eec0";
+import { preparer } from "../science/executeur.js?v=1f34a3eec0";
+import { heros, etatBouton } from "../studio/heros.js?v=1f34a3eec0";
+import { dessinerOscillo } from "../studio/visuels.js?v=1f34a3eec0";
+import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=1f34a3eec0";
 
 const TOUS = [...ENTREES];
 const $ = id => document.getElementById(id);

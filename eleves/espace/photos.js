@@ -743,6 +743,31 @@ window.PHOTOS = {
 "Richard Wagner, photographié à Munich en 1871.",
 "Franz Hanfstaengl, domaine public",
 "https://commons.wikimedia.org/wiki/File:RichardWagner.jpg"
+],
+"haydn": [
+"Joseph Haydn peint à Londres par John Hoppner, 1791.",
+"John Hoppner, domaine public",
+"https://commons.wikimedia.org/wiki/File:John_Hoppner_(1758-1810)_-_Franz_Joseph_Haydn_(1732-1809)_-_RCIN_406987_-_Royal_Collection.jpg"
+],
+"monteverdi": [
+"Claudio Monteverdi peint par Bernardo Strozzi, vers 1630.",
+"Bernardo Strozzi, domaine public",
+"https://commons.wikimedia.org/wiki/File:Bernardo_Strozzi_-_Claudio_Monteverdi_(c.1630).jpg"
+],
+"messie": [
+"Une annonce du Messie à Westminster, 1787.",
+"Unknown authorUnknown author, domaine public",
+"https://commons.wikimedia.org/wiki/File:Messiah-Westminster-Abbey-1787.jpg"
+],
+"verdi": [
+"Verdi dirige Aïda à Paris, 1880.",
+"Adrien Marie, domaine public",
+"https://commons.wikimedia.org/wiki/File:Verdi_conducting_Aida_in_Paris_1880_-_Gallica_-_Restoration.jpg"
+],
+"chants-formes": [
+"La notation du Sacred Harp : la forme de la note, triangle, rond, carré ou losange, dit son nom.",
+"Jchthys, domaine public",
+"https://commons.wikimedia.org/wiki/File:Windham.PNG"
 ]
 };
 window.PHOTOS_SITE = {

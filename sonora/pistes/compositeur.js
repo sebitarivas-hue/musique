@@ -472,15 +472,15 @@ function reggae() {
     [nt(0, 0.9, 75, 0.74), nt(1, 0.9, 72, 0.68), nt(2, 1.4, 68, 0.7)], [nt(0, 0.9, 74, 0.72), nt(1, 0.9, 70, 0.66), nt(2, 1.4, 67, 0.68)], [nt(0, 0.45, 68, 0.64), nt(0.5, 0.45, 70, 0.64), nt(1, 0.9, 72, 0.7), nt(2, 1.4, 75, 0.76)], [nt(0, 1.4, 77, 0.78), nt(1.5, 0.45, 75, 0.62), nt(2, 1.4, 74, 0.72)],
   ].map((m, k) => vivant(m, 4100 + k, { placement: 0.014, force: 0.04 }));
   return {
-    id: "mod-reggae", niveau: 0.58, temps: 4, nom: "Reggae : guitare, orgue et trombone", tempo: 144, mesures: 8,
+    id: "mod-reggae", niveau: 0.49, temps: 4, nom: "Reggae : guitare, orgue et trombone", tempo: 144, mesures: 8,
     aide: "Huit mesures à 144 par minute en do mineur, mais on danse deux fois plus lentement. La grosse caisse ne joue pas sur le premier temps mais sur le troisième : ce vide s'appelle le « one drop ». La guitare gratte des accords très courts sur les temps 2 et 4 (le « skank »), l'orgue répond entre les temps, comme des bulles, et c'est la basse, chantante, qui porte la mélodie du dessous. Le trombone répond par des phrases longues.",
     harmonie: H,
     lignes: [
       { nom: "Batterie", instrument: "batt:reel", volume: 1, mesures: batterie },
-      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.39, mesures: basse, role: "basse" },
-      { nom: "Guitare", instrument: "ech:guitare-elec", volume: 0.105, pan: 0.35, mesures: skank, role: "accords" },
-      { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.062, pan: -0.35, mesures: orgue, role: "accords" },
-      { nom: "Trombone", instrument: "ech:trombone", volume: 0.37, effets: { echo: { temps: 0.405, retour: 0.35, melange: 0.25 } }, mesures: mel.map(m => m.map(x => ({ ...x, n: x.n - 12 }))), /* une octave plus bas : la vraie tessiture du trombone, et celle de la banque */ role: "melodie" },
+      { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.438, mesures: basse, role: "basse" },
+      { nom: "Guitare", instrument: "ech:guitare-elec", volume: 0.106, pan: 0.35, mesures: skank, role: "accords" },
+      { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.063, pan: -0.35, mesures: orgue, role: "accords" },
+      { nom: "Trombone", instrument: "ech:trombone", volume: 0.535, effets: { echo: { temps: 0.405, retour: 0.35, melange: 0.25 } }, mesures: mel.map(m => m.map(x => ({ ...x, n: x.n - 12 }))), /* une octave plus bas : la vraie tessiture du trombone, et celle de la banque */ role: "melodie" },
     ],
   };
 }

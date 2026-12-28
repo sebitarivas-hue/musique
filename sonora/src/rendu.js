@@ -1,4 +1,4 @@
-import { Polyphonie } from "./voix.js?v=29f68e9e00";
+import { Polyphonie } from "./voix.js?v=1f34a3eec0";
 
 // Rendu hors ligne : exécute un noyau compilé sans AudioWorklet. Sert aux tests numériques et à l'export WAV.
 export function instancier(module, sr) {
