@@ -22,7 +22,7 @@ export const INSTRUMENTS = [
     texte: "Le même instrument que le premier violon, mais une partie différente : plutôt l'harmonie, ou un dialogue avec les premiers." },
   { id: "altos", effectif: "10 à 12", visuels: 4, nom: "Altos", fam: "cordes", rang: 0, g0: -12, g1: 24, banque: "altos-ens", echant: [48, 84], tess: [48, 88], mode: "cordes frottées",
     texte: "Un peu plus grand que le violon, au son plus sombre et plus rond. L'alto remplit le milieu de l'harmonie." },
-  { id: "violoncelles", effectif: "8 à 12", visuels: 4, nom: "Violoncelles", fam: "cordes", rang: 0, g0: 24, g1: 54, banque: "celli-ens", echant: [36, 73], tess: [36, 81], mode: "cordes frottées",
+  { id: "violoncelles", effectif: "8 à 12", visuels: 4, nom: "Violoncelles", fam: "cordes", rang: 0, g0: 24, g1: 54, banque: "celli-ens", echant: [36, 72], tess: [36, 81], mode: "cordes frottées",
     texte: "On le joue assis, l'instrument posé au sol sur une pique. Sa voix chaude est proche de celle d'un chanteur grave." },
   { id: "contrebasses", effectif: "6 à 8", visuels: 3, nom: "Contrebasses", fam: "cordes", rang: 0, g0: 54, g1: 82, banque: "basses-ens", echant: [28, 61], tess: [28, 67], mode: "cordes frottées",
     texte: "Le plus grand et le plus grave des instruments à cordes : il porte la basse de tout l'orchestre. Le musicien joue debout ou sur un haut tabouret." },

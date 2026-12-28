@@ -1,7 +1,7 @@
 // Les styles de départ de SONORA Pistes : ce qu'on montre et ce qu'on apprend avec chaque morceau de compositeur.js.
 // `photo` est dans photos/ ; `fiche` ouvre une notion du cours, `atlas` une page de l'Atlas ; `entendre` dit quoi écouter, en une phrase.
 // Sans DOM : testé dans Node (tests/depart_pistes.test.js).
-import { MORCEAUX } from "./compositeur.js?v=a4d9868f2e";
+import { MORCEAUX } from "./compositeur.js?v=882a6b21ae";
 
 const S = {
   "mod-boombap": { style: "Rap boom-bap", credit: "Thomas Faivre-Duboz, CC BY-SA 2.0", c: "#FFC400", mode: "mineur", ou: "New York et Paris, vers 1990", qui: "MC Solaar", fiche: ["tempo", "Le tempo"], atlas: "boom-bap", entendre: "Écoute la caisse claire : elle tombe sur les temps 2 et 4, à peine en retard. C'est là que la tête bouge." },

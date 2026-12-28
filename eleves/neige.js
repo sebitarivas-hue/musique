@@ -9,7 +9,7 @@
   var calme = matchMedia("(prefers-reduced-motion: reduce)").matches, portes = document.querySelectorAll(".portes .porte"), active = lire();
 
   var st = document.createElement("style");
-  st.textContent = "#" + ID + "{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000}" +
+  st.textContent = "#" + ID + "{position:fixed;inset:0;width:100%;height:100%;background:none!important;border:0!important;border-radius:0!important;pointer-events:none;z-index:2147483000}" +
     ".neige-posee{position:absolute;left:0;bottom:calc(100% - 7px);width:100%;height:26px;pointer-events:none;transform:scaleY(.25);transform-origin:50% 75%;transition:transform 25s ease-out;fill:#fff}" +
     ".neige-posee.haute{transform:none}.neige-off .neige-posee{display:none}" +
     ".neige-b{display:block;margin:14px 0 0;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}" +

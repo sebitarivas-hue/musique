@@ -1,6 +1,6 @@
 // Toute la banque dans un menu de sons, rangée par familles, et de quoi la faire jouer là où il faut un signal (essai d'un effet, expérience d'écoute).
-import { INSTRUMENTS_ECH, FAMILLES_ECH } from "./instruments_banque.js?v=a4d9868f2e";
-import { preparer, rendreSuiteEch } from "./echantillons.js?v=a4d9868f2e";
+import { INSTRUMENTS_ECH, FAMILLES_ECH } from "./instruments_banque.js?v=882a6b21ae";
+import { preparer, rendreSuiteEch } from "./echantillons.js?v=882a6b21ae";
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 // <optgroup> par famille. prefixe : pour les menus où l'instrument côtoie d'autres choix (« ech:violon »).
