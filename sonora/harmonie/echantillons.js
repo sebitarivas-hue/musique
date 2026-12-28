@@ -3,7 +3,7 @@
 // ici chaque note est un enregistrement réel, transposé au plus près de la hauteur demandée, bouclé s'il est tenu, relâché en douceur.
 // La partie qui mélange (choisir, mixer, rendreSuiteEch) est synchrone et sans DOM : testée dans Node avec des tampons fabriqués. Le chargement (fetch et décodage) est séparé.
 
-import { INSTRUMENTS_ECH } from "./instruments_banque.js?v=1f34a3eec0";
+import { INSTRUMENTS_ECH } from "./instruments_banque.js?v=f2069a78af";
 
 // Instruments de l'harmonie -> instrument de la banque. Les clés sont celles déjà gardées dans le navigateur (piano, orgue, cordes).
 export const BANQUE = { piano: "clavier", orgue: "orgue", cordes: "cordes", harpe: "harpe", guitare: "guitare", clavecin: "clavecin", violoncelle: "violoncelle", flute: "souffle", guitareElec: "guitare-elec", guitareJazz: "guitare-jazz", guitareFolk: "guitare-folk", violonsOrch: "violons-ens", corsOrch: "cors-ens", clarinettesOrch: "clarinettes-ens", choeur: "choeur-f", celesta: "celesta" };
@@ -78,7 +78,7 @@ export function salle(canaux, sr = 44100, { mix = 0.12, duree = 1.4 } = {}) {
 }
 
 // Comme rendreSuite de son.js : `boucle` replie la queue qui dépasse au début de la boucle, sans couture.
-export function rendreSuiteEch(evenements, tampons, { instrument = "clavier", sr = 44100, duree, boucle = false, etale = 0.35, gain = 0.5, strum = 0.012, reverb = 0.12, relache, niveau, variation = true } = {}) {
+export function rendreSuiteEch(evenements, tampons, { instrument = "clavier", sr = 44100, duree, boucle = false, etale = 0.35, gain = 0.5, strum = 0.012, reverb = 0.18, relache, niveau, variation = true } = {}) {
   const rel = relache ?? RELACHE[instrument] ?? 0.4, fin = duree ?? Math.max(...evenements.map(e => e.t + e.duree)) + rel * 1.5 + 0.2, queue = boucle ? 2 : 0, n = Math.round(fin * sr);
   const dry = mixer(evenements, tampons, { sr, duree: fin + queue + (reverb ? 1.5 : 0), instrument, etale, gain, strum, relache, niveau, variation }), c = reverb ? salle(dry, sr, { mix: reverb }) : dry;
   if (!boucle) return c.map(x => x.slice(0, n));

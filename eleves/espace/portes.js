@@ -103,7 +103,7 @@ window.PORTES = (() => {
   const OUTILS = {
     /* Une partition graphique qui tourne en boucle : toile.js, le même outil pour « Dessine une musique », le Bauhaus et la masse de sons. */
     dessin(z, ec, id) {
-      const X = D.atlas ? [[D.atlas + "#e/iannis-xenakis", "Xenakis, l'architecte, dans l'Atlas"]] : [], N1 = ["#fiche-notation", "La notion : écrire la musique"];
+      const X = D.atlas ? [[D.atlas + "#e/iannis-xenakis", "Xenakis, l'architecte, dans l'Atlas"], ...(id === "bauhaus" ? [] : [[D.atlas + "#e/jean-claude-risset", "Risset et sa cloche"], [D.atlas + "#e/fm-synthesis", "La synthèse FM"], [D.atlas + "#e/granular-synthesis", "La synthèse granulaire"], ["#theme-synthetiseur", "L'histoire du synthétiseur"]])] : [], N1 = ["#fiche-notation", "La notion : écrire la musique"];
       TOILE.monter(z, kit, id, { liens: id === "masse" ? [["#fiche-plans", "La notion : les plans sonores"], ...X] : [N1, ["#fiche-instruments", "Les familles d'instruments"], ...X] });
     },
     /* Une mélodie de huit notes. Le site décrit le chemin avec les mots du cours. */

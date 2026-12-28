@@ -127,7 +127,7 @@ window.ESPACE = (() => {
 
   /* ---------- Un jeu : une question, un bouton. Les identifiants lj-* sont ceux de brancherJeuLudo. ---------- */
   /* Un jeu fait travailler une notion : on dit laquelle, et où la retrouver (fiche, séance, Atlas). */
-  const travailles = (id, ouvert) => { const c = comprendreHtml(D.comprendre.j[id]); return c ? `<details class="ea-notion"${ouvert ? " open" : ""}><summary>Ce que tu travailles ici</summary>${c}</details>` : ""; };
+  const travailles = (id, ouvert) => { const c = comprendreHtml(D.comprendre.j[id]); return c ? `<details class="ea-notion"${ouvert ? " open" : ""}><summary>Ce que tu travailles ici</summary>${c}${jeuCours(id)}</details>` : ""; };
   function vueJeu(j, M, niv) {
     RATES = []; ARCADE.zero();
     const p = window.IMAGES_JEUX && IMAGES_JEUX[j.id], a = afficheDe(j);
@@ -266,6 +266,7 @@ window.ESPACE = (() => {
       + (v === "orchestre" ? `<span>${L.length} sur ${O.length}</span>` : `<span class="ea-droite">${stats()}<button type="button" class="ea-loupe" id="ea-loupe" aria-label="Rechercher"></button></span>`);
     { const b = el("ea-loupe"); if (b) b.onclick = () => { const x = el("rch-b"); if (x) x.click(); }; if (v === "chemin" && el("ea-ici")) setTimeout(() => el("ea-ici") && el("ea-ici").scrollIntoView({ block: "start" }), 60); }
     n.innerHTML = [["aujourdhui", "Semaine"], ["cours", "Cours"], ["ecouter", "Écouter"], ["jouer", "Jouer"], ["labo", "Labo"]].map(([u, t]) => `<a href="#${u}"${u === on ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[u]}</svg><span>${t}</span></a>`).join("");
+    BUREAU.sous(v, on, k, false, h);
   }
   return { imgJeu, semaine, fete, maj, vue, adresse, brancher, cadre, vueJeu, manche, fin, orchestre, partie, note, MUSICIENS };
 })();

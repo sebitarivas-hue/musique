@@ -32,7 +32,7 @@ window.THEREMINE = (() => {
     function brancher() {
       if (AC) { AC.resume(); return; }
       const C = window.AudioContext || window.webkitAudioContext; AC = new C(); const lim = AC.createDynamicsCompressor(); lim.threshold.value = -9; lim.ratio.value = 12; lim.attack.value = .003; lim.release.value = .2; lim.connect(AC.destination);
-      const sortie = AC.createGain(), salle = AC.createConvolver(), mouille = AC.createGain(); sortie.connect(lim); mouille.gain.value = .3; sortie.connect(salle); salle.connect(mouille); mouille.connect(lim);
+      const sortie = AC.createGain(), salle = AC.createConvolver(), mouille = AC.createGain(); sortie.connect(lim); mouille.gain.value = .38; sortie.connect(salle); salle.connect(mouille); mouille.connect(lim);
       const n = Math.round(AC.sampleRate * 1.8), ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const t = i / n, k = .5 + .42 * t; y = y * k + (Math.random() * 2 - 1) * (1 - k); d[i] = y * (1 - t) ** 3; } } salle.buffer = ir;
       fetch(o.banque + "reverb.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, ko) => AC.decodeAudioData(b, ok, ko))).then(b => { const s2 = AC.createConvolver(); s2.buffer = b; sortie.disconnect(salle); sortie.connect(s2); s2.connect(mouille); }).catch(() => {});
       const reel = new Float32Array(9), im = new Float32Array([0, 1, .42, .26, .13, .08, .05, .03, .02]), o1 = AC.createOscillator(), f = AC.createBiquadFilter(), corps = AC.createBiquadFilter(), g = AC.createGain();
@@ -83,10 +83,10 @@ window.THEREMINE = (() => {
     const harpe = n => HARPE[n] || (HARPE[n] = fetch(`${o.banque}harpe-${n}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, ko) => AC.decodeAudioData(b, ok, ko))).catch(() => null)); let PINCES = [];
     async function partirAir() {
       taireAir(); if (!S.air || !S.joue) return; const n = ++tour, [titre, bpm, notes, acc] = AIRS[S.air], p = 60 / bpm, pres = m => H_.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a); dit.textContent = "La harpe s'installe."; const B = {}; await Promise.all([...new Set(acc.flat().map(pres))].map(async k => { B[k] = await harpe(k); })); if (n !== tour || !S.joue) return;
-      const t0 = AC.currentTime + .15, pince = (m, t, v) => { const k = pres(m); if (!B[k]) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = B[k]; s.playbackRate.value = 2 ** ((m - k) / 12); g.gain.value = v; s.connect(g); g.connect(N.sortie); s.start(t); PINCES.push(s); };
+      const t0 = AC.currentTime + .15, pince = (m, t, v) => { const k = pres(m); if (!B[k]) return; const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = B[k]; s.playbackRate.value = 2 ** ((m - k) / 12); g.gain.value = v; s.g = g; s.connect(g); g.connect(N.sortie); s.start(t); PINCES.push(s); };
       const mesure = (a, t) => { [0, 1, 2, 1].forEach((i, j) => pince(a[i], t + j * p, j ? .2 : .27)); }; mesure(acc[0], t0); acc.forEach((a, i) => mesure(a, t0 + (i + 1) * 4 * p)); pince(48, t0 + 20 * p, .27); air = { t0: t0 + 4 * p, p, notes }; S.juste = S.total = 0; dit.textContent = `${titre} : quand une note touche la ligne, sois au-dessus d'elle.`;
     }
-    function taireAir() { tour++; air = null; PINCES.forEach(s => { try { s.stop(); } catch (_) {} }); PINCES = []; }
+    function taireAir() { tour++; air = null; PINCES.forEach(s => { try { const t = AC.currentTime; s.g.gain.setTargetAtTime(0, t, .01); s.stop(t + .06); } catch (_) {} }); PINCES = []; }
     function finAir() { const r = S.total ? Math.round(S.juste / S.total * 100) : 0; air = null; PINCES = []; dit.textContent = `Tu étais juste ${r} % du temps. ` + (r > 70 ? "C'est remarquable, sans aucun repère sous les doigts." : r > 40 ? "Essaie d'arriver sur la note un peu avant la ligne." : "Clara Rockmore y a passé sa vie. Essaie avec l'aide de la gamme."); hote.dataset.juste = r; }
 
     /* ---------- Les mains ---------- */

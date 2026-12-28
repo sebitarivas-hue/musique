@@ -83,22 +83,28 @@ window.PAGES = (() => {
   }
 
   /* ---------- Labo : tous les outils, rangés par ce qu'on fait (navigation.py, OUTILS). En haut, l'index : chaque outil par son nom, à un seul clic. ---------- */
-  const COUL_LABO = { jouer: ["#FF5638", "#11110F"], dessiner: ["#11110F", "#D6FF00"], composer: ["#D6FF00", "#11110F"], fabriquer: ["#4658FF", "#fff"], explorer: ["#FFC400", "#11110F"] };
+  const COUL_LABO = { jouer: ["#FF5638", "#11110F"], dessiner: ["#11110F", "#D6FF00"], composer: ["#D6FF00", "#11110F"], fabriquer: ["#4658FF", "#fff"], explorer: ["#FFC400", "#11110F"], mesurer: ["#0f6b5c", "#F5F5E9"] };
   /* [[id, verbe, phrase, [[lien, nom, texte, photo]]]] ; ce que le Labo proposait et qui n'est pas dans la liste va dans « Explorer » : rien ne se perd. */
   function outils(k) {
     const T = listeDe("labo", k), G = D.nav.outils.map(([id, v, t, L]) => [id, v, t, L.filter(x => /^escale-/.test(x[0]) ? PORTES.E[x[0].slice(7)] : lienDe(x[0], k)).map(([a, n, d, ph]) => [lienDe(a, k), n, d, ph])]), vus = new Set(G.flatMap(g => g[3].map(x => x[0])));
     G[G.length - 1][3].push(...T.filter(x => !vus.has(x[0]))); return G;
   }
-  const index = (G, at) => `<nav class="ea-index" aria-label="Tous les outils">${G.map(([g, v, , X]) => `<div style="--c:${COUL_LABO[g][0]};--k:${COUL_LABO[g][1]}">${at ? `<a class="ea-t" href="#labo-${g}">${v}</a>` : `<b class="ea-t">${v}</b>`}<ul>${X.map(x => `<li><a href="${esc(x[0])}"${at ? at(x) : ""}>${insec(x[1])}</a></li>`).join("")}</ul></div>`).join("")}</nav>`;
-  /* Le même index chez le professeur : les outils des élèves s'ouvrent dans l'espace élève. */
-  const indexProf = k => index(D.nav.outils.map(([id, v, t, L]) => [id, v, t, L.filter(x => /^escale-/.test(x[0]) || lienDe(x[0], k)).map(([a, n]) => [/^escale-/.test(a) ? "eleves/index.html#" + a : lienDe(a, k), n])]));
+  /* Une seule liste (28/12/2026, Sébastien : « le menu du labo est redondant ») : les cinq verbes restent en haut de l'écran, chaque outil n'apparaît qu'une fois, avec sa photo. */
+  const verbes = G => `<nav class="ea-verbes" aria-label="Que veux-tu faire ?">${G.map(([g, v, , X]) => `<a href="#labo-${g}" data-verbe="${g}" style="--c:${COUL_LABO[g][0]};--k:${COUL_LABO[g][1]}"><b>${v}</b><small>${X.length}</small></a>`).join("")}</nav>`;
+  const brancherVerbes = r => { const n = document.getElementById("ea-nav"), h = n && n.offsetHeight || 0; r.style.setProperty("--barre-h", h + "px"); r.querySelectorAll("[data-verbe]").forEach(a => a.addEventListener("click", e => { const s = document.getElementById("labo-" + a.dataset.verbe); if (!s) return; e.preventDefault(); s.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); history.replaceState(history.state, "", "#labo-" + a.dataset.verbe); })); };
+  /* Le même mur chez le professeur, avec une famille de plus : mesurer et programmer (SONORA, réservé aux enseignants et au lycée). */
+  function laboProf(k, grille) {
+    const C = D.nav.carrefours.labo[2].filter(x => lienDe(x[0], k)), dans = new Set(D.nav.outils.flatMap(g => g[3].map(x => x[0]))), car = ([a, n, d, ph]) => `<a class="car-t"${ph ? ` data-ph="${ph}"` : ""} href="${esc(/^escale-/.test(a) ? "eleves/index.html#" + a : lienDe(a, k))}"><span class="car-g"></span><b>${insec(n)}</b><span class="car-d">${insec(d)}</span></a>`;
+    const G = [...D.nav.outils.map(([id, v, t, L]) => [id, v, t, L.filter(x => /^escale-/.test(x[0]) || lienDe(x[0], k))]), ["mesurer", "Mesurer", "Et programmer : SONORA, pour l'enseignant et le lycée", C.filter(x => !dans.has(x[0]))]];
+    const z = document.createElement("div"); z.className = "ep-labo"; z.innerHTML = verbes(G) + G.map(([g, v, t, X]) => `<section id="labo-${g}" style="--c:${COUL_LABO[g][0]};--k:${COUL_LABO[g][1]}"><div class="ep-verbe"><h2>${v}</h2><p>${insec(t)}</p></div><div class="car-grille">${X.map(x => car(g === "mesurer" ? x.slice(0, 3) : x)).join("")}</div></section>`).join(""); grille.replaceWith(z); brancherVerbes(z);
+  }
   function vueLabo(id) {
     const k = k0(), G = outils(k), L = G.flatMap(g => g[3]), [dh] = (get("labo-dernier", "") || "").split("|"), der = L.find(x => x[0] === dh), at = x => ` data-t="${esc(x[1])}" data-labo`;
     if (id) setTimeout(() => { const s = document.getElementById("labo-" + id); if (s) s.scrollIntoView(); }, 60);
     return `<h1 class="ea-t ea-mur-t">Le labo</h1><p class="ea-intro"><b>Que veux-tu faire ?</b> Tous les outils du site sont ici.</p>
       ${der ? `<a class="ea-reprendre" href="${esc(der[0])}"${at(der)}><small>Continuer</small><b class="ea-t">${insec(der[1])}</b></a>` : ""}
-      ${index(G, at)}
-      ${G.map(([g, v, t, X]) => `<section class="ea-labo-g" id="labo-${g}" style="--c:${COUL_LABO[g][0]};--k:${COUL_LABO[g][1]}"><div class="ea-chap"><h2 class="ea-t ea-famille">${v}</h2><p class="ea-intro ea-compte">${insec(t)}</p></div>${mur(X, (x, i) => at(x), X.length % 4 === 1)}</section>`).join("")}
+      ${verbes(G)}
+      ${G.map(([g, v, t, X]) => `<section class="ea-labo-g" id="labo-${g}" style="--c:${COUL_LABO[g][0]};--k:${COUL_LABO[g][1]}"><div class="ea-chap"><h2 class="ea-t ea-famille">${v}</h2><p class="ea-intro ea-compte">${insec(t)}</p></div>${mur(X, (x, i) => at(x))}</section>`).join("")}
       <div class="ea-portes ea-portes2">${D.sonora_pistes ? ligne(D.sonora_pistes + "#projets", "Mes projets enregistrés", "Retrouver mes sons et mes montages", P("couches")) : ""}${D.sonora ? ligne(D.sonora, "Sonora", "L'accueil du laboratoire", "son") : ""}${D.atlas ? ligne(D.atlas, "L'Atlas des musiques", "Pars de la musique que tu aimes", P("collecte")) : ""}</div>`;
   }
   /* Le groupe d'un outil ouvert par son adresse : pour le fil d'Ariane et l'onglet allumé. */
@@ -114,7 +120,7 @@ window.PAGES = (() => {
     return null;
   }
   const adresse = v => { const m = eleve() && v.match(new RegExp(`^seq-(${NIVX})-(\\d+)$`)); return m && D.niveaux[m[1]].sequences[+m[2] - 1] ? `cours-${m[1]}-${m[2]}` : ""; };
-  function brancher(v) { if (/^labo/.test(v)) document.querySelectorAll("#app [data-labo]").forEach(a => a.addEventListener("click", () => set("labo-dernier", a.getAttribute("href") + "|" + a.dataset.t))); }
+  function brancher(v) { if (/^labo/.test(v)) brancherVerbes(document.getElementById("app")); if (/^labo/.test(v)) document.querySelectorAll("#app [data-labo]").forEach(a => a.addEventListener("click", () => set("labo-dernier", a.getAttribute("href") + "|" + a.dataset.t))); }
 
   /* ---------- Les pages gardées telles quelles : une photo dans l'en-tête et sur les tuiles ---------- */
   function habiller(v) {
@@ -130,5 +136,5 @@ window.PAGES = (() => {
     app.querySelectorAll('[style*="espace/"]').forEach(i => { const m = i.style.backgroundImage.match(/espace\/(?:(photos|jeux)\/)?([\w-]+)\.jpg/), c = m && ((m[1] === "photos" ? window.PHOTOS : m[1] ? window.IMAGES_JEUX : window.PHOTOS_SITE) || {})[m[2]]; if (c) vus.set(c[2], c); });
     if (vus.size) app.insertAdjacentHTML("beforeend", `<details class="ea-credits"><summary>Les photos de cette page</summary><ul>${[...vus.values()].map(c => `<li>${insec(c[0])} <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a></li>`).join("")}</ul></details>`);
   }
-  return { outilDe, indexProf, vue, adresse, brancher, habiller, credits, photoDe, FICHES, LABO, ECOUTER };
+  return { outilDe, laboProf, vue, adresse, brancher, habiller, credits, photoDe, FICHES, LABO, ECOUTER };
 })();

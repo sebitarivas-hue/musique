@@ -212,7 +212,7 @@ select.juste { background: #CDEFB4; border-color: #3FA34D; } select.faux { backg
 .situer .pastille { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; border: 1px solid #111; }
 /* Mode projection (vidéoprojecteur) : le plan au centre, les commandes essentielles en haut, en gros ; le reste est masqué. */
 body.projection .intro, body.projection .parcours, body.projection .parcours-desc, body.projection .familles,
-body.projection .fiche, body.projection .galerie, body.projection #galerie, body.projection #tessitures,
+body.projection .galerie, body.projection #galerie, body.projection #tessitures,
 body.projection .melange > :not(.p-garde),
 body.projection .actions, body.projection .accueil-sonora, body.projection .cinquieme p { display: none !important; }
 body.projection .vues button:not(#m-projo) { display: none !important; }
@@ -247,3 +247,23 @@ body.projection .accueil-orchestre { display: none; }
 
 /* Le chœur, sous les quatre familles de l'orchestre : une seule bande sur toute la largeur (27/12/2026). */
 .accueil-famille:nth-child(5) { grid-column: 1 / -1; }
+/* Les modes de jeu (28/12/2026) : des blocs serrés sous le nom de l'instrument ; toucher, c'est entendre. */
+.modes { display: flex; flex-wrap: wrap; gap: 3px; background: var(--noir); border: 3px solid var(--noir); margin: 10px 0 0; }
+.modes button { flex: 1 1 auto; min-height: 44px; padding: 7px 11px 4px; border: 0; border-radius: 0; background: #fff; color: var(--noir); font: 900 1.24rem/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; cursor: pointer; }
+.modes button:hover, .modes button:focus-visible { background: #FFC400; } .modes button[aria-pressed="true"] { background: var(--acide); color: var(--noir); }
+.modes.voyelles button { font-size: 1.9rem; min-width: 52px; } .modes.voyelles button:nth-child(n + 6) { flex-basis: 40%; font-size: 1.24rem; }
+.fiche .mode-dit { background: var(--noir); color: var(--papier); margin: 0; padding: 8px 11px 9px; font-size: .95rem; line-height: 1.4; min-height: 2.8em; }
+.registres { display: flex; flex-wrap: wrap; gap: 3px; margin: 4px 0 6px; } .registres button { flex: 1 1 auto; min-height: 40px; padding: 4px 9px; border: 2px solid var(--noir); border-radius: 0; background: #fff; color: var(--noir); font: 700 .88rem "Instrument Sans", Arial, sans-serif; } .registres button:hover { background: var(--acide); }
+.jeux-direct { flex: 1 1 100%; width: 100%; display: grid; gap: 3px; background: var(--noir); border: 3px solid var(--noir); margin: 8px 0; box-sizing: border-box; }
+.jd { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 3px; } .jd > i { font-style: normal; display: flex; align-items: center; background: var(--c); color: var(--noir); padding: 5px 9px 2px; font: 900 1.2rem/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; font-style: normal; }
+.jd > span { display: flex; flex-wrap: wrap; gap: 3px; } .melange .jd button { flex: 1 1 auto; margin: 0; min-height: 40px; padding: 5px 9px 3px; border: 0; border-radius: 0; background: #fff; color: var(--noir); font: 700 .92rem "Instrument Sans", Arial, sans-serif; } .melange .jd button:hover, .melange .jd button:focus-visible { background: #FFC400; } .melange .jd button[aria-pressed="true"] { background: var(--noir); color: var(--acide); }
+.jd.dedans > i::after { content: "✓"; margin-left: auto; }
+@media (max-width: 520px) { .jd { grid-template-columns: 1fr; } .jd > i { font-style: normal; padding: 6px 9px 3px; } }
+/* En projection : le plan, et à côté l'instrument choisi avec ses modes de jeu, en gros. */
+body.projection.avec-fiche .cadre { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 16px; } body.projection:not(.avec-fiche) .fiche { display: none; }
+body.projection .fiche dl, body.projection .fiche .savoir, body.projection .fiche .pierre, body.projection .fiche .legende { display: none; } body.projection .modes button { font-size: 1.7rem; min-height: 54px; } body.projection .mode-dit { font-size: 1.15rem; }
+@media (max-width: 900px) { body.projection.avec-fiche .cadre { grid-template-columns: minmax(0, 1fr); } }
+/* Projection : l'instrument d'abord, le mélange ensuite, sans la photo d'en-tête. */
+body.projection .o-photo { display: none !important; } body.projection #explorer .cadre { order: -3; } body.projection #t-explorer { display: none; }
+/* Sur ordinateur (28/12/2026, « beaucoup trop grand ») : le titre et les familles tiennent en une bande, l'instrument arrive tout de suite. */
+@media (min-width: 1000px) { .intro h1, .ea-o .intro h1 { font-size: 40px !important; margin: 8px 0 4px; } }

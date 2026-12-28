@@ -360,7 +360,7 @@ function rock() {
     lignes: [
       { nom: "Batterie", instrument: "batt:rouille", volume: 1, mesures: batterie },
       { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.441, mesures: basse, role: "basse" },
-      { nom: "Guitare rythmique", instrument: "ech:guitare-noire", volume: 0.123, pan: -0.35, effets: { satur: { gain: 12, melange: 0.9 }, reverb: { duree: 1.2, melange: 0.14 } }, mesures: riff, role: "accords" },
+      { nom: "Guitare rythmique", instrument: "ech:guitare-noire", volume: 0.123, pan: -0.35, effets: { satur: { gain: 12, melange: 0.9 }, reverb: { duree: 1.2, melange: 0.2 } }, mesures: riff, role: "accords" },
       { nom: "Guitare solo", instrument: "ech:guitare-verte", volume: 0.241, pan: 0.3, effets: { satur: { gain: 8, melange: 0.8 }, echo: { temps: 0.357, retour: 0.25, melange: 0.18 } }, mesures: mel, role: "melodie" },
     ],
   };
@@ -552,13 +552,13 @@ function trap() {
       { nom: "Batterie", instrument: "batt:tr808", volume: 1, mesures: batterie },
       { nom: "Basse 808", instrument: "syn:basse808", volume: 0.149, mesures: basse, role: "basse" },
       { nom: "Nappe", instrument: "syn:nappe", volume: 0.174, mesures: nappe, role: "accords" },
-      { nom: "Célesta", instrument: "ech:celesta", volume: 0.281, effets: { echo: { temps: 0.321, retour: 0.35, melange: 0.25 }, reverb: { duree: 2.5, melange: 0.2 } }, mesures: cloches, role: "melodie" },
+      { nom: "Célesta", instrument: "ech:celesta", volume: 0.281, effets: { echo: { temps: 0.321, retour: 0.35, melange: 0.25 }, reverb: { duree: 2.5, melange: 0.28 } }, mesures: cloches, role: "melodie" },
     ],
   };
 }
 
 // La salle de chaque ligne (« un peu de réverb aussi », Sébastien, 28/12/2026) : la mélodie respire, les accords restent un peu derrière, la batterie garde son attaque et la basse reste sèche, au centre.
-const SALLE = { melodie: { duree: 1.8, aigus: 5200, melange: 0.2 }, accords: { duree: 1.5, aigus: 4600, melange: 0.15 }, batterie: { duree: 0.8, aigus: 5000, melange: 0.07 } };
+const SALLE = { melodie: { duree: 1.8, aigus: 5200, melange: 0.28 }, accords: { duree: 1.5, aigus: 4600, melange: 0.21 }, batterie: { duree: 0.8, aigus: 5000, melange: 0.11 } };
 function avecSalle(l) { const s = l.role === "basse" ? null : SALLE[l.role || "batterie"]; return s && !(l.effets && l.effets.reverb) ? { ...l, effets: { ...(l.effets || {}), reverb: { ...s } } } : l; }
 export const MORCEAUX = [lofi(), house(), boombap(), bossa(), funk(), ballade(), rock(), blues(), swingJazz(), reggae(), afrobeat(), trap()].map(m => { m.lignes = m.lignes.map(avecSalle); return Object.freeze(m); });
 export const morceauDe = id => MORCEAUX.find(m => m.id === id) || null;

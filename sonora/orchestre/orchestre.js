@@ -1,21 +1,22 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=1f34a3eec0";
-import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=1f34a3eec0";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=1f34a3eec0";
-import { EXEMPLES } from "./exemples.js?v=1f34a3eec0";
-import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=1f34a3eec0";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=1f34a3eec0";
-import { CADENCES, voicerCadence } from "./cadences.js?v=1f34a3eec0";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=1f34a3eec0";
-import { monterTimbres } from "./timbres.js?v=1f34a3eec0";
-import { monterFugue } from "./fugue.js?v=1f34a3eec0";
-import { monterBritten } from "./britten.js?v=1f34a3eec0";
-import { monterVariations } from "./variations.js?v=1f34a3eec0";
-import { svgIcone, dessin } from "./icones.js?v=1f34a3eec0";
-import { PHOTOS } from "./photos.js?v=1f34a3eec0";
-import { FICHES } from "./fiches.js?v=1f34a3eec0";
-import { lignesSituer } from "./registres.js?v=1f34a3eec0";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=f2069a78af";
+import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=f2069a78af";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=f2069a78af";
+import { EXEMPLES } from "./exemples.js?v=f2069a78af";
+import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=f2069a78af";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=f2069a78af";
+import { CADENCES, voicerCadence } from "./cadences.js?v=f2069a78af";
+import { message, arreter, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=f2069a78af";
+import { monterTimbres } from "./timbres.js?v=f2069a78af";
+import { monterFugue } from "./fugue.js?v=f2069a78af";
+import { monterBritten } from "./britten.js?v=f2069a78af";
+import { monterVariations } from "./variations.js?v=f2069a78af";
+import { svgIcone, dessin } from "./icones.js?v=f2069a78af";
+import { PHOTOS } from "./photos.js?v=f2069a78af";
+import { FICHES } from "./fiches.js?v=f2069a78af";
+import { modesDe, jeuDe, enveloppe, VOYELLES, banqueVoyelle } from "./modes.js?v=f2069a78af";
+import { lignesSituer } from "./registres.js?v=f2069a78af";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -27,7 +28,7 @@ function visuel(id, t, titre) {
   return '<img class="photo" src="photos/' + p.f + '" width="' + Math.round(p.w * k) + '" height="' + Math.round(p.h * k) + '" alt="' + esc(titre || "") + '">';
 }
 function imageSvg(id) { const p = PHOTOS[id], k = 100 / Math.max(p.w, p.h), w = p.w * k, h = p.h * k; return '<image class="photo-svg" href="photos/' + p.f + '" x="' + (50 - w / 2).toFixed(1) + '" y="' + (50 - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
-const etat = { melange: [], accord: "do", roul: false, cascadeType: "harmonie", boucleMode: "cadence", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" }, voix: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", forme: "alterne", couleur: "neutre", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
+const etat = { modes: {}, melange: [], accord: "do", roul: false, cascadeType: "harmonie", boucleMode: "cadence", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" }, voix: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", forme: "alterne", couleur: "neutre", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
 // ---------------------------------------------------------------- le plan
 // Les dessins d'une section, posés en grille polaire dans son secteur, debout, la tête vers l'extérieur (les musiciens font face au chef).
 function iconesDuSecteur(i) {
@@ -105,12 +106,13 @@ function articulationDe(i, dureeBase) { return articulationJeu(reglage(i).jeu, d
 function versionJeu(i) {
   if (!i) return null;
   const jeu = reglage(i).jeu;
+  if (i.fam === "voix" && /^v-/.test(jeu)) return { ...i, banque: banqueVoyelle(i.banque, jeu.slice(2)) };
   if (SANS_BANQUE.includes(jeu) || !CORDES_FROTTEES.includes(i.id)) return jouables(i) ? i : null;
   const t = (JEUX[jeu] || {})[i.id];
   return t ? { ...i, banque: t.banque, echant: t.echant } : null;
 }
-const NOM_JEU = { arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", staccatissimo: " en staccatissimo", legato: " en legato", portato: " en portato", tenuto: " tenu", marc: " en marcato", battu: " en battuto", sourdine: " avec sourdines (imitation par filtre)", sulpont: " sul ponticello (imitation par filtre)" };
-const MANQUE_JEU = { arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", staccatissimo: " sans staccatissimo", legato: "", portato: "", tenuto: "", marc: " sans marcato", battu: " sans battuto", sourdine: "", sulpont: "" };
+const NOM_JEU = { "v-a": " sur « a »", "v-e": " sur « é »", "v-i": " sur « i »", "v-o": " sur « o »", "v-u": " sur « ou »", arco: "", pizz: " en pizzicato", trem: " en trémolo", col: " col legno", hrm: " en harmoniques", stacc: " en staccato", staccatissimo: " en staccatissimo", legato: " en legato", portato: " en portato", tenuto: " tenu", marc: " en marcato", battu: " en battuto", sourdine: " avec sourdines (imitation par filtre)", sulpont: " sul ponticello (imitation par filtre)" };
+const MANQUE_JEU = { "v-a": "", "v-e": "", "v-i": "", "v-o": "", "v-u": "", arco: " sans enregistrement", pizz: " sans pizzicato", trem: " sans trémolo", col: " sans col legno", hrm: " sans harmoniques", stacc: " sans staccato", staccatissimo: " sans staccatissimo", legato: "", portato: "", tenuto: "", marc: " sans marcato", battu: " sans battuto", sourdine: "", sulpont: "" };
 function jouable(i) { const v = versionJeu(i); return !!(v && jouables(v)); }
 function accordDeLaSelection() {   // les instruments choisis, du grave à l'aigu : chacun joue une note de l'accord choisi, jamais à l'unisson d'un autre
   return voicerAccord(INSTRUMENTS.filter(i => etat.melange.indexOf(i.id) >= 0 && jouable(i)).map(versionJeu), undefined, ACCORDS[etat.accord], null, DISPOSITIONS[etat.disposition], decalDe(etat.couleur));
@@ -121,21 +123,20 @@ function majMelange() {
   if (muets.length) bouts.push(muets.length + MANQUE_JEU[reglageDuId(muets[0]).jeu] + ", ignorée" + (muets.length > 1 ? "s" : ""));
   if (sansHauteur.length) bouts.push(sansHauteur.length + " sans hauteur précise (percussion) : elles jouent avec l'accord");
   $("m-etat").textContent = n ? n + (n > 1 ? " sections choisies" : " section choisie") + (bouts.length ? " (" + bouts.join(" ; ") + ")" : "") + "." : "Aucune section choisie.";
+  document.querySelectorAll("#jeux-direct .jd").forEach(d => d.classList.toggle("dedans", etat.melange.some(id => parId(id).fam === d.dataset.fam)));
   document.querySelectorAll(".sect").forEach(g => g.classList.toggle("dans-melange", etat.melange.indexOf(g.dataset.id) >= 0));
   document.querySelectorAll(".sect").forEach(g => g.setAttribute("aria-pressed", String(etat.melange.indexOf(g.dataset.id) >= 0)));
   miseAJourBoucle();
 }
 // Les événements d'une percussion sans hauteur sur une durée : un roulement (enregistré ou reconstitué) si l'option est active, sinon des frappes.
 function piste_percu(i, debuts, duree) { return pisteRoulement(i, debuts, duree, etat.roul); }
-// Le roulement d'un instrument seul, depuis sa fiche : 2,6 s, avec la frappe finale pour la caisse claire ; les timbales roulent sur une note de leur zone.
-async function roulementSeul(inst, z) {
-  arreterBoucleEcoute();
-  const j = debut(), duree = 3.8, pistes = [];
-  if (z) pistes.push(rendreMelodie(inst, roulement(0, 2.6, Math.round((z[0] + z[1]) / 2)), duree, j));
-  else { const sauve = etat.roul; etat.roul = true; const r = piste_percu(inst, [0], 2.6); etat.roul = sauve; if (r) pistes.push(rendreMelodie(r.inst, r.ev, duree, j)); const f = frappeFinale(inst, 2.6); if (f) pistes.push(rendreMelodie(f.inst, f.ev, duree, j)); }
-  message("chargement du roulement…");
-  const lr = await Promise.all(pistes); if (perimee(j)) return;
-  lire([{ buf: sommer(lr, duree) }], () => message("prêt")); message("roulement de " + inst.nom.toLowerCase());
+// Un mode de jeu de la fiche : la démonstration du mode (notes absent), ou les notes demandées dans ce mode.
+async function jouerMode(inst, mode, notes, pas) {
+  arreterBoucleEcoute(); const j = debut(), J = jeuDe(inst, mode, notes, pas); message("chargement de " + inst.nom.toLowerCase() + "…");
+  const L = await Promise.all(J.pistes.map(p => rendreMelodie(p.inst, p.ev, J.duree, j).then(lr => p.env && lr ? enveloppe(lr, p.env, lr[0].length / J.duree, Math.max(...p.ev.map(e => e.t + e.duree))) : lr).then(lr => p.filtre ? filtrerLr(lr, p.filtre) : lr)));
+  if (perimee(j)) return; if (L.every(x => !x)) { message("les sons ne sont pas disponibles ici"); return; }
+  lire([{ buf: sommer(L, J.duree) }], () => message("prêt"));
+  const n = J.notes; message((!n.length ? inst.nom.toLowerCase() + ", " : n.length === 1 ? nomNote(n[0]) + ", " : "gamme : " + nomNote(Math.min(...n)) + " à " + nomNote(Math.max(...n)) + ", ") + mode.nom.toLowerCase());
 }
 // Le motif effectif : un crescendo ou un decrescendo n'existe que sur des attaques répétées, donc sur une note tenue on prend la pulsation.
 // Le filtre d'une section : la sourdine vaut pour tous les instruments (cordes et cuivres), le sul ponticello seulement pour les cordes à archet.
@@ -206,7 +207,7 @@ const JEUX_PAR_FAMILLE = {
   bois: ["arco", "stacc", "staccatissimo", "marc", "portato", "legato", "tenuto"],
   cuivres: ["arco", "sourdine", "stacc", "staccatissimo", "marc", "portato", "legato", "tenuto"],
   percussions: ["arco"],
-  voix: ["arco", "stacc", "marc", "portato", "legato", "tenuto"],
+  voix: ["arco", ...VOYELLES.map(v => "v-" + v[0]), "stacc", "marc", "portato", "legato", "tenuto"],
 };
 const NORMAL_PAR_FAMILLE = { cordes: "arco", bois: "arco", cuivres: "arco", percussions: "arco", voix: "arco" };
 function setTous(prop, valeur) {
@@ -217,11 +218,19 @@ function setTous(prop, valeur) {
   }
   syncFamilles(); majMelange();
 }
+const JEUX_DIRECTS = {   // [jeu, étiquette, réservé à l'enseignant]
+  cordes: [["arco", "Archet"], ["pizz", "Pizzicato"], ["trem", "Trémolo"], ["stacc", "Staccato"], ["marc", "Marcato"], ["hrm", "Harmoniques"], ["col", "Col legno"], ["legato", "Lié"], ["portato", "Portato", 1], ["tenuto", "Tenuto", 1], ["staccatissimo", "Staccatissimo", 1], ["battu", "Battuto", 1], ["sourdine", "Sourdine imitée", 1], ["sulpont", "Sul ponticello imité", 1]],
+  bois: [["arco", "Tenu"], ["legato", "Lié"], ["stacc", "Piqué"], ["marc", "Accentué"], ["portato", "Portato", 1], ["staccatissimo", "Staccatissimo", 1]],
+  cuivres: [["arco", "Tenu"], ["legato", "Lié"], ["stacc", "Piqué"], ["marc", "Accentué"], ["sourdine", "Sourdine imitée"], ["portato", "Portato", 1], ["staccatissimo", "Staccatissimo", 1]],
+  percussions: [["coup", "Coups"], ["roul", "Roulements"]],
+  voix: [...VOYELLES.map(([v, n]) => ["v-" + v, n]), ["stacc", "Piqué"]],
+};
 function setJeu(jeu) { setTous("jeu", jeu); }
 // Affiche les réglages de chaque famille ; les commandes générales affichent la valeur commune, ou rien si les familles diffèrent.
 function syncFamilles() {
-  for (const f of FAMILLES_EXPR) for (const prop of ["jeu", "nuance", "motif"]) { const el = document.getElementById("f-" + prop + "-" + f); if (el) el.value = etat.fam[f][prop]; }
-  for (const [prop, id] of [["jeu", "m-jeu"], ["nuance", "m-nuance"], ["motif", "m-motif"]]) {
+  document.querySelectorAll("#jeux-direct .jd").forEach(d => { const f = d.dataset.fam, v = f === "percussions" ? (etat.roul ? "roul" : "coup") : f === "voix" && etat.fam.voix.jeu === "arco" ? "v-a" : etat.fam[f].jeu; d.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.jeuFam === v))); });
+  for (const f of FAMILLES_EXPR) for (const prop of ["nuance", "motif"]) { const el = document.getElementById("f-" + prop + "-" + f); if (el) el.value = etat.fam[f][prop]; }
+  for (const [prop, id] of [["nuance", "m-nuance"], ["motif", "m-motif"]]) {
     const el = $(id); if (!el) continue;
     const vals = FAMILLES_EXPR.map(f => etat.fam[f][prop]);
     el.value = prop === "jeu" && etat.jeuGlobal ? etat.jeuGlobal : (vals.every(v => v === vals[0]) ? vals[0] : "");
@@ -330,7 +339,7 @@ function niveauDesControles() {
 function on(id, ev, fn) { const el = document.getElementById(id); if (el) el[ev] = fn; }
 // Le mode projection : le plan et les commandes essentielles, en gros, pour le vidéoprojecteur. S'active aussi avec ?projection dans l'adresse.
 function modeProjection(on) {
-  document.body.classList.toggle("projection", on);
+  document.body.classList.toggle("projection", on); if (on) vue("plan");
   const reglages = document.querySelector(".reglages"); if (reglages) reglages.open = !on;   // en projection, les réglages sont repliés ; ils restent à un clic
   const b = $("m-projo"); if (b) { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Quitter le mode projection" : "Mode projection"; }
   try { const u = new URL(location.href); if (on) u.searchParams.set("projection", "1"); else u.searchParams.delete("projection"); history.replaceState(history.state, "", u); } catch (e) {}
@@ -340,25 +349,23 @@ function brancherMelange() {
   if ($("m-projo")) $("m-projo").onclick = () => modeProjection(!document.body.classList.contains("projection"));
   if (/[?&]projection(=|&|$)/.test(location.search)) modeProjection(true);
   // Le tableau par famille : chaque réglage garde sa famille, et prévient la boucle.
-  const optsJeu = $("m-jeu") ? $("m-jeu").innerHTML : "";
   const optsNuance = Object.values(NUANCES).map(n => '<option value="' + n.id + '">' + esc(n.nom) + "</option>").join("");
   const optsMotif = Object.values(MOTIFS).map(m => '<option value="' + m.id + '">' + esc(m.nom) + "</option>").join("");
-  // Les jeux de chaque famille : seules les cordes frottent avec un archet. Les bois soufflent, les cuivres font vibrer les lèvres.
-  const JEUX_FAMILLE = {
-    bois: [["arco", "normal (souffle)"], ["stacc", "staccato"], ["staccatissimo", "staccatissimo"], ["marc", "marcato"], ["portato", "portato"], ["legato", "legato"], ["tenuto", "tenuto"]],
-    cuivres: [["arco", "normal (lèvres)"], ["sourdine", "avec sourdine (imitation)"], ["stacc", "staccato"], ["staccatissimo", "staccatissimo"], ["marc", "marcato"], ["portato", "portato"], ["legato", "legato"], ["tenuto", "tenuto"]],
-  };
+  // Les jeux de chaque famille, en boutons : les cordes ont l'archet, les vents la langue et le souffle, les percussions les roulements, le chœur ses voyelles.
+  $("jeux-direct").innerHTML = FAMILLES_EXPR.map(f => '<div class="jd" data-fam="' + f + '" style="--c:' + FAMILLES[f].couleur + '"><i>' + esc(FAMILLES[f].court) + '</i><span role="group" aria-label="Jeu : ' + esc(FAMILLES[f].nom.toLowerCase()) + '">' + JEUX_DIRECTS[f].filter(x => PROF || !x[2]).map(x => '<button type="button" data-jeu-fam="' + x[0] + '">' + x[1] + "</button>").join("") + "</span></div>").join("");
+  $("jeux-direct").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return; const f = b.closest(".jd").dataset.fam, v = b.dataset.jeuFam;
+    if (f === "percussions") etat.roul = v === "roul"; else { etat.fam[f].jeu = v; etat.jeuGlobal = null; }
+    syncFamilles(); majMelange(); if (!boucle.actif && etat.melange.some(id => parId(id).fam === f)) jouerMelange();
+  });
   for (const f of FAMILLES_EXPR) {
-    const jeu = $("f-jeu-" + f), nu = $("f-nuance-" + f), mo = $("f-motif-" + f);
-    if (jeu && JEUX_FAMILLE[f]) jeu.innerHTML = JEUX_FAMILLE[f].map(([v, t]) => '<option value="' + v + '">' + esc(t) + "</option>").join("");
-    if (jeu && !JEUX_FAMILLE[f]) jeu.innerHTML = optsJeu;
-    if (jeu) { jeu.addEventListener("change", e => { etat.fam[f].jeu = e.target.value; etat.jeuGlobal = null; syncFamilles(); majMelange(); }); }
+    const nu = $("f-nuance-" + f), mo = $("f-motif-" + f);
     if (nu) { nu.innerHTML = optsNuance; nu.addEventListener("change", e => { etat.fam[f].nuance = e.target.value; syncFamilles(); majMelange(); }); }
     if (mo) { mo.innerHTML = optsMotif; mo.addEventListener("change", e => { etat.fam[f].motif = e.target.value; syncFamilles(); majMelange(); }); }
   }
   syncFamilles();
   // Les commandes qui changent le rendu préviennent la boucle (sans rien arrêter).
-  ["m-accord", "m-disp", "m-forme", "m-couleur", "m-nuance", "m-motif", "m-tenue", "m-tempo", "m-cascade", "m-cascade-type", "m-cadence", "m-jeu"].forEach(id => { const el = $(id); if (el) { el.addEventListener("change", miseAJourBoucle); el.addEventListener("input", miseAJourBoucle); } });
+  ["m-accord", "m-disp", "m-forme", "m-couleur", "m-nuance", "m-motif", "m-tenue", "m-tempo", "m-cascade", "m-cascade-type", "m-cadence"].forEach(id => { const el = $(id); if (el) { el.addEventListener("change", miseAJourBoucle); el.addEventListener("input", miseAJourBoucle); } });
   $("m-cadence-jouer").onclick = jouerCadence;
   if ($("m-cinquieme")) $("m-cinquieme").onclick = jouerCinquieme;
   $("m-cadence").innerHTML = CADENCES.filter(c => PROF || !c.prof).map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
@@ -384,8 +391,6 @@ function brancherMelange() {
   majTenues();
   on("m-cascade", "onchange", e => { etat.cascade = e.target.checked; });
   on("m-cascade-type", "onchange", e => { etat.cascadeType = e.target.value; majMelange(); });
-  $("m-jeu").onchange = e => setJeu(e.target.value);
-  $("m-roul").onclick = () => { etat.roul = !etat.roul; $("m-roul").setAttribute("aria-pressed", String(etat.roul)); miseAJourBoucle(); };
   // La boucle : lancer ou arrêter (le geste de l'utilisateur ouvre le son).
   if ($("m-boucle")) $("m-boucle").onclick = () => basculerBoucle("cadence");
   if ($("m-boucle-accord")) $("m-boucle-accord").onclick = () => basculerBoucle("accord");
@@ -420,8 +425,6 @@ function registresDe(inst) { const z = jouables(inst); if (!z) return null; cons
 function sectionsFiche(inst, z) {
   const d = FICHES[inst.id] || {}; let h = "";
   if (d.histoire || d.accord || d.plus) h += '<div class="savoir">' + (d.histoire ? "<p>" + esc(d.histoire) + "</p>" : "") + (d.accord ? '<p><span class="etq">Accord</span> ' + esc(d.accord) + "</p>" : "") + (d.plus ? '<p><span class="etq">À noter</span> ' + esc(d.plus) + "</p>" : "") + "</div>";
-  if (z) { const r = registresDe(inst); h += '<div class="rubrique"><span class="etq">Les registres</span><div class="rangee"><button type="button" data-reg="0">Grave ' + nomNote(r[0]) + '</button><button type="button" data-reg="1">Médium ' + nomNote(r[1]) + '</button><button type="button" data-reg="2">Aigu ' + nomNote(r[2]) + '</button><button type="button" data-reg="3">Les trois</button></div></div>'; }
-  if (d.jeux && d.jeux.length) h += '<div class="rubrique"><span class="etq">Les modes de jeu</span><div class="rangee">' + d.jeux.map((j, k) => '<button type="button" data-jeu="' + k + '">' + esc(j.nom) + "</button>").join("") + "</div></div>";
   if (d.pierre) h += '<p class="pierre"><span class="etq">Pierre et le loup</span> ' + esc(d.pierre.replace(/^Dans Pierre et le loup, /, "").replace(/^./, c => c.toUpperCase())) + "</p>";
   const i = INSTRUMENTS.indexOf(inst), av = INSTRUMENTS[(i + INSTRUMENTS.length - 1) % INSTRUMENTS.length], ap = INSTRUMENTS[(i + 1) % INSTRUMENTS.length];
   return h + '<div class="nav-instr"><button type="button" data-aller="' + av.id + '">&#8249; ' + esc(av.nom) + '</button><button type="button" data-aller="' + ap.id + '">' + esc(ap.nom) + " &#8250;</button></div>";
@@ -429,13 +432,11 @@ function sectionsFiche(inst, z) {
 function brancherSections(inst, z) {
   const d = FICHES[inst.id] || {}, el = $("fiche");
   el.querySelectorAll("[data-aller]").forEach(b => { b.onclick = () => choisir(b.dataset.aller, false); });
-  if (!z) return;
-  el.querySelectorAll("[data-reg]").forEach(b => { b.onclick = () => { const r = registresDe(inst), k = +b.dataset.reg; if (k === 3) jouer(inst, r, 1.0); else jouer(inst, [r[k]]); }; });
-  el.querySelectorAll("[data-jeu]").forEach(b => { b.onclick = () => { const j = d.jeux[+b.dataset.jeu], pseudo = { banque: j.b, tess: inst.tess, echant: j.z, nom: inst.nom + ", " + j.nom.toLowerCase() }; if (/stacc|piz/.test(j.b)) jouer(pseudo, gamme(pseudo), 0.35); else jouer(pseudo, [registresDe(inst)[1]]); }; });
 }
 
 function fiche() {
   const el = $("fiche"), inst = parId(etat.choix);
+  document.body.classList.toggle("avec-fiche", !!inst);
   if (!inst) {
     const rep = { cordes: "violons1", bois: "hautbois", cuivres: "trompettes", percussions: "timbales", voix: "sopranos" };
     el.innerHTML = "<h3>Quel instrument ?</h3><p>Touche un instrument sur le plan, ou une barre dans les tessitures. Les quatre familles de l'orchestre, et le chœur :</p>"
@@ -444,27 +445,33 @@ function fiche() {
     return;
   }
   const f = FAMILLES[inst.fam], z = jouables(inst), effectif = inst.effectif + (/timbal/.test(inst.effectif) ? "" : inst.effectif === "1" ? " musicien" : inst.fam === "voix" ? " choristes" : " musiciens");
-  let h = '<div class="fiche-tete" style="--c:' + f.couleur + ";--p:" + f.pale + '"><div class="grand-icone">' + visuel(inst.id, 148, inst.nom) + '</div><div><span class="fam" style="--c:' + f.couleur + '">' + esc(f.court.toUpperCase()) + "</span><h3>" + esc(inst.nom) + '</h3><p class="effectif">' + (inst.fam === "voix" ? "Dans un grand chœur : " : "Dans un grand orchestre : ") + esc(effectif) + "</p></div></div><p>" + esc(inst.texte) + "</p><dl><dt>Le son naît par</dt><dd>" + esc(inst.mode) + "</dd><dt>Tessiture</dt><dd>" + (inst.tess ? nomNote(inst.tess[0]) + " à " + nomNote(inst.tess[1]) : "sans hauteur précise") + "</dd><dt>Sur le plan</dt><dd>" + ["au premier rang, devant le chef", "au deuxième rang", "au troisième rang", "tout au fond", "sur le bord extérieur, avec les petites percussions", "derrière l'orchestre, debout sur des gradins"][inst.rang] + "</dd></dl>";
+  const coup = inst.coup, M = modesDe(inst), actuel = () => M.find(m => m.id === etat.modes[inst.id]) || M[0], ID = { coup: "coup", blocs: "coups", roul: "roul-fiche" };
+  let h = '<div class="fiche-tete" style="--c:' + f.couleur + ";--p:" + f.pale + '"><div class="grand-icone">' + visuel(inst.id, 148, inst.nom) + '</div><div><span class="fam" style="--c:' + f.couleur + '">' + esc(f.court.toUpperCase()) + "</span><h3>" + esc(inst.nom) + '</h3><p class="effectif">' + (inst.fam === "voix" ? "Dans un grand chœur : " : "Dans un grand orchestre : ") + esc(effectif) + "</p></div></div>";
+  // Les modes de jeu, tout de suite sous le nom : toucher, c'est entendre ; le mode reste choisi pour le clavier.
+  if (z || coup) h += '<div class="modes' + (inst.fam === "voix" ? " voyelles" : "") + '" role="group" aria-label="Les modes de jeu">' + M.map(m => '<button type="button" data-mode="' + m.id + '"' + (ID[m.id] ? ' id="' + ID[m.id] + '"' : "") + ' aria-pressed="false">' + esc(m.nom) + "</button>").join("") + '</div><p class="mode-dit" id="mode-dit"></p>';
+  if (inst.tess) h += '<div style="--c:' + f.couleur + '">' + clavier(inst) + "</div>";
+  if (z) h += '<div class="registres" role="group" aria-label="Les registres">' + ["Grave", "Médium", "Aigu", "Les trois"].map((t, k) => '<button type="button" data-reg="' + k + '">' + t + "</button>").join("") + '<button type="button" id="gamme">Gamme</button><button type="button" id="stop" aria-label="Arrêter le son">Stop</button></div><p class="legende">Le mode choisi vaut aussi pour le clavier. Les touches grisées sont dans la tessiture, mais hors de la zone enregistrée.</p>';
+  else if (coup) h += '<div class="registres"><button type="button" id="stop" aria-label="Arrêter le son">Stop</button></div>';
+  h += '<p>' + esc(inst.texte) + "</p><dl><dt>Le son naît par</dt><dd>" + esc(inst.mode) + "</dd><dt>Tessiture</dt><dd>" + (inst.tess ? nomNote(inst.tess[0]) + " à " + nomNote(inst.tess[1]) : "sans hauteur précise") + "</dd><dt>Sur le plan</dt><dd>" + ["au premier rang, devant le chef", "au deuxième rang", "au troisième rang", "tout au fond", "sur le bord extérieur, avec les petites percussions", "derrière l'orchestre, debout sur des gradins"][inst.rang] + "</dd></dl>";
   h += sectionsFiche(inst, z);
-  if (inst.tess) h += '<div style="--c:' + f.couleur + '">' + clavier(inst) + '</div><p class="legende">' + (z ? "Les touches actives font entendre l'instrument ; les touches grisées sont dans sa tessiture, mais hors de la zone enregistrée." : "") + "</p>";
-  const coup = inst.coup;   // une percussion sans hauteur, enregistrée : un coup, ou la suite des blocs
-  const roulable = !!(ROULEMENTS[inst.id] || ROULEMENTS_RECONSTITUES.includes(inst.id)), bRoul = roulable ? '<button type="button" id="roul-fiche">Écouter un roulement</button>' : "";
-  h += '<div class="actions-fiche">' + (z ? '<button type="button" class="principal" id="gamme">Écouter une gamme</button>' + bRoul + '<button type="button" id="stop">Arrêter</button>' : coup ? '<button type="button" class="principal" id="coup">Écouter un coup</button>' + (coup.notes ? '<button type="button" id="coups">Écouter les quatre blocs</button>' : "") + bRoul + '<button type="button" id="stop">Arrêter</button>' : "") + "</div>";
   if (!z && !coup) h += '<p class="sans-son" style="--c:' + f.couleur + '">Pas d\'enregistrement de cet instrument dans la banque du site : on ne le fait pas entendre ici plutôt que d\'imiter son timbre.</p>';
   el.innerHTML = h; brancherSections(inst, z);
-  if (roulable) $("roul-fiche").onclick = () => roulementSeul(inst, z);
-  if (coup) { const pseudo = { banque: coup.banque, nom: inst.nom, duree: coup.duree }; $("coup").onclick = () => jouer(pseudo, [60]); $("stop").onclick = () => { arreter(); message("prêt"); };
-    if (coup.notes) $("coups").onclick = () => jouer(pseudo, coup.notes, 0.3); return; }
+  const marqueMode = () => { const m = actuel(); el.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m.id))); if ($("mode-dit")) $("mode-dit").textContent = m.dit + (m.imite ? " Ici, cette technique est imitée : la banque n'en a pas d'enregistrement." : m.roul === "refait" ? " Ici, le roulement est fait de vrais coups enregistrés, rapprochés." : ""); };
+  if (z || coup) marqueMode();
+  el.querySelectorAll("[data-mode]").forEach(b => { b.onclick = () => { etat.modes[inst.id] = b.dataset.mode; marqueMode(); jouerMode(inst, actuel()); }; });
+  if ($("stop")) $("stop").onclick = () => { arreter(); message("prêt"); };
   if (!z) return;
-  $("gamme").onclick = () => jouer(inst, gamme(inst), 0.5); $("stop").onclick = () => { arreter(); message("prêt"); };
+  const enNotes = (n, pas) => { const m = actuel(); return jouerMode(inst, ["gliss", "volee", "arpege", "voyelles"].includes(m.demo) ? M[0] : m, n, pas); };   // une note seule n'est pas un glissando
+  el.querySelectorAll("[data-reg]").forEach(b => { b.onclick = () => { const r = registresDe(inst), k = +b.dataset.reg; enNotes(k === 3 ? r : [r[k]], 1); }; });
+  $("gamme").onclick = () => enNotes(gamme(inst), 0.5);
   const cl = $("clavier"); etat.note = gamme(inst)[0];
   const surligner = () => { cl.querySelectorAll(".touche").forEach(t => { t.removeAttribute("stroke-dasharray"); if (t.classList.contains("noire")) t.removeAttribute("stroke"); else t.setAttribute("stroke-width", "1"); }); const t = cl.querySelector('[data-m="' + etat.note + '"]'); if (t) { t.setAttribute("stroke", "#D6FF00"); t.setAttribute("stroke-width", "4"); t.setAttribute("stroke-dasharray", "none"); t.parentNode.appendChild(t); } };
   surligner();
-  cl.addEventListener("click", e => { const t = e.target.closest(".touche"); if (!t || t.classList.contains("dehors")) return; etat.note = +t.dataset.m; surligner(); jouer(inst, [etat.note]); });
+  cl.addEventListener("click", e => { const t = e.target.closest(".touche"); if (!t || t.classList.contains("dehors")) return; etat.note = +t.dataset.m; surligner(); enNotes([etat.note]); });
   cl.addEventListener("keydown", e => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     if (d) { e.preventDefault(); etat.note = Math.max(z[0], Math.min(z[1], etat.note + d)); surligner(); message(nomNote(etat.note)); }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jouer(inst, [etat.note]); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enNotes([etat.note]); }
   });
 }
 
@@ -515,7 +522,7 @@ function demarrer() {
   $("explorer").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".sect, .tess-ligne")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
   brancherMelange(); majMelange();
   $("v-plan").onclick = () => vue("plan"); $("v-gal").onclick = () => vue("gal"); $("v-tess").onclick = () => vue("tess");
-  vue("gal");   // on arrive sur les instruments (la galerie) ; le plan, avec sa consigne, sert à les faire jouer ensemble
+  vue(document.body.classList.contains("projection") ? "plan" : "gal");   // on arrive sur les instruments (la galerie) ; le plan, avec sa consigne, sert à les faire jouer ensemble
   const id = decodeURIComponent((location.hash || "").slice(1)); choisir(parId(id) ? id : null, false); espace(["timbres", "fugue", "britten", "variations"].indexOf(id) >= 0 ? id : "explorer");
   window.addEventListener("hashchange", () => { const h = decodeURIComponent((location.hash || "").slice(1)); if (h === "") espace("explorer"); else if (["timbres", "fugue", "britten", "variations"].indexOf(h) >= 0) espace(h); else if (parId(h)) { espace("explorer"); if (h !== etat.choix) choisir(h, false); } });
   document.addEventListener("click", e => { const a = e.target.closest("[data-voir]"); if (a) { e.preventDefault(); espace("explorer"); choisir(a.dataset.voir, true); } });

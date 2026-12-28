@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONORA Orchestre, version enseignant</title>
 <meta name="robots" content="noindex"><meta name="description" content="Version enseignant : toutes les écritures (nuances, motifs, grappes, cadences avancées). Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
-<link rel="stylesheet" href="../studio/studio.css?v=1f34a3eec0">
-<link rel="stylesheet" href="orchestre.css?v=1f34a3eec0">
+<link rel="stylesheet" href="../studio/studio.css?v=f2069a78af">
+<link rel="stylesheet" href="orchestre.css?v=f2069a78af">
 </head>
 <body data-niveau="prof">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -41,24 +41,23 @@
     </div>
     <div class="melange" id="melange" role="group" aria-label="Faire jouer des sections ensemble">
       <span class="etq">Mélanger</span>
-      <p class="consigne" id="m-consigne">Touche sur le plan les instruments que tu veux entendre, puis clique sur « Écouter l'accord », ou choisis une cadence. Fais des combinaisons : change l'accord, le jeu des cordes (pizzicato, trémolo…), ajoute ou enlève des percussions, et écoute ce que ça donne.</p>
+      <p class="consigne" id="m-consigne">Touche sur le plan les instruments que tu veux entendre, puis clique sur « Écouter l'accord », ou choisis une cadence. Fais des combinaisons : change l'accord, le jeu de chaque famille (pizzicato des cordes, roulements des percussions, voyelles du chœur), ajoute ou enlève des percussions, et écoute ce que ça donne.</p>
       <button type="button" class="p-garde" data-preset="cordes">Les cordes</button><button type="button" class="p-garde" data-preset="bois">Les bois</button><button type="button" class="p-garde" data-preset="cuivres">Les cuivres</button><button type="button" class="p-garde" data-preset="percussions">Les percussions</button><button type="button" class="p-garde" data-preset="tout">Tout l'orchestre</button><button type="button" class="p-garde" data-preset="voix">Le chœur</button><button type="button" class="p-garde" data-preset="choeur">Orchestre et chœur</button>
-      <details class="reglages p-garde" open><summary>Réglages, expression et techniques</summary>
-      <label class="m-etat">Jeu <select id="m-jeu"><option value="arco">normal (archet pour les cordes)</option><option value="pizz">pizzicato</option><option value="trem">trémolo</option><option value="col">col legno</option><option value="hrm">harmoniques</option><option value="stacc">staccato</option><option value="marc">marcato</option><option value="staccatissimo">staccatissimo (très détaché)</option><option value="portato">portato (demi-détaché)</option><option value="legato">legato (notes liées)</option><option value="tenuto">tenuto (note soutenue)</option><option value="battu" data-prof>battuto (archet frappé)</option><option value="sourdine" data-prof>avec sourdines (imitation)</option><option value="sulpont" data-prof>sul ponticello (imitation)</option></select></label>
-      <div class="fam-expr" id="fam-expr" role="group" aria-label="Expression par famille">
-        <p class="m-etat">Par famille : chaque famille a son jeu, sa nuance et son motif. Les commandes Jeu, Nuance et Motif règlent toutes les familles d'un coup.</p>
+      <div class="jeux-direct p-garde" id="jeux-direct" role="group" aria-label="Le jeu de chaque famille"></div>
+      <details class="reglages p-garde" open><summary>Réglages et expression</summary>
+      <div class="fam-expr" id="fam-expr" data-prof role="group" aria-label="Expression par famille">
+        <p class="m-etat">Par famille : chaque famille a sa nuance et son motif. Les commandes Nuance et Motif règlent toutes les familles d'un coup.</p>
         <table class="fam-table">
-          <thead><tr><th scope="col">Famille</th><th scope="col">Jeu</th><th scope="col" data-prof>Nuance</th><th scope="col" data-prof>Motif</th></tr></thead>
+          <thead><tr><th scope="col">Famille</th><th scope="col" data-prof>Nuance</th><th scope="col" data-prof>Motif</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Cordes</th><td><select id="f-jeu-cordes" aria-label="Jeu des cordes"></select></td><td data-prof><select id="f-nuance-cordes" aria-label="Nuance des cordes"></select></td><td data-prof><select id="f-motif-cordes" aria-label="Motif des cordes"></select></td></tr>
-            <tr><th scope="row">Bois</th><td><select id="f-jeu-bois" aria-label="Jeu des bois"></select></td><td data-prof><select id="f-nuance-bois" aria-label="Nuance des bois"></select></td><td data-prof><select id="f-motif-bois" aria-label="Motif des bois"></select></td></tr>
-            <tr><th scope="row">Cuivres</th><td><select id="f-jeu-cuivres" aria-label="Jeu des cuivres"></select></td><td data-prof><select id="f-nuance-cuivres" aria-label="Nuance des cuivres"></select></td><td data-prof><select id="f-motif-cuivres" aria-label="Motif des cuivres"></select></td></tr>
-            <tr><th scope="row">Percussions</th><td><span class="m-etat">sans objet</span></td><td data-prof><select id="f-nuance-percussions" aria-label="Nuance des percussions"></select></td><td data-prof><select id="f-motif-percussions" aria-label="Motif des percussions"></select></td></tr>
-            <tr><th scope="row">Chœur</th><td><select id="f-jeu-voix" aria-label="Jeu du chœur"></select></td><td data-prof><select id="f-nuance-voix" aria-label="Nuance du chœur"></select></td><td data-prof><select id="f-motif-voix" aria-label="Motif du chœur"></select></td></tr>
+            <tr><th scope="row">Cordes</th><td data-prof><select id="f-nuance-cordes" aria-label="Nuance des cordes"></select></td><td data-prof><select id="f-motif-cordes" aria-label="Motif des cordes"></select></td></tr>
+            <tr><th scope="row">Bois</th><td data-prof><select id="f-nuance-bois" aria-label="Nuance des bois"></select></td><td data-prof><select id="f-motif-bois" aria-label="Motif des bois"></select></td></tr>
+            <tr><th scope="row">Cuivres</th><td data-prof><select id="f-nuance-cuivres" aria-label="Nuance des cuivres"></select></td><td data-prof><select id="f-motif-cuivres" aria-label="Motif des cuivres"></select></td></tr>
+            <tr><th scope="row">Percussions</th><td data-prof><select id="f-nuance-percussions" aria-label="Nuance des percussions"></select></td><td data-prof><select id="f-motif-percussions" aria-label="Motif des percussions"></select></td></tr>
+            <tr><th scope="row">Chœur</th><td data-prof><select id="f-nuance-voix" aria-label="Nuance du chœur"></select></td><td data-prof><select id="f-motif-voix" aria-label="Motif du chœur"></select></td></tr>
           </tbody>
         </table>
       </div>
-      <button type="button" id="m-roul" aria-pressed="false">Roulements</button>
       <label class="m-etat">Accord <select id="m-accord"><option value="do">do majeur</option><option value="la">la mineur</option><option value="sol7">sol 7 (dominante)</option></select></label>
       <label class="m-etat" data-prof>Disposition <select id="m-disp"><option value="ouvert">ouverte (registres naturels)</option><option value="moyen">moyenne</option><option value="serre">serrée (notes tenues ensemble)</option></select></label>
       <label class="m-etat" data-prof>Forme d'arpège <select id="m-forme" aria-describedby="m-forme-aide"><option value="alterne">montée puis descente</option><option value="montant">montant</option><option value="descendant">descendant</option><option value="triolet">triolets</option><option value="brise">accord brisé (1, 3, 5, 3)</option><option value="ostinato">ostinato (note grave répétée)</option></select></label>
@@ -111,9 +110,9 @@
     <div class="fiche fiche-fugue" id="variations-corps"></div>
   </section>
 </main>
-<script type="module" src="orchestre.js?v=1f34a3eec0"></script>
-<script src="../barre-cours.js?v=1f34a3eec0"></script>
-<script src="../retour.js?v=1f34a3eec0"></script>
+<script type="module" src="orchestre.js?v=f2069a78af"></script>
+<script src="../barre-cours.js?v=f2069a78af"></script>
+<script src="../retour.js?v=f2069a78af"></script>
 <script defer src="../../neige.js?v=9ce12435a6"></script>
 </body>
 </html>

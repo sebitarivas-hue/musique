@@ -16,7 +16,11 @@ export const INSTRUMENTS_ECH = [
   ["basses-ens", "Contrebasses, section", "Orchestre", 36], ["basses-piz", "Contrebasses, pizzicato", "Orchestre", 36],
   ["cors-ens", "Cors, section", "Orchestre", 55], ["trompettes-ens", "Trompettes, section", "Orchestre", 64], ["trombones-ens", "Trombones, section", "Orchestre", 52],
   ["flutes-ens", "Flûtes, section", "Orchestre", 72], ["hautbois-ens", "Hautbois, section", "Orchestre", 69], ["clarinettes-ens", "Clarinettes, section", "Orchestre", 62], ["bassons-ens", "Bassons, section", "Orchestre", 48],
-  ["choeur-soprano", "Sopranos du chœur", "Voix", 72], ["choeur-alto", "Altos du chœur", "Voix", 64], ["choeur-tenor", "Ténors du chœur", "Voix", 57], ["choeur-basse", "Basses du chœur", "Voix", 48], ["choeur-h", "Chœur d'hommes", "Voix", 52], ["choeur-f", "Chœur de femmes", "Voix", 74], ["celesta", "Célesta", "Claviers", 72],
+  ["choeur-soprano", "Sopranos du chœur, sur « a »", "Voix", 72], ["choeur-alto", "Altos du chœur, sur « a »", "Voix", 64], ["choeur-tenor", "Ténors du chœur, sur « a »", "Voix", 57], ["choeur-basse", "Basses du chœur, sur « a »", "Voix", 48], ["choeur-h", "Chœur d'hommes", "Voix", 52], ["choeur-f", "Chœur de femmes", "Voix", 74], ["celesta", "Célesta", "Claviers", 72],
+  ["choeur-soprano-e", "Sopranos du chœur, sur « é »", "Voix", 72], ["choeur-soprano-i", "Sopranos du chœur, sur « i »", "Voix", 72], ["choeur-soprano-o", "Sopranos du chœur, sur « o »", "Voix", 72], ["choeur-soprano-u", "Sopranos du chœur, sur « ou »", "Voix", 72],
+  ["choeur-alto-e", "Altos du chœur, sur « é »", "Voix", 64], ["choeur-alto-i", "Altos du chœur, sur « i »", "Voix", 64], ["choeur-alto-o", "Altos du chœur, sur « o »", "Voix", 64], ["choeur-alto-u", "Altos du chœur, sur « ou »", "Voix", 64],
+  ["choeur-tenor-e", "Ténors du chœur, sur « é »", "Voix", 57], ["choeur-tenor-i", "Ténors du chœur, sur « i »", "Voix", 57], ["choeur-tenor-o", "Ténors du chœur, sur « o »", "Voix", 57], ["choeur-tenor-u", "Ténors du chœur, sur « ou »", "Voix", 57],
+  ["choeur-basse-e", "Basses du chœur, sur « é »", "Voix", 50], ["choeur-basse-i", "Basses du chœur, sur « i »", "Voix", 50], ["choeur-basse-o", "Basses du chœur, sur « o »", "Voix", 50], ["choeur-basse-u", "Basses du chœur, sur « ou »", "Voix", 50],
   ["cor-anglais", "Cor anglais", "Vents", 60], ["clarinette-basse", "Clarinette basse", "Vents", 48], ["piccolo", "Piccolo", "Vents", 84],
   // Les façons de jouer de l'orchestre : col legno (le bois de l'archet), harmoniques, staccato, marcato, trémolo.
   ["violons-col", "Violons, col legno", "Orchestre", 67], ["altos-col", "Altos, col legno", "Orchestre", 60], ["basses-col", "Contrebasses, col legno", "Orchestre", 36],
@@ -28,6 +32,8 @@ export const INSTRUMENTS_ECH = [
   ["caisse-claire", "Caisse claire", "Percussions", 60], ["caisse-claire-roul", "Caisse claire, roulement", "Percussions", 60], ["grosse-caisse", "Grosse caisse", "Percussions", 60], ["cymbales", "Cymbales", "Percussions", 60], ["cymbales-roul", "Cymbale, roulement", "Percussions", 60],
   ["tam-tam", "Tam-tam", "Percussions", 60], ["triangle", "Triangle", "Percussions", 60], ["triangle-roul", "Triangle, roulement", "Percussions", 60], ["tambour-basque", "Tambour de basque", "Percussions", 60], ["tambour-basque-roul", "Tambour de basque, roulement", "Percussions", 60],
   ["fouet", "Fouet", "Percussions", 60], ["blocs-chinois", "Blocs chinois", "Percussions", 60], ["castagnettes", "Castagnettes", "Percussions", 60],
+  // La synthèse, calculée par Faust et Csound (outils/faust/synthese.mjs et synthese_csound.cjs).
+  ["syn-scies", "Scies et filtre", "Synthés et basses", 48], ["syn-fm", "Métal liquide (FM)", "Synthés et basses", 60], ["syn-formants", "Voix de personne (formants)", "Synthés et basses", 60], ["syn-eole", "Harpe éolienne calculée", "Synthés et basses", 60], ["syn-verre", "Verre frotté", "Synthés et basses", 72], ["syn-grains", "Grains (granulaire)", "Synthés et basses", 60], ["syn-shepard", "Son sans octave", "Synthés et basses", 60], ["syn-cloche", "Cloche de Risset", "Synthés et basses", 60], ["syn-archet", "Archet calculé", "Synthés et basses", 55],
 ];
 export const FAMILLES_ECH = ["Claviers", "Cordes", "Vents", "Voix", "Orchestre", "Percussions à hauteurs", "Percussions", "Synthés et basses"];
 export const NOM_ECH = Object.fromEntries(INSTRUMENTS_ECH.map(([b, nom]) => [b, nom]));

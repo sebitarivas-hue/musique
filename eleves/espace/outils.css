@@ -82,7 +82,7 @@ html.ea-o { --papier: #F5F5E9; --noir: #11110F; --acide: #D6FF00; --rouge: #FF56
 .ea-o[data-outil=decouverte] #choix button > i:not(.o-vig) { position: absolute; left: 0; top: 0; margin: 0 !important; padding: 6px 12px; background: #11110F; color: #D6FF00; border-radius: 0; font: 900 22px/1 "Archivo Variable", Arial, sans-serif; }
 .ea-o[data-outil=decouverte] #choix button:last-child:nth-child(odd) { grid-column: 1/-1; } @media (min-width: 901px) { .ea-o[data-outil=decouverte] #choix button:last-child:nth-child(odd) { grid-column: auto; } }
 .ea-o .joueur:empty { display: none; } .ea-o .selection { align-self: start; }
-@media (min-width: 901px) { .o-photo { height: clamp(300px, 46vh, 460px); } .ea-o[data-outil=studio] .o-photo, .ea-o[data-outil=studio] .ea-credits { display: none; } .ea-o:is([data-outil=science], [data-outil=academy], [data-outil=library], [data-outil=harmonie]) .o-photo { height: 240px; } }
+@media (min-width: 901px) { .o-photo { height: 150px; } .ea-o[data-outil=studio] .o-photo, .ea-o[data-outil=studio] .ea-credits { display: none; } .ea-o:is([data-outil=science], [data-outil=academy], [data-outil=library], [data-outil=harmonie]) .o-photo { height: 150px; } }
 .ea-o[data-outil=timbre] .joueur :is(span, b), .ea-o[data-outil=timbre] .vers-quiz i, .ea-o[data-outil=timbre] .pts-cours :is(b, span) { color: #11110F !important; text-shadow: none !important; }
 .ea-o[data-outil=pistes] .notion { background: #F5F5E9 !important; color: #11110F !important; }
 .ea-o[data-outil=atlas] .pastille[style*="#e08a00"] { color: #11110F; }

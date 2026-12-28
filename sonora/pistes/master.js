@@ -25,7 +25,7 @@ export function reponseSalle(ctx, duree = 1.7, predelai = 0.018) {
 }
 const courbeSaturation = (k = 2.2, n = 2048) => { const c = new Float32Array(n), m = Math.tanh(k); for (let i = 0; i < n; i++) { const x = i * 2 / (n - 1) - 1; c[i] = Math.tanh(k * x) / m; } return c; };
 
-export const REGLAGES = { avant: 2.6, salle: 0.16, chaleur: 0.4, largeur: 2.6, seuil: -20, rapport: 3.4, apres: 1.4, plafond: 0.89 };
+export const REGLAGES = { avant: 2.6, salle: 0.23, chaleur: 0.4, largeur: 2.6, seuil: -20, rapport: 3.4, apres: 1.4, plafond: 0.89 };
 
 // Crée la chaîne. Renvoie { entree, sortie } : on branche les pistes sur `entree` ; `sortie` est déjà reliée à ctx.destination.
 export function creerMaster(ctx, reglages = {}) {
