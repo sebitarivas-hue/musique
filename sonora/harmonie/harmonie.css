@@ -134,7 +134,8 @@ body { height: auto; overflow: auto; }
 .ch-une > div { position: relative; padding: 28px; } .ch-une p { font-size: 1.08rem; margin: 12px 0 18px !important; }
 .ch-gros { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 8px 22px; background: var(--acide); color: var(--noir); border: 2px solid var(--noir); font: 700 1.05rem/1.15 var(--f-body); text-decoration: none; cursor: pointer; text-align: left; }
 .ch-gros.jouer-pseudo { gap: 10px; } .ch-gros.jouer-pseudo::before { margin: 0; }
-.ch-gros:hover, .ch-gros[aria-pressed="true"] { background: var(--noir); color: var(--acide); }
+.ch-gros:hover { background: var(--noir); color: var(--acide); }
+#v-chemin .ch-gros[aria-pressed="true"], #v-chemin .ch-gros[aria-pressed="true"]:hover { background: var(--noir) !important; color: var(--acide) !important; }
 .ch-vers { margin-left: 14px; font-weight: 700; }
 .ch-avance { display: flex; gap: 5px; max-width: 420px !important; } .ch-avance span { flex: 1; height: 9px; background: rgba(255, 255, 255, .4); } .ch-avance .fait { background: var(--acide); }
 .ch-chap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; } #v-chemin .ch-chap span { font: 500 1rem var(--f-body); font-stretch: 100%; text-transform: none; }
