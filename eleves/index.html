@@ -3700,7 +3700,7 @@ const SONS_JS = {
     let t = 0; [A, B, A, C, A].forEach((s, i) => { t = suite(s, t, 150, i % 2 ? "square" : "triangle", i % 2 ? .12 : .28) + .35; }); return t; },
 };
 /* Les exemples enregistrés par le groupe du studio (outils/studio_groupe.py) : un fichier fini, mixé. S'il n'arrive pas, le son calculé prend le relais. */
-const STUDIO = Object.fromEntries("accords aigu-grave basse-continue basse-obstinee balafon-djembe beat blues bourdon canon canon-vitesses choeur-espagnol clavecin consonance contrepoint cor corde-pincee crescendo decrescendo distorsion djembe familles fanfare figures gamelan gamme-majeure gamme-mineure glissandi hexacorde homophonie imitation long-court marimba metronomes motif-cinquieme octave organum orgue ostinato pentatonique piano-forte polyrythmie quarte quatre-voix quatuor quinte refrain rondo stochastique surprise tempo-lent tempo-rapide tessitures timbres vents violon".split(" ").map(c => [c, null]));
+const STUDIO = Object.fromEntries([...new Set([..."accords aigu-grave basse-continue basse-obstinee balafon-djembe beat blues bourdon canon canon-vitesses choeur-espagnol clavecin consonance contrepoint cor corde-pincee crescendo decrescendo distorsion djembe familles fanfare figures gamelan gamme-majeure gamme-mineure glissandi hexacorde homophonie imitation long-court marimba metronomes motif-cinquieme octave organum orgue ostinato pentatonique piano-forte polyrythmie quarte quatre-voix quatuor quinte refrain rondo stochastique surprise tempo-lent tempo-rapide tessitures timbres vents violon".split(" "), ...Object.keys(D.sonsCredits)])].map(c => [c, null]));   /* tout enregistrement crédité se joue, même ajouté plus tard */
 const chargerStudio = async cle => { for (let i = 0; i < 2 && !STUDIO[cle]; i++) try { const r = await fetch(`faust/banque/studio/${cle}.mp3`); if (r.ok) { const o = await r.arrayBuffer(); STUDIO[cle] = await new Promise((ok, non) => audio().decodeAudioData(o, ok, non)); } } catch (_) {} return STUDIO[cle]; };
 async function jouerSon(cle, bouton) {
   deverrouiller();
@@ -4907,7 +4907,7 @@ function brancherStudio() {
   };
   /* Le schéma : chaque bloc est cliquable et s'ouvre ; le compilateur fabrique un SVG par bloc. */
   async function schema() {
-    try { const C = await chargerCompilateur(); svgs = C.svgs.from("studio", ta.value, "-I libraries/"); vue = "process.svg"; montrer(); $("st-schemabox").hidden = false; }
+    dire("Le schéma se dessine, un instant."); try { const C = await chargerCompilateur(); svgs = C.svgs.from("studio", ta.value, "-I libraries/"); vue = "process.svg"; montrer(); $("st-schemabox").hidden = false; dire("Le schéma est sous le programme : clique sur un bloc pour l'ouvrir."); }
     catch (e) { dire(erreurFaust(e.message || e), true); }
   }
   function montrer() {
