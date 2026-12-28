@@ -41,11 +41,17 @@ window.ESPACE = (() => {
     const C = D.niveaux[k].calendrier, finie = e => { const d = parse(e.date); d.setDate(d.getDate() + 6); return d < today; };
     let i = C.findIndex(e => !finie(e)); if (i < 0) i = C.length - 1; return [C[i], i];
   }
+  /* Un titre en bandes de papier collées : on ne finit pas une bande sur un petit mot, et la ponctuation reste avec son mot. */
+  function bandes(t) {
+    const M = t.replace(/\s+([:;!?»])/g, "\u00a0$1").split(" "), max = Math.max(t.length > 34 ? 17 : t.length > 22 ? 14 : 10, ...M.map(x => x.length)), L = []; let l = [];
+    M.forEach(m => { if (l.length && [...l, m].join(" ").length > max) { const p = []; while (l.length > 1 && l[l.length - 1].length < 4 && !/[:,;]$/.test(l[l.length - 1])) p.unshift(l.pop()); L.push(l.join(" ")); l = p; } l.push(m); }); L.push(l.join(" ")); return L;
+  }
   function vueAujourdhui() {
     const k = classe(), n = D.niveaux[k], [e, i] = semaine(k), s = e.seq ? n.sequences[e.seq - 1] : null, c = e.seq ? n.contenus[e.seq - 1] : null;
     const lien = s ? "#" + seanceId(k, e) : e.type === "accueil" ? "#seance-accueil" : lienFete(e) || `#reviser-${k}`, titre = s ? s.seances[e.num - 1] : libelle(n, e);
     const j = prochainJeu(k, e.seq, e.num), ev = prochaineEval(k, i), seq = e.seq || (n.calendrier.slice(0, i).reverse().find(x => x.seq) || { seq: 1 }).seq;
-    let h = `<div class="ea-duo"><section><div class="ea-heros" style="background-image:url(${img(`${k}-${seq}`)})"><h1 class="ea-t"><span>${insec(titre)}</span></h1></div>
+    const B = bandes(titre);
+    let h = `<div class="ea-duo ea-une${B.length > 2 ? " trois" : ""}" style="--m:${Math.max(7, ...B.map(x => x.length))};--l:${B.length}"><section><div class="ea-heros" style="background-image:url(${img(`${k}-${seq}`)})"><h1 class="ea-t">${B.map(x => `<span>${insec(x)}</span>`).join(" ")}</h1></div>
       <div class="ea-corps"><p>${insec(s ? s.question : "Une semaine pour réviser et pour rejouer.")}</p><a class="ea-gros" href="${lien}">${s ? "Commencer" : "Y aller"}</a></div></section><section>`;
     if (j) h += `<a class="ea-jeu" href="#ludo-${j.id}"><i style="background-image:url(${imgJeu(j)})"></i><span>Le jeu de la semaine<b class="ea-t">${insec(j.titre)}</b>${insec(j.consigne)}</span></a>`;
     if (c && c.devoirs) h += `<div class="ea-ligne"><b>Pour la prochaine fois</b><p>${insec(c.devoirs)}</p></div>`;
@@ -256,7 +262,7 @@ window.ESPACE = (() => {
     const parent = parentDe(v, on);
     if (document.body.dataset.ecran === "site") PAGES.habiller(v); PAGES.credits(); FIL.ranger(v); FIL.revenir(v);
     fa.hidden = racine && !/^jeux-/.test(v); fa.innerHTML = fa.hidden ? "" : `<ol>${FIL.html(v, on, parent)}</ol>`;
-    h.innerHTML = `<span>${k}</span>`
+    h.innerHTML = `<b class="ea-k">${k}</b>`
       + (v === "orchestre" ? `<span>${L.length} sur ${O.length}</span>` : `<span class="ea-droite">${stats()}<button type="button" class="ea-loupe" id="ea-loupe" aria-label="Rechercher"></button></span>`);
     { const b = el("ea-loupe"); if (b) b.onclick = () => { const x = el("rch-b"); if (x) x.click(); }; if (v === "chemin" && el("ea-ici")) setTimeout(() => el("ea-ici") && el("ea-ici").scrollIntoView({ block: "start" }), 60); }
     n.innerHTML = [["aujourdhui", "Semaine"], ["cours", "Cours"], ["ecouter", "Écouter"], ["jouer", "Jouer"], ["labo", "Labo"]].map(([u, t]) => `<a href="#${u}"${u === on ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[u]}</svg><span>${t}</span></a>`).join("");

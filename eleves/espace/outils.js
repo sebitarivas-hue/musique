@@ -46,6 +46,8 @@
   const VUE = { arbre: P("foret"), graphe: J("quiz-trajets"), frise: J("quiz-ordre"), nuage: J("quiz-ordre"), carte: J("quiz-ordre"), monde: J("quiz-lieux"), techniques: P("henry"), idees: P("henry"), ecoute: J("phonographe"), parcours: J("quiz-trajets"), genealogies: P("folklore"), passerelles: P("masse"), pa: P("masse"), sources: P("hourrite"), tout: P("disque") };
   const PORTES = [["#monde", "La carte du monde", "monde"], ["#parcours", "Les trajets guidés", "parcours"], ["#genealogies", "Les généalogies", "genealogies"], ["#frise", "La frise", "frise"], ["#ecoute", "La bibliothèque d'écoute", "ecoute"], ["#techniques", "Les techniques", "techniques"], ["#arbre", "L'arbre", "arbre"], ["#graphe/detroit-techno", "Le graphe", "graphe"], ["#passerelles", "Les passerelles", "passerelles"], ["#tout", "Tout, de A à Z", "tout"]];
   const famDe = id => { try { return FAM[E[id].family]; } catch (_) { return ""; } };
+  /* Une fiche dont l'instrument se joue ici : il prend la place de la photo du haut. */
+  const INSTRUMENTS = { theremin: h => THEREMINE.monter(h, { banque: R + "faust/banque/", photo: R + "espace/photos/theremin-entiere.jpg", liens: [[R + "#seance-3e-3-2", "Le cours de 3e : thérémine et musique concrète"], [R + "#fiche-physique", "La notion : hauteur et fréquence"], ["#e/moog-modulaire", "La suite : le synthétiseur modulaire"]] }) };
   function photoVue(r, a) {
     if (r === "e" || r === "graphe" && a) return famDe(a) || P("orchestre"); if (r === "f") return FAM[a] || P("orchestre");
     if (r === "p") { try { return famDe(D.parcours.find(p => p.id === a).etapes[0].id) || VUE.parcours; } catch (_) { return VUE.parcours; } }
@@ -53,6 +55,7 @@
   }
   function atlas() {
     const app = $("#app"), h = decodeURIComponent((location.hash || "#").slice(1)), [r, a] = h.split("/"); if (!app || !app.firstElementChild) return;
+    if (r === "e" && INSTRUMENTS[a] && window.THEREMINE && !$(".o-instrument")) { const h2 = document.createElement("div"), f0 = $(".fig-fiche"); h2.className = "o-instrument"; if (f0) f0.classList.add("o-absente"); app.prepend(h2); INSTRUMENTS[a](h2); }
     if ($(".une") && !$(".o-une")) {   // l'accueil : les illustrations générées laissent la place aux photos
       const u = $(".une"), i = image("monde", "o-photo o-une"); u.before(i); $$(".une-image, .une-bande, .une-credit", app).forEach(x => x.remove());
       const mur = el('<div class="o-mur"></div>'); PORTES.forEach(([h, t, f], n) => { const x = document.createElement("a"); x.href = h; mur.append(tuile(x, VUE[f], n, t)); });
@@ -60,7 +63,7 @@
       const fa = $$('#app > .pastilles a[href^="#f/"]'); if (fa.length) { const m2 = el('<div class="o-mur o-petit"></div>'), hote = fa[0].parentElement; fa.forEach((x, n) => { const nb = (x.querySelector(".petit") || {}).textContent || "", t = x.textContent.replace(nb, "").trim(); m2.append(tuile(x, FAM[x.hash.slice(3)] || "scene", n, t, nb && nb + " entrées")); }); if (m2.children.length % 2) m2.firstElementChild.classList.add("grande"); hote.replaceWith(m2); }
       const G = { voix: P("strange"), gamelan: P("gamelan"), graffiti: P("bronx") };
       $$(".pass-carte img").forEach(x => { const k = Object.keys(G).find(k => x.src.includes("pass-" + k)); if (k) x.replaceWith(image(G[k], "o-vig")); });
-    } else if (!$(".une") && !$(".o-photo")) {
+    } else if (!$(".une") && !$(".o-photo") && !$(".o-instrument")) {
       // Une fiche garde sa propre image quand elle en a une ; sinon, la photo de sa famille.
       const f = photoVue(r, a), fig = $(".fig-fiche"), img = fig && fig.querySelector("img"), poser = () => { if (!$("#app > .o-photo")) app.prepend(image(f, "o-photo")); };
       if (f && !$(".mosaique")) { if (!img) poser(); else { img.loading = "eager"; const sec = () => { fig.classList.add("o-absente"); poser(); }; img.addEventListener("error", sec, true); if (img.complete && !img.naturalWidth) sec(); if (fig.parentElement !== app) app.prepend(fig); } }

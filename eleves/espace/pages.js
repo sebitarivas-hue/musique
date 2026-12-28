@@ -40,7 +40,7 @@ window.PAGES = (() => {
   /* ---------- Cours : l'année, une grande photo par séquence ---------- */
   function vueCours(k) {
     const n = D.niveaux[k], [e] = ESPACE.semaine(k), cur = e.seq || 0, F = faits();
-    return `<div class="ea-heros ea-heros-an" style="${fond(`${k}-${cur || 1}`)}"><h1 class="ea-t"><span>Cours de ${k}</span></h1></div><p class="ea-intro">${insec(n.intro)}</p>
+    return `<div class="ea-heros ea-heros-an" style="${fond(`${k}-${cur || 1}`)}"><h1 class="ea-t"><span>Cours de ${k.replace("e", '<i class="ea-min">e</i>')}</span></h1></div><p class="ea-intro">${insec(n.intro)}</p>
       <h2 class="ea-t ea-famille">Cinq notions à comprendre</h2><ol class="ea-cinq">${n.sequences.map((s, i) => { const f = filDe(k, i + 1); return f ? `<li><a href="#cours-${k}-${i + 1}"><b class="ea-t" aria-hidden="true">${i + 1}</b><span><strong>${insec(f.notion)}</strong>${insec(f.bo[0])}</span></a></li>` : ""; }).join("")}</ol>
       <p class="ea-bo ea-bo-an">Programme officiel d'éducation musicale, ${k === "6e" ? "cycle 3" : "cycle 4"}, Bulletin officiel n° 31 du 30 juillet 2020.</p>
       <h2 class="ea-t ea-famille">L'année, séquence par séquence</h2><ol class="ea-annee">${n.sequences.map((s, i) => { const f = filDe(k, i + 1), N = n.contenus[i].seances.length, lu = n.contenus[i].seances.filter((_, x) => F[`seance:${k}-${i + 1}-${x + 1}`]).length;
@@ -88,8 +88,8 @@ window.PAGES = (() => {
     const txt = "Compose avec les pistes, fabrique un son au synthé, trouve tes accords. Puis explore l'orchestre et l'atelier sonore.";
     return `<h1 class="ea-t ea-mur-t">Le labo</h1><p class="ea-intro"><b>Écoute, règle, compose.</b> ${insec(txt)}</p>
       <div class="ea-mur une">${tuile(prem, 1, { cl: " grande", at: at(prem), mot: der ? "Continuer" : "Commencer" })}</div>
-      <h2 class="ea-t ea-famille">Composer et fabriquer</h2><p class="ea-intro ea-compte">Les trois outils de Sonora</p>${mur(S3, at)}
-      <h2 class="ea-t ea-famille">Explorer</h2><p class="ea-intro ea-compte">L'orchestre, l'oreille, les paramètres du son</p>${mur(suite, at)}
+      <div class="ea-chap"><h2 class="ea-t ea-famille">Composer et fabriquer</h2><p class="ea-intro ea-compte">Les trois outils de Sonora</p></div>${mur(S3, at)}
+      <div class="ea-chap"><h2 class="ea-t ea-famille">Explorer</h2><p class="ea-intro ea-compte">L'orchestre, l'oreille, les paramètres du son</p></div>${mur(suite, at)}
       <div class="ea-portes ea-portes2">${D.sonora ? ligne(D.sonora, "Sonora", "L'accueil du laboratoire", "son") : ""}${D.sonora_pistes ? ligne(D.sonora_pistes + "#projets", "Mes projets enregistrés", "Retrouver mes sons et mes montages", P("couches")) : ""}${D.atlas ? ligne(D.atlas, "L'Atlas des musiques", "Pars de la musique que tu aimes", P("collecte")) : ""}</div>`;
   }
 
