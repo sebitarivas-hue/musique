@@ -7,7 +7,7 @@ window.PAGES = (() => {
   /* ---------- Une photo par page ---------- */
   const LABO = { "@sonora_orchestre": J("orchestre"), "@sonora_timbre": J("timbre-quiz"), "pratiquer-{k}-atelier": J("frequence"), "@sonora_decouverte": J("pluck-nappe"), resonancias: P("gamelan"), "@sonora_harmonie": P("basse8"), "@sonora_pistes": P("ison"), "@sonora_studio": P("reglages"), "@sonora_synthe": "3e-3",
     "@sonora_science": P("onde"), "@sonora_library": P("disque"), "@sonora_academy": P("daisy"), "@sonora_code": P("robots"), faust: "3e-3" };
-  const ECOUTER = { "pratiquer-{k}": J("phonographe"), themes: J("quiz-trajets"), "@atlas": J("quiz-lieux"), chorale: P("bulgares") };
+  const ECOUTER = { "pratiquer-{k}": J("phonographe"), themes: J("quiz-trajets"), "@atlas": J("quiz-lieux"), chorale: P("bulgares"), choeur: P("canon") };
   const RUB = { jeux: "oreille", oeuvres: "instruments", partitions: P("neumes"), sons: P("disque"), playlist: P("bts"), atelier: J("frequence") };
   const FICHES = { parametres: P("reglages"), nuances: J("nuances"), tempo: J("pulsation"), figures: J("compose-rythme"), plans: J("superposition"), instruments: J("quelle-famille"), voix: J("quelle-voix"), formes: J("refrain"), gammes: J("clavier"), ecoute: J("phonographe"), lexique: J("quiz-mots"),
     origines: "6e-1", notation: P("hourrite"), histoire: J("quiz-ordre"), physique: P("onde"), objet_sonore: P("henry"), maths: P("corde"), spiritualite: P("organum"), eglise_catholique: J("jeu-organum"), judaisme: P("judaisme"), islam: P("qawwali"), hindouisme: P("hindouisme"), sikhisme: P("sikhisme"),
@@ -23,7 +23,7 @@ window.PAGES = (() => {
     if ((m = v.match(/^fiche-(.+)$/))) return FICHES[m[1]] || "scene";
     if ((m = v.match(/^fils-(.+)$/))) return FILS[m[1]] || J("leitmotiv");
     if ((m = v.match(/^theme-(.+)$/))) { const r = D.parcoursThemes.religions.find(x => x[1] === m[1]); return r && FICHES[r[0]] || J("quiz-trajets"); }
-    if (/^reviser/.test(v)) return J("quiz-ordre"); if (/^resonancias/.test(v)) return P("gamelan"); if (/^chorale/.test(v)) return P("bulgares"); if (/^projets/.test(v)) return P("swingle");
+    if (/^reviser/.test(v)) return J("quiz-ordre"); if (/^resonancias/.test(v)) return P("gamelan"); if (/^chorale/.test(v)) return P("bulgares"); if (/^choeur/.test(v)) return P("canon"); if (/^projets/.test(v)) return P("swingle");
     if (/^faust/.test(v)) return "3e-3"; if (/^(jeu-|classiques)/.test(v)) return "oreille"; if (/^fete/.test(v)) return P("starwars");
     return { fiches: P("collecte"), themes: J("quiz-trajets"), fils: J("leitmotiv"), vocabulaire: J("quiz-mots"), sortie: J("quiz-cours"), "seance-accueil": P("orchestre") }[v] || (/^option/.test(v) ? P("saisons") : P("orchestre"));
   }

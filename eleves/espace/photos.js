@@ -683,6 +683,16 @@ window.PHOTOS = {
 "Beethoven, portrait par Joseph Karl Stieler, 1820.",
 "Joseph Karl Stieler, domaine public",
 "https://commons.wikimedia.org/wiki/File:Beethoven.jpg"
+],
+"bossa": [
+"Tom Jobim, l'un des inventeurs de la bossa nova, 1965.",
+"auteur inconnu, Arquivo Nacional (Brésil), domaine public",
+"https://commons.wikimedia.org/wiki/File:Tom_Jobim,_1965.jpg"
+],
+"ska": [
+"Les cuivres des Skatalites, groupe jamaïcain de ska, en concert.",
+"Yerpo, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:Skatalites-njoki-horn_section.jpg"
 ]
 };
 window.PHOTOS_SITE = {

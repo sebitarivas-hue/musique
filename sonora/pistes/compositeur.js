@@ -480,7 +480,7 @@ function reggae() {
       { nom: "Basse", instrument: "ech:basse-moderne", volume: 0.39, mesures: basse, role: "basse" },
       { nom: "Guitare", instrument: "ech:guitare-elec", volume: 0.105, pan: 0.35, mesures: skank, role: "accords" },
       { nom: "Orgue", instrument: "syn:orgueRock", volume: 0.062, pan: -0.35, mesures: orgue, role: "accords" },
-      { nom: "Trombone", instrument: "ech:trombone", volume: 0.308, effets: { echo: { temps: 0.405, retour: 0.35, melange: 0.25 } }, mesures: mel, role: "melodie" },
+      { nom: "Trombone", instrument: "ech:trombone", volume: 0.37, effets: { echo: { temps: 0.405, retour: 0.35, melange: 0.25 } }, mesures: mel.map(m => m.map(x => ({ ...x, n: x.n - 12 }))), /* une octave plus bas : la vraie tessiture du trombone, et celle de la banque */ role: "melodie" },
     ],
   };
 }
