@@ -3,7 +3,7 @@
 // Règles : chaque instrument reçoit une note de l'accord dans sa propre zone jouable ; deux instruments ne jouent jamais la même hauteur (unisson interdit) ;
 // la basse joue la fondamentale quand elle le peut, et les autres notes se répartissent dans l'ordre indiqué par l'accord.
 // Le placement est un appariement complet (Kuhn) : un instrument ne perd sa note que si aucun placement sans unisson n'existe pour tous.
-import { jouables } from "./donnees.js?v=45e4145990";
+import { jouables } from "./donnees.js?v=69e3f215d1";
 
 // Les accords : classes de hauteur (0 = do), fondamentale en tête, puis l'ordre de répartition du grave à l'aigu.
 export const ACCORDS = {
@@ -52,6 +52,9 @@ export const zoneEtendue = inst => (!inst.banque || !inst.echant || !inst.tess) 
 // instruments : objets du plan (donnees.js) avec une zone jouable. Renvoie [{ inst, m }] du grave à l'aigu, m = numéro MIDI (60 = do4).
 // precedent (facultatif) : Map identifiant d'instrument -> note précédente ; une voix qui suit un accord reste alors près de sa note précédente.
 export function voicerAccord(instruments, zoneDe = zoneEtendue, accord = ACCORDS.do, precedent = null, disposition = DISPOSITIONS.ouvert, decal = null) {   // zoneDe : la zone où l'instrument peut jouer ; une note hors de la zone enregistrée coûte plus cher
+  // Le chœur double l'orchestre, comme dans une vraie partition : ses quatre pupitres se répartissent l'accord entre eux, sans prendre les hauteurs des instruments.
+  const chante = instruments.filter(i => i.fam === "voix");
+  if (chante.length && chante.length < instruments.length) return [instruments.filter(i => i.fam !== "voix"), chante].flatMap(g => voicerAccord(g, zoneDe, accord, precedent, disposition, decal)).sort((a, b) => a.m - b.m);
   const zones = instruments.map(inst => ({ inst, z: zoneDe(inst) })).filter(x => x.z);
   zones.sort((a, b) => (a.z[0] + a.z[1]) - (b.z[0] + b.z[1]) || a.inst.id.localeCompare(b.inst.id));   // ordre fixe : même sélection, même accord
   const n = zones.length, d = disposition || DISPOSITIONS.ouvert, centre = centreDe(accord);
