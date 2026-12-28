@@ -1,8 +1,8 @@
 // SONORA Orchestre, espace 03 : reconnaître les timbres. Un test à l'aveugle (famille ou instrument, éventuellement tous sur la même note) et une comparaison de deux timbres sur la même note.
-import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=1f1390c6fb";
-import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=1f1390c6fb";
-import { registresDe_ } from "./audio_aide.js?v=1f1390c6fb";
-import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=1f1390c6fb";
+import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=45e4145990";
+import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=45e4145990";
+import { registresDe_ } from "./audio_aide.js?v=45e4145990";
+import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=45e4145990";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -100,6 +100,6 @@ function mots() {
   if (rec) $("mt-ecouter").onclick = () => jouer(inst, [rec[1]]);
   $("mots").querySelectorAll("[data-mot]").forEach(b => { b.onclick = () => { const l = motsEleve.choix[id] || [], k = l.indexOf(b.dataset.mot); if (k >= 0) l.splice(k, 1); else l.push(b.dataset.mot); if (l.length) motsEleve.choix[id] = l; else delete motsEleve.choix[id]; sauverMots(); mots(); $("mots").querySelector('[data-mot="' + b.dataset.mot + '"]').focus(); }; });
 }
-const ORDRE = ["cordes", "bois", "cuivres", "percussions"];
+const ORDRE = ["cordes", "bois", "cuivres", "percussions", "voix"];
 
 export function monterTimbres(visuel) { visuelDe = visuel; lireMots(); accueil(); comparaison(); mots(); window.ORCHESTRE_TIMBRES_REPONSE = () => (courante ? courante.q.bonne : null); }

@@ -1,25 +1,25 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=1f1390c6fb";
-import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=1f1390c6fb";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=1f1390c6fb";
-import { EXEMPLES } from "./exemples.js?v=1f1390c6fb";
-import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=1f1390c6fb";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=1f1390c6fb";
-import { CADENCES, voicerCadence } from "./cadences.js?v=1f1390c6fb";
-import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=1f1390c6fb";
-import { monterTimbres } from "./timbres.js?v=1f1390c6fb";
-import { monterFugue } from "./fugue.js?v=1f1390c6fb";
-import { monterBritten } from "./britten.js?v=1f1390c6fb";
-import { monterVariations } from "./variations.js?v=1f1390c6fb";
-import { svgIcone, dessin } from "./icones.js?v=1f1390c6fb";
-import { PHOTOS } from "./photos.js?v=1f1390c6fb";
-import { FICHES } from "./fiches.js?v=1f1390c6fb";
-import { lignesSituer } from "./registres.js?v=1f1390c6fb";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=45e4145990";
+import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=45e4145990";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=45e4145990";
+import { EXEMPLES } from "./exemples.js?v=45e4145990";
+import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=45e4145990";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=45e4145990";
+import { CADENCES, voicerCadence } from "./cadences.js?v=45e4145990";
+import { message, arreter, jouer, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=45e4145990";
+import { monterTimbres } from "./timbres.js?v=45e4145990";
+import { monterFugue } from "./fugue.js?v=45e4145990";
+import { monterBritten } from "./britten.js?v=45e4145990";
+import { monterVariations } from "./variations.js?v=45e4145990";
+import { svgIcone, dessin } from "./icones.js?v=45e4145990";
+import { PHOTOS } from "./photos.js?v=45e4145990";
+import { FICHES } from "./fiches.js?v=45e4145990";
+import { lignesSituer } from "./registres.js?v=45e4145990";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const ABR = { piccolo: "Picc.", corAnglais: "C. angl.", clarinetteBasse: "Cl. basse", caisseClaire: "Caisse cl.", grosseCaisse: "Gr. caisse", tamTam: "Tam-tam", cloches: "Cloches", tambourBasque: "T. de basque", blocsChinois: "Blocs", castagnettes: "Castagn." };
+const ABR = { piccolo: "Picc.", corAnglais: "C. angl.", clarinetteBasse: "Cl. basse", caisseClaire: "Caisse cl.", grosseCaisse: "Gr. caisse", tamTam: "Tam-tam", cloches: "Cloches", tambourBasque: "T. de basque", blocsChinois: "Blocs", castagnettes: "Castagn.", altosVoix: "Altos" };
 // Une photo d'instrument (Wikimedia Commons, voir la page de crédits) quand il y en a une, sinon le dessin tracé pour ce cours.
 function visuel(id, t, titre) {
   const p = PHOTOS[id]; if (!p) return svgIcone(id, t, titre || "");
@@ -27,7 +27,7 @@ function visuel(id, t, titre) {
   return '<img class="photo" src="photos/' + p.f + '" width="' + Math.round(p.w * k) + '" height="' + Math.round(p.h * k) + '" alt="' + esc(titre || "") + '">';
 }
 function imageSvg(id) { const p = PHOTOS[id], k = 100 / Math.max(p.w, p.h), w = p.w * k, h = p.h * k; return '<image class="photo-svg" href="photos/' + p.f + '" x="' + (50 - w / 2).toFixed(1) + '" y="' + (50 - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
-const etat = { melange: [], accord: "do", roul: false, cascadeType: "harmonie", boucleMode: "cadence", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", forme: "alterne", couleur: "neutre", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
+const etat = { melange: [], accord: "do", roul: false, cascadeType: "harmonie", boucleMode: "cadence", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" }, voix: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", forme: "alterne", couleur: "neutre", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
 // ---------------------------------------------------------------- le plan
 // Les dessins d'une section, posés en grille polaire dans son secteur, debout, la tête vers l'extérieur (les musiciens font face au chef).
 function iconesDuSecteur(i) {
@@ -41,7 +41,7 @@ function iconesDuSecteur(i) {
   return s;
 }
 function dessinerPlan() {
-  let s = '<svg viewBox="60 36 880 524" role="group" aria-label="Plan de l\'orchestre vu de dessus, le chef en bas">';
+  let s = '<svg viewBox="60 -40 880 600" role="group" aria-label="Plan de l\'orchestre vu de dessus, le chef en bas, le chœur derrière">';
   s += '<text class="public" x="500" y="554">public</text>';
   for (const i of INSTRUMENTS) {
     const f = FAMILLES[i.fam], a = ANNEAUX[i.rang], mil = (i.g0 + i.g1) / 2 * Math.PI / 180, rl = a[0] + 12, larg = rl * (i.g1 - i.g0) * Math.PI / 180, long = i.nom.length * 6.6;
@@ -85,7 +85,7 @@ function tableauSituer() {
 
 // ---------------------------------------------------------------- le mélange : des sections choisies sur le plan jouent ensemble un accord de do majeur
 // Les préréglages : une famille, ou tout l'orchestre. Les percussions sans hauteur en font partie : elles jouent leur coup avec l'accord.
-const PRESETS = { cordes: i => i.fam === "cordes", bois: i => i.fam === "bois", cuivres: i => i.fam === "cuivres", percussions: i => i.fam === "percussions", tout: () => true };
+const PRESETS = { cordes: i => i.fam === "cordes", bois: i => i.fam === "bois", cuivres: i => i.fam === "cuivres", percussions: i => i.fam === "percussions", voix: i => i.fam === "voix", tout: i => i.fam !== "voix", choeur: () => true };
 const aUnSon = i => !!(jouables(i) || i.coup);
 // La version jouée d'un instrument : à l'archet, son enregistrement ; en pizzicato ou en trémolo, sa banque particulière (ou rien, s'il n'en a pas).
 const JEUX = { pizz: PIZZICATO, trem: TREMOLO, col: COL_LEGNO, hrm: HARMONIQUES, stacc: STACCATO, staccatissimo: STACCATO, marc: MARCATO, battu: COL_LEGNO };
@@ -196,8 +196,8 @@ async function jouerFarben(ex) {
   lire([{ buf }], () => message("prêt"));
   message(ex.titre + ". " + ex.explication + (muets.length ? " Son non chargé pour " + muets.join(", ") + "." : ""));
 }
-// Les commandes générales règlent les quatre familles d'un coup ; le tableau par famille les règle une à une.
-const FAMILLES_EXPR = ["cordes", "bois", "cuivres", "percussions"];
+// Les commandes générales règlent toutes les familles d'un coup ; le tableau par famille les règle une à une.
+const FAMILLES_EXPR = ["cordes", "bois", "cuivres", "percussions", "voix"];
 // Les jeux possibles dans chaque famille. Une technique absente d'une famille revient au jeu normal de cette famille (sans effet silencieux).
 // Cordes : archet, pizzicato, trémolo, col legno, harmoniques, sourdine, sul ponticello, et les articulations. La harpe, pincée, joue son jeu normal.
 // Bois : souffle ; articulations (staccato, legato, portato, marcato, tenuto). Cuivres : lèvres ; sourdine, articulations. Percussions : frappées (le roulement est un réglage à part).
@@ -206,8 +206,9 @@ const JEUX_PAR_FAMILLE = {
   bois: ["arco", "stacc", "staccatissimo", "marc", "portato", "legato", "tenuto"],
   cuivres: ["arco", "sourdine", "stacc", "staccatissimo", "marc", "portato", "legato", "tenuto"],
   percussions: ["arco"],
+  voix: ["arco", "stacc", "marc", "portato", "legato", "tenuto"],
 };
-const NORMAL_PAR_FAMILLE = { cordes: "arco", bois: "arco", cuivres: "arco", percussions: "arco" };
+const NORMAL_PAR_FAMILLE = { cordes: "arco", bois: "arco", cuivres: "arco", percussions: "arco", voix: "arco" };
 function setTous(prop, valeur) {
   if (prop === "jeu") etat.jeuGlobal = valeur;   // le menu général affiche ce choix, même si certaines familles jouent autrement
   for (const f of FAMILLES_EXPR) {
@@ -436,14 +437,14 @@ function brancherSections(inst, z) {
 function fiche() {
   const el = $("fiche"), inst = parId(etat.choix);
   if (!inst) {
-    const rep = { cordes: "violons1", bois: "hautbois", cuivres: "trompettes", percussions: "timbales" };
-    el.innerHTML = "<h3>Quel instrument ?</h3><p>Touche un instrument sur le plan, ou une barre dans les tessitures. Les quatre familles :</p>"
-      + '<div class="cartes-familles">' + ORDRE_FAMILLES.map(f => '<button type="button" class="carte-fam" data-f="' + f + '" aria-pressed="' + (etat.famille === f) + '" style="--c:' + FAMILLES[f].couleur + ";--p:" + FAMILLES[f].pale + '"><span class="vignette">' + visuel(rep[f], 54, "") + "</span><span><span class=\"nf\">" + esc(FAMILLES[f].court) + "</span><span class=\"df\">" + esc(FAMILLES[f].son) + "</span><span class=\"cf\">" + INSTRUMENTS.filter(i => i.fam === f).length + " instruments</span></span></button>").join("") + "</div>";
+    const rep = { cordes: "violons1", bois: "hautbois", cuivres: "trompettes", percussions: "timbales", voix: "sopranos" };
+    el.innerHTML = "<h3>Quel instrument ?</h3><p>Touche un instrument sur le plan, ou une barre dans les tessitures. Les quatre familles de l'orchestre, et le chœur :</p>"
+      + '<div class="cartes-familles">' + ORDRE_FAMILLES.map(f => '<button type="button" class="carte-fam" data-f="' + f + '" aria-pressed="' + (etat.famille === f) + '" style="--c:' + FAMILLES[f].couleur + ";--p:" + FAMILLES[f].pale + '"><span class="vignette">' + visuel(rep[f], 54, "") + "</span><span><span class=\"nf\">" + esc(FAMILLES[f].court) + "</span><span class=\"df\">" + esc(FAMILLES[f].son) + "</span><span class=\"cf\">" + INSTRUMENTS.filter(i => i.fam === f).length + (f === "voix" ? " pupitres" : " instruments") + "</span></span></button>").join("") + "</div>";
     el.querySelectorAll(".carte-fam").forEach(b => { b.onclick = () => { etat.famille = etat.famille === b.dataset.f ? null : b.dataset.f; marquer(); fiche(); }; });
     return;
   }
-  const f = FAMILLES[inst.fam], z = jouables(inst), effectif = inst.effectif + (/timbal/.test(inst.effectif) ? "" : inst.effectif === "1" ? " musicien" : " musiciens");
-  let h = '<div class="fiche-tete" style="--c:' + f.couleur + ";--p:" + f.pale + '"><div class="grand-icone">' + visuel(inst.id, 148, inst.nom) + '</div><div><span class="fam" style="--c:' + f.couleur + '">' + esc(f.court.toUpperCase()) + "</span><h3>" + esc(inst.nom) + '</h3><p class="effectif">Dans un grand orchestre : ' + esc(effectif) + "</p></div></div><p>" + esc(inst.texte) + "</p><dl><dt>Le son naît par</dt><dd>" + esc(inst.mode) + "</dd><dt>Tessiture</dt><dd>" + (inst.tess ? nomNote(inst.tess[0]) + " à " + nomNote(inst.tess[1]) : "sans hauteur précise") + "</dd><dt>Sur le plan</dt><dd>" + ["au premier rang, devant le chef", "au deuxième rang", "au troisième rang", "tout au fond", "sur le bord extérieur, avec les petites percussions"][inst.rang] + "</dd></dl>";
+  const f = FAMILLES[inst.fam], z = jouables(inst), effectif = inst.effectif + (/timbal/.test(inst.effectif) ? "" : inst.effectif === "1" ? " musicien" : inst.fam === "voix" ? " choristes" : " musiciens");
+  let h = '<div class="fiche-tete" style="--c:' + f.couleur + ";--p:" + f.pale + '"><div class="grand-icone">' + visuel(inst.id, 148, inst.nom) + '</div><div><span class="fam" style="--c:' + f.couleur + '">' + esc(f.court.toUpperCase()) + "</span><h3>" + esc(inst.nom) + '</h3><p class="effectif">' + (inst.fam === "voix" ? "Dans un grand chœur : " : "Dans un grand orchestre : ") + esc(effectif) + "</p></div></div><p>" + esc(inst.texte) + "</p><dl><dt>Le son naît par</dt><dd>" + esc(inst.mode) + "</dd><dt>Tessiture</dt><dd>" + (inst.tess ? nomNote(inst.tess[0]) + " à " + nomNote(inst.tess[1]) : "sans hauteur précise") + "</dd><dt>Sur le plan</dt><dd>" + ["au premier rang, devant le chef", "au deuxième rang", "au troisième rang", "tout au fond", "sur le bord extérieur, avec les petites percussions", "derrière l'orchestre, debout sur des gradins"][inst.rang] + "</dd></dl>";
   h += sectionsFiche(inst, z);
   if (inst.tess) h += '<div style="--c:' + f.couleur + '">' + clavier(inst) + '</div><p class="legende">' + (z ? "Les touches actives font entendre l'instrument ; les touches grisées sont dans sa tessiture, mais hors de la zone enregistrée." : "") + "</p>";
   const coup = inst.coup;   // une percussion sans hauteur, enregistrée : un coup, ou la suite des blocs
@@ -481,7 +482,7 @@ function vue(v) {
   etat.vue = v; $("melange").hidden = v !== "plan"; $("plan").hidden = v !== "plan"; $("galerie").hidden = v !== "gal"; $("tessitures").hidden = v !== "tess";
   $("v-plan").setAttribute("aria-pressed", String(v === "plan")); $("v-gal").setAttribute("aria-pressed", String(v === "gal")); $("v-tess").setAttribute("aria-pressed", String(v === "tess"));
 }
-const ESPACES = [["01", "Explorer l'orchestre", "explorer", "violons1", "Le plan, les quatre familles, 29 instruments, leurs tessitures."], ["02", "Écouter Britten", "britten", "tamTam", "Un guide d'écoute : le thème, treize variations, la fugue. Sans enregistrement : l'œuvre est protégée."], ["03", "Reconnaître les timbres", "timbres", "hautbois", "Comparer deux timbres, puis tester ses oreilles à l'aveugle."], ["04", "Comprendre les variations", "variations", "harpe", "Transformer un thème de huit façons et l'écouter avec d'autres instruments."], ["05", "Construire une fugue", "fugue", "violoncelles", "Dessiner un sujet, faire entrer les voix, écouter la superposition."]];
+const ESPACES = [["01", "Explorer l'orchestre", "explorer", "violons1", "Le plan, les quatre familles, 29 instruments et le chœur, leurs tessitures."], ["02", "Écouter Britten", "britten", "tamTam", "Un guide d'écoute : le thème, treize variations, la fugue. Sans enregistrement : l'œuvre est protégée."], ["03", "Reconnaître les timbres", "timbres", "hautbois", "Comparer deux timbres, puis tester ses oreilles à l'aveugle."], ["04", "Comprendre les variations", "variations", "harpe", "Transformer un thème de huit façons et l'écouter avec d'autres instruments."], ["05", "Construire une fugue", "fugue", "violoncelles", "Dessiner un sujet, faire entrer les voix, écouter la superposition."]];
 let timbresPret = false, fuguePret = false, brittenPret = false, variationsPret = false;
 function espace(nom, clic) {
   if (nom === "timbres" && !timbresPret) { timbresPret = true; monterTimbres(visuel); }

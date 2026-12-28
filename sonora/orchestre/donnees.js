@@ -9,9 +9,11 @@ export const FAMILLES = {
   bois: { pale: "#E9DAFB", nom: "Les bois", court: "Bois", couleur: "#A86CF0", son: "Un souffle fait vibrer l'air dans un tube, sur un biseau ou sur une anche." },
   cuivres: { pale: "#D6EEC2", nom: "Les cuivres", court: "Cuivres", couleur: "#7BC74D", son: "Les lèvres vibrent dans une embouchure, et le tube amplifie." },
   percussions: { pale: "#C6E0FC", nom: "Les percussions", court: "Percussions", couleur: "#4C9BF5", son: "On frappe, on secoue ou on frotte : une peau, un métal ou une lame de bois vibre." },
+  voix: { pale: "#FFD3CB", nom: "Le chœur", court: "Chœur", couleur: "#FF5638", son: "L'air des poumons fait vibrer les cordes vocales ; la gorge et la bouche donnent la couleur et les mots." },
 };
 
 // Plan de l'orchestre vu de dessus, le chef en bas au centre. Place usuelle (elle change un peu selon les chefs et les salles).
+// Le chœur (27/12/2026, demande de Sébastien : « rajoute le chœur à l'orchestre ») se tient derrière tout le monde, rang 5. Ses sons sont de vraies voix (VocalSet, CC BY 4.0, outils/banque_choeur.py).
 // rang : 0 devant (cordes), 1 bois, 2 cuivres, 3 percussions ; de gauche à droite pour le public. g0 et g1 : angles en degrés depuis la verticale du chef (négatif à gauche).
 export const INSTRUMENTS = [
   { id: "violons1", effectif: "14 à 18", visuels: 6, nom: "Premiers violons", fam: "cordes", rang: 0, g0: -82, g1: -46, banque: "violons-ens", echant: [55, 91], tess: [55, 103], mode: "cordes frottées",
@@ -74,9 +76,17 @@ export const INSTRUMENTS = [
     texte: "Des blocs de bois creux, de tailles différentes, alignés sur un support et frappés avec une baguette : un son sec et creux, d'autant plus grave que le bloc est grand. Sans hauteur précise. Ici, un seul wood block enregistré est joué plus ou moins vite pour faire entendre quatre blocs de tailles différentes : ce ne sont pas quatre vrais blocs." },
   { id: "fouet", effectif: "1", visuels: 1, nom: "Fouet", fam: "percussions", rang: 4, g0: 36, g1: 60, banque: null, coup: { banque: "fouet", duree: 1.0 }, tess: null, mode: "bois claqués",
     texte: "Deux planchettes de bois articulées que l'on referme d'un coup sec : le claquement imite le bruit d'un fouet. Sans hauteur précise." },
+  { id: "sopranos", effectif: "20 à 30", visuels: 6, nom: "Sopranos", fam: "voix", rang: 5, g0: -46, g1: -23, banque: "choeur-soprano", echant: [60, 80], tess: [60, 81], mode: "cordes vocales",
+    texte: "Les voix de femmes ou d'enfants les plus aiguës. Dans un chœur, elles ont souvent la mélodie : c'est la ligne que l'oreille suit d'abord." },
+  { id: "altosVoix", effectif: "20 à 30", visuels: 6, nom: "Altos du chœur", fam: "voix", rang: 5, g0: -23, g1: 0, banque: "choeur-alto", echant: [56, 75], tess: [55, 76], mode: "cordes vocales",
+    texte: "Les voix de femmes graves, plus rondes. Elles chantent juste sous les sopranos et remplissent le milieu de l'harmonie. À ne pas confondre avec l'alto, l'instrument à cordes." },
+  { id: "tenors", effectif: "15 à 25", visuels: 6, nom: "Ténors", fam: "voix", rang: 5, g0: 0, g1: 23, banque: "choeur-tenor", echant: [48, 68], tess: [48, 69], mode: "cordes vocales",
+    texte: "Les voix d'hommes aiguës, claires et tendues dans le haut. Leur nom vient du latin tenere, tenir : au Moyen Âge, le ténor tenait la mélodie sur laquelle les autres voix se posaient." },
+  { id: "basses", effectif: "15 à 25", visuels: 6, nom: "Basses", fam: "voix", rang: 5, g0: 23, g1: 46, banque: "choeur-basse", echant: [43, 63], tess: [41, 64], mode: "cordes vocales",
+    texte: "Les voix d'hommes les plus graves : le sol du chœur. Quand elles bougent, toute l'harmonie change au-dessus d'elles." },
 ];
 
-export const ORDRE_FAMILLES = ["cordes", "bois", "cuivres", "percussions"];
+export const ORDRE_FAMILLES = ["cordes", "bois", "cuivres", "percussions", "voix"];
 export const parId = id => INSTRUMENTS.find(i => i.id === id) || null;
 export const deLaFamille = f => INSTRUMENTS.filter(i => i.fam === f);
 
@@ -102,7 +112,7 @@ export function gamme(inst) {
 }
 
 // Où poser un secteur du plan : coordonnées polaires autour du chef. Renvoie le chemin SVG d'une portion d'anneau.
-export const ANNEAUX = [[112, 214], [220, 292], [298, 366], [372, 432], [440, 500]];
+export const ANNEAUX = [[112, 214], [220, 292], [298, 366], [372, 432], [440, 500], [508, 574]];
 export function secteur(inst, cx = 500, cy = 540, ecart = 1.2) {
   const [r0, r1] = ANNEAUX[inst.rang], a0 = (inst.g0 + ecart) * Math.PI / 180, a1 = (inst.g1 - ecart) * Math.PI / 180;
   const p = (r, a) => (cx + r * Math.sin(a)).toFixed(1) + " " + (cy - r * Math.cos(a)).toFixed(1);

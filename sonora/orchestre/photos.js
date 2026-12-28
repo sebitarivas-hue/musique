@@ -241,5 +241,37 @@ export const PHOTOS = {
   "auteur": "Orchestre symphonique de Québec, images à confirmer",
   "licence": "À confirmer",
   "fournie": true
+ },
+ "sopranos": {
+  "f": "choeur_sopranos.png",
+  "w": 280,
+  "h": 280,
+  "titre": "Luca della Robbia, Cantoria (détail)",
+  "auteur": "Ricardo André Frantz",
+  "licence": "CC BY-SA 3.0"
+ },
+ "altosVoix": {
+  "f": "choeur_altosvoix.png",
+  "w": 280,
+  "h": 280,
+  "titre": "Luca della Robbia, Cantoria (détail)",
+  "auteur": "Ricardo André Frantz",
+  "licence": "CC BY-SA 3.0"
+ },
+ "tenors": {
+  "f": "choeur_tenors.png",
+  "w": 280,
+  "h": 280,
+  "titre": "Luca della Robbia, Cantoria (détail)",
+  "auteur": "Ricardo André Frantz",
+  "licence": "CC BY-SA 3.0"
+ },
+ "basses": {
+  "f": "choeur_basses.png",
+  "w": 280,
+  "h": 280,
+  "titre": "Luca della Robbia, Cantoria (détail)",
+  "auteur": "Ricardo André Frantz",
+  "licence": "CC BY-SA 3.0"
  }
 };

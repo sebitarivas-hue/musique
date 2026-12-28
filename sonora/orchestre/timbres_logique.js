@@ -1,11 +1,11 @@
 // SONORA Orchestre, espace 03 « Reconnaître les timbres » : la logique des questions et de la comparaison (sans DOM, testée dans Node).
 // Seuls les instruments enregistrés dans la banque du site sont interrogés : on ne fait jamais deviner un son qui n'existe pas. Les seconds violons ont le même son que les premiers : une seule entrée, « Violons ».
-import { INSTRUMENTS, FAMILLES, ORDRE_FAMILLES, jouables } from "./donnees.js?v=1f1390c6fb";
+import { INSTRUMENTS, FAMILLES, ORDRE_FAMILLES, jouables } from "./donnees.js?v=45e4145990";
 
 export const POOL = INSTRUMENTS.filter(i => i.banque && i.id !== "violons2");
 export const etiquette = i => (i.id === "violons1" ? "Violons" : i.nom);
 // Pour le test « à l'image », tous les instruments du plan comptent, même ceux qu'on ne sait pas faire entendre (seconds violons exceptés : même image que les premiers).
-export const POOL_IMAGE = INSTRUMENTS.filter(i => i.id !== "violons2");
+export const POOL_IMAGE = INSTRUMENTS.filter(i => i.fam !== "voix" && (i.id !== "violons2"));
 // Le vocabulaire du timbre : des mots pour décrire un son, à choisir pour chaque instrument.
 export const MOTS_TIMBRE = ["résonnant", "sec", "lisse", "granuleux", "strident", "chaud", "puissant", "nasillard", "scintillant", "chaleureux", "explosif", "grinçant", "métallique", "rond", "perçant", "éclatant"];
 export const NOTE_COMMUNE = 60;   // do4 : la note que presque tous les instruments peuvent jouer

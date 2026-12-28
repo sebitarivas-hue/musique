@@ -35,5 +35,13 @@ export const FICHES = {
   tambourBasque: { histoire: "Le tambour de basque est un instrument très ancien, présent sous diverses formes dans de nombreuses cultures, de l'Europe à l'Orient.", plus: "On peut le frapper, le secouer ou frotter la peau avec le pouce, ce qui fait vibrer les cymbalettes d'un roulement continu." },
   castagnettes: { histoire: "Les castagnettes accompagnent depuis longtemps les danses espagnoles ; à l'orchestre, elles donnent une couleur espagnole.", plus: "Le nom vient du mot espagnol castañuelas, les petites châtaignes, dont elles ont la forme." },
   blocsChinois: { histoire: "Inspirés des blocs de bois que l'on frappe en Extrême-Orient, ils entrent à l'orchestre surtout au XXe siècle.", plus: "Plusieurs blocs de tailles différentes donnent plusieurs hauteurs approximatives, du plus aigu au plus grave." },
-  fouet: { histoire: "Le fouet, deux planchettes articulées, est utilisé à l'orchestre depuis le début du XXe siècle pour son claquement sec.", plus: "On le referme d'un geste vif du poignet : le claquement imite exactement un coup de fouet." }
+  fouet: { histoire: "Le fouet, deux planchettes articulées, est utilisé à l'orchestre depuis le début du XXe siècle pour son claquement sec.", plus: "On le referme d'un geste vif du poignet : le claquement imite exactement un coup de fouet." },
+  sopranos: { histoire: "Pendant des siècles, dans les églises d'Europe, les parties aiguës du chœur sont confiées à des garçons ; les femmes s'imposent peu à peu dans les chœurs mixtes, surtout au XIXe siècle.", plus: "En 1824, Beethoven fait entrer le chœur dans la symphonie : c'est le finale de la Neuvième, l'Ode à la joie. L'orchestre et les voix y chantent le même thème.",
+    jeux: [{ nom: "Voix tenue, sur « a »", b: "choeur-soprano", z: [60, 80] }] },
+  altosVoix: { histoire: "Le mot vient du latin altus, haut : à la Renaissance, le contratenor altus est la partie écrite au-dessus du ténor.", plus: "Pour entendre les altos, écoute juste en dessous de la mélodie : c'est la voix que l'on remarque le moins, et celle qui manque le plus quand elle se tait.",
+    jeux: [{ nom: "Voix tenue, sur « a »", b: "choeur-alto", z: [56, 75] }] },
+  tenors: { histoire: "Dans les premières polyphonies, le ténor tient un chant d'église en notes très longues, et les autres voix brodent autour. C'est de là que vient son nom.", plus: "Dans un chœur, on ne respire pas tous au même moment : les choristes se relaient, et le son ne s'arrête jamais.",
+    jeux: [{ nom: "Voix tenue, sur « a »", b: "choeur-tenor", z: [48, 68] }] },
+  basses: { histoire: "La vraie partie de basse, sous le ténor, apparaît dans la musique polyphonique au XVe siècle : la musique gagne alors un sol.", plus: "Quatre pupitres, soprano, alto, ténor, basse : c'est le chœur mixte, et l'écriture à quatre voix que l'on apprend encore aujourd'hui avec les chorals de Bach.",
+    jeux: [{ nom: "Voix tenue, sur « a »", b: "choeur-basse", z: [43, 63] }] }
 };

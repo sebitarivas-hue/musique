@@ -1,7 +1,7 @@
 // SONORA Orchestre : lecture des échantillons de la banque du site, partagée par les espaces 01 (explorer) et 03 (timbres).
 // Chaque lecture est rendue à l'avance (mixer) puis jouée : une seule lecture à la fois, `arreter` coupe tout.
-import { nomNote } from "./donnees.js?v=1f1390c6fb";
-import { mixer, preparer } from "../harmonie/echantillons.js?v=1f1390c6fb";
+import { nomNote } from "./donnees.js?v=45e4145990";
+import { mixer, preparer } from "../harmonie/echantillons.js?v=45e4145990";
 
 let ctx = null, sources = [], jeton = 0, sortie = null, salle = null;   // salle : la réverbération, une seule par contexte   // sortie : le seul nœud de gain en service (un par lecture, retiré à l'arrêt)
 // Une seule lecture compte : la dernière demandée. Chaque demande prend un numéro (`debut`) ; arrêter, ou demander autre chose, rend périmées celles qui sont encore en préparation.
@@ -36,7 +36,7 @@ export function placer(lr, inst) {
   if (!lr || !inst) return lr;
   const [L, R] = lr, n = L.length, a = ((inst.g0 + inst.g1) / 2) * Math.PI / 180;
   const pan = Math.max(-0.85, Math.min(0.85, Math.sin(a) * 0.85)), th = (pan + 1) * Math.PI / 4;
-  const prof = [1, 0.94, 0.88, 0.82, 0.78][inst.rang] ?? 0.9, gl = Math.cos(th) * prof, gr = Math.sin(th) * prof;
+  const prof = [1, 0.94, 0.88, 0.82, 0.78, 0.8][inst.rang] ?? 0.9, gl = Math.cos(th) * prof, gr = Math.sin(th) * prof;
   for (let i = 0; i < n; i++) { const m = (L[i] + R[i]) / 2; L[i] = m * gl; R[i] = m * gr; }   // sur place : pas de copie (mémoire d'un téléphone)
   return lr;
 }
@@ -49,6 +49,7 @@ export const NIVEAU_ORCHESTRE = {
   cors: 2, trompettes: 3, trombones: 3, tuba: 3, timbales: 1,
   xylophone: -2, cloches: -2, celesta: -5, grosseCaisse: 0, caisseClaire: -1, cymbales: -1, tamTam: 0,
   triangle: -5, tambourBasque: -3, fouet: -3, castagnettes: -4, blocsChinois: -4,
+  sopranos: 0, altosVoix: 0, tenors: 0, basses: 0.5,
 };
 // Applique le niveau relatif de chaque instrument. Aucune mesure, aucune amplification : une piste reste à son niveau, à un décibel près.
 export function equilibrer(listes, ids = []) {

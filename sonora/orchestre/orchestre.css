@@ -244,3 +244,6 @@ body.projection #plan svg { max-width: 100%; height: auto; }
 .accueil-famille a:hover, .accueil-famille a:focus-visible { background: var(--c); }
 body.projection .accueil-orchestre { display: none; }
 
+
+/* Le chœur, sous les quatre familles de l'orchestre : une seule bande sur toute la largeur (27/12/2026). */
+.accueil-famille:nth-child(5) { grid-column: 1 / -1; }

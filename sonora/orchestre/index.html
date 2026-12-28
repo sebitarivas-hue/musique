@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SONORA Orchestre</title>
 <meta name="description" content="Explorer l'orchestre symphonique : le plan des musiciens, les quatre familles, chaque instrument, sa tessiture et son timbre.">
-<link rel="stylesheet" href="../studio/studio.css?v=1f1390c6fb">
-<link rel="stylesheet" href="orchestre.css?v=1f1390c6fb">
+<link rel="stylesheet" href="../studio/studio.css?v=45e4145990">
+<link rel="stylesheet" href="orchestre.css?v=45e4145990">
 <link rel="stylesheet" href="../../eleves/espace/outils.css?v=4a942932">
 </head>
 <body data-niveau="eleve">
@@ -23,7 +23,7 @@
     <figure class="hero-orchestre"><img src="accueil_orchestre.jpg" width="1280" height="855" alt="Un orchestre symphonique vu du dessus, pendant un concert : les cordes devant, les bois, les cuivres au milieu, les percussions au fond, et le chef au centre." fetchpriority="high"><figcaption>Photo : Antoine Montulé, Orchestre symphonique étudiant de Toulouse (OSET), 2018, Wikimedia Commons, licence CC BY-SA 4.0, sans modification.</figcaption></figure>
     <div class="accueil-familles" id="accueil-familles" aria-label="Les instruments par famille"></div>
   </section>
-  <section class="intro"><h1>L'orchestre, <span>instrument par instrument</span></h1><p>Un guide pour apprendre à reconnaître les quatre familles, puis chaque instrument : sa place, sa hauteur, son timbre. Un parcours en cinq étapes, qui mène à l'écoute du Guide de l'orchestre de Britten.</p></section>
+  <section class="intro"><h1>L'orchestre, <span>instrument par instrument</span></h1><p>Un guide pour apprendre à reconnaître les quatre familles et le chœur, puis chaque instrument : sa place, sa hauteur, son timbre. Un parcours en cinq étapes, qui mène à l'écoute du Guide de l'orchestre de Britten.</p></section>
   <ol class="parcours" id="parcours" aria-label="Le parcours en cinq étapes"></ol>
   <p class="parcours-desc" id="parcours-desc" aria-live="polite"></p>
   <section id="explorer" aria-labelledby="t-explorer">
@@ -43,11 +43,11 @@
     <div class="melange" id="melange" role="group" aria-label="Faire jouer des sections ensemble">
       <span class="etq">Mélanger</span>
       <p class="consigne" id="m-consigne">Touche sur le plan les instruments que tu veux entendre, puis clique sur « Écouter l'accord », ou choisis une cadence. Fais des combinaisons : change l'accord, le jeu des cordes (pizzicato, trémolo…), ajoute ou enlève des percussions, et écoute ce que ça donne.</p>
-      <button type="button" class="p-garde" data-preset="cordes">Les cordes</button><button type="button" class="p-garde" data-preset="bois">Les bois</button><button type="button" class="p-garde" data-preset="cuivres">Les cuivres</button><button type="button" class="p-garde" data-preset="percussions">Les percussions</button><button type="button" class="p-garde" data-preset="tout">Tout l'orchestre</button>
+      <button type="button" class="p-garde" data-preset="cordes">Les cordes</button><button type="button" class="p-garde" data-preset="bois">Les bois</button><button type="button" class="p-garde" data-preset="cuivres">Les cuivres</button><button type="button" class="p-garde" data-preset="percussions">Les percussions</button><button type="button" class="p-garde" data-preset="tout">Tout l'orchestre</button><button type="button" class="p-garde" data-preset="voix">Le chœur</button><button type="button" class="p-garde" data-preset="choeur">Orchestre et chœur</button>
       <details class="reglages p-garde" open><summary>Réglages, expression et techniques</summary>
       <label class="m-etat">Jeu <select id="m-jeu"><option value="arco">normal (archet pour les cordes)</option><option value="pizz">pizzicato</option><option value="trem">trémolo</option><option value="col">col legno</option><option value="hrm">harmoniques</option><option value="stacc">staccato</option><option value="marc">marcato</option><option value="staccatissimo">staccatissimo (très détaché)</option><option value="portato">portato (demi-détaché)</option><option value="legato">legato (notes liées)</option><option value="tenuto">tenuto (note soutenue)</option><option value="battu" data-prof>battuto (archet frappé)</option><option value="sourdine" data-prof>avec sourdines (imitation)</option><option value="sulpont" data-prof>sul ponticello (imitation)</option></select></label>
       <div class="fam-expr" id="fam-expr" role="group" aria-label="Expression par famille">
-        <p class="m-etat">Par famille : chaque famille a son jeu, sa nuance et son motif. Les commandes Jeu, Nuance et Motif règlent les quatre familles d'un coup.</p>
+        <p class="m-etat">Par famille : chaque famille a son jeu, sa nuance et son motif. Les commandes Jeu, Nuance et Motif règlent toutes les familles d'un coup.</p>
         <table class="fam-table">
           <thead><tr><th scope="col">Famille</th><th scope="col">Jeu</th><th scope="col" data-prof>Nuance</th><th scope="col" data-prof>Motif</th></tr></thead>
           <tbody>
@@ -55,6 +55,7 @@
             <tr><th scope="row">Bois</th><td><select id="f-jeu-bois" aria-label="Jeu des bois"></select></td><td data-prof><select id="f-nuance-bois" aria-label="Nuance des bois"></select></td><td data-prof><select id="f-motif-bois" aria-label="Motif des bois"></select></td></tr>
             <tr><th scope="row">Cuivres</th><td><select id="f-jeu-cuivres" aria-label="Jeu des cuivres"></select></td><td data-prof><select id="f-nuance-cuivres" aria-label="Nuance des cuivres"></select></td><td data-prof><select id="f-motif-cuivres" aria-label="Motif des cuivres"></select></td></tr>
             <tr><th scope="row">Percussions</th><td><span class="m-etat">sans objet</span></td><td data-prof><select id="f-nuance-percussions" aria-label="Nuance des percussions"></select></td><td data-prof><select id="f-motif-percussions" aria-label="Motif des percussions"></select></td></tr>
+            <tr><th scope="row">Chœur</th><td><select id="f-jeu-voix" aria-label="Jeu du chœur"></select></td><td data-prof><select id="f-nuance-voix" aria-label="Nuance du chœur"></select></td><td data-prof><select id="f-motif-voix" aria-label="Motif du chœur"></select></td></tr>
           </tbody>
         </table>
       </div>
@@ -111,9 +112,9 @@
     <div class="fiche fiche-fugue" id="variations-corps"></div>
   </section>
 </main>
-<script type="module" src="orchestre.js?v=1f1390c6fb"></script>
-<script src="../barre-cours.js?v=1f1390c6fb"></script>
-<script src="../retour.js?v=1f1390c6fb"></script>
+<script type="module" src="orchestre.js?v=45e4145990"></script>
+<script src="../barre-cours.js?v=45e4145990"></script>
+<script src="../retour.js?v=45e4145990"></script>
 <script src="../../eleves/espace/photos.js?v=5314b3c6"></script>
 <script src="../../eleves/espace/jeux.js?v=12a5bff7"></script>
 <script src="../../eleves/espace/outils.js?v=ec5d39d2"></script>
