@@ -1,0 +1,228 @@
+/* Les listes, les tableaux et les exercices (28/12/2026) : « tu oublies un peu la DA quand il s'agit de faire des listes ou des exercices, je la veux partout ». Rien n'est retiré, seul l'aspect change. Élèves et enseignant. */
+/* Les questionnaires : un grand numéro par question, des réponses en bandes pleine largeur */
+.espace body[data-ecran=site] #app#app fieldset.qq { position: relative; display: block; border: 0; border-top: 6px solid #11110F; border-radius: 0; background: none; box-shadow: none; padding: 0 0 26px; margin: 0; counter-increment: qq; }
+.espace body[data-ecran=site] #app#app .quiz { counter-reset: qq; display: block; }
+.espace body[data-ecran=site] #app#app fieldset.qq legend { position: relative; float: none; display: block; width: 100%; margin: 0; padding: 14px 0 14px 96px; min-height: 92px; box-sizing: border-box; font: 900 27px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; color: #11110F; }
+.espace body[data-ecran=site] #app#app fieldset.qq legend .meta { display: block; font: 600 15px/1.2 "Instrument Sans", Arial, sans-serif; text-transform: none; margin-bottom: 6px; }
+.espace body[data-ecran=site] #app#app fieldset.qq legend::before { content: counter(qq); position: absolute; left: 0; top: 0; width: 78px; height: 92px; box-sizing: border-box; padding-top: 12px; text-align: center; background: #4658FF; color: #F5F5E9; font: 900 78px/.92 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; }
+.espace body[data-ecran=site] #app#app fieldset.qq:nth-of-type(3n+2) legend::before { background: #FF5638; color: #11110F; }
+.espace body[data-ecran=site] #app#app fieldset.qq:nth-of-type(3n) legend::before { background: #FFC400; color: #11110F; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt { display: grid; grid-template-columns: 56px 1fr; gap: 0; align-items: stretch; margin: 0 0 -3px; padding: 0; min-height: 56px; border: 3px solid #11110F; border-radius: 0; background: #fff; font-size: 18px; line-height: 1.3; counter-increment: op; cursor: pointer; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt { position: relative; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; top: 0; margin: 0; cursor: pointer; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt::before { content: counter(op, upper-alpha); display: flex; align-items: center; justify-content: center; background: #11110F; color: #D6FF00; font: 900 28px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt > span { padding: 14px 18px; align-self: center; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt:hover { background: #D6FF00; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt:focus-within { outline: 4px solid #4658FF; outline-offset: 2px; z-index: 1; }
+.espace body[data-ecran=site] #app#app fieldset.qq.good .opt:hover, .espace body[data-ecran=site] #app#app fieldset.qq.bad .opt:hover { background: #fff; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt.right, .espace body[data-ecran=site] #app#app fieldset.qq .opt.right:hover { background: #D6FF00; font-weight: 700; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt.wrong, .espace body[data-ecran=site] #app#app fieldset.qq .opt.wrong:hover { background: #FF5638; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt.right::after, .espace body[data-ecran=site] #app#app fieldset.qq .opt.wrong::after { content: none; }
+.espace body[data-ecran=site] #app#app fieldset.qq .fb { margin: 0; padding: 16px 18px 0; background: #11110F; color: #D6FF00 !important; font: 900 24px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.espace body[data-ecran=site] #app#app fieldset.qq .ex { margin: 0; padding: 8px 18px 16px; background: #11110F; color: #F5F5E9; font-size: 17px; line-height: 1.45; }
+.espace body[data-ecran=site] #app#app .score:not(:empty) { background: #D6FF00; color: #11110F; border: 0; border-radius: 0; padding: 18px 20px; font: 900 34px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+/* Les tableaux */
+.espace body[data-ecran=site] #app#app .tbl { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .tbl table { border: 0; border-collapse: collapse; background: none; width: 100%; }
+.espace body[data-ecran=site] #app#app .tbl th { background: #11110F !important; color: #D6FF00 !important; border: 0; padding: 12px 14px 9px; font: 900 20px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-align: left; vertical-align: bottom; }
+.espace body[data-ecran=site] #app#app .tbl td { background: none !important; border: 0; border-bottom: 3px solid #11110F; padding: 12px 14px; font-size: 16px; line-height: 1.4; vertical-align: top; color: #11110F; }
+.espace body[data-ecran=site] #app#app .tbl tbody th, .espace body[data-ecran=site] #app#app .tbl td:first-child { font: 900 21px/1.05 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; padding-top: 14px; }
+.espace body[data-ecran=site] #app#app .tbl tbody th { color: #11110F !important; background: none !important; border-bottom: 3px solid #11110F; vertical-align: top; }
+.espace body[data-ecran=site] #app#app .tbl tbody tr:hover > * { background: #fff !important; }
+/* Les listes : un filet, un carré, de la place */
+.espace body[data-ecran=site] #app#app .prose ul, .espace body[data-ecran=site] #app#app ul.plain, .espace body[data-ecran=site] #app#app ul.crit { list-style: none; margin: 8px 0 18px; padding: 0; border-top: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app .prose ul > li, .espace body[data-ecran=site] #app#app ul.plain > li, .espace body[data-ecran=site] #app#app ul.crit > li { position: relative; display: block; margin: 0; padding: 11px 0 11px 30px; border: 0; border-bottom: 1px solid #11110F; font-size: 17px; line-height: 1.4; background: none; }
+.espace body[data-ecran=site] #app#app .prose ul > li::before, .espace body[data-ecran=site] #app#app ul.plain > li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 13px; height: 13px; background: #FF5638; border-radius: 0; transform: none; }
+.espace body[data-ecran=site] #app#app ul.crit > li { padding-left: 62px; }
+.espace body[data-ecran=site] #app#app ul.crit > li::before { content: none; }
+.espace body[data-ecran=site] #app#app ul.crit > li .code { position: absolute; left: 0; top: 7px; width: 46px; box-sizing: border-box; padding: 7px 0 4px; text-align: center; background: #11110F; color: #D6FF00; border: 0; border-radius: 0; font: 900 20px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; }
+.espace body[data-ecran=site] #app#app .prose h3 { font: 900 26px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; margin: 26px 0 10px; }
+.espace body[data-ecran=site] #app#app .prose p { font-size: 17px; line-height: 1.5; }
+.espace body[data-ecran=site] #app#app .chips .tag { border: 2px solid #11110F; border-radius: 0; background: #fff; color: #11110F; padding: 7px 11px; font-weight: 600; font-size: 16px; }
+.espace body[data-ecran=site] #app#app .chips .tag.fil-mot { background: #11110F; color: #D6FF00; }
+.espace body[data-ecran=site] #app#app .note { border: 0; border-left: 14px solid #FF5638; border-radius: 0; background: #fff; box-shadow: none; padding: 16px 18px; font-size: 17px; line-height: 1.45; }
+.espace body[data-ecran=site] #app#app .staff { height: 14px; background: #11110F; border: 0; margin: 28px 0; }
+.espace body[data-ecran=site] #app#app .staff > * { display: none; }
+.espace body[data-ecran=site] #app#app .staff::before, .espace body[data-ecran=site] #app#app .staff::after { content: none; }
+/* Les écoutes : des bandes à toucher */
+.espace body[data-ecran=site] #app#app .sons { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.espace body[data-ecran=site] #app#app .sonbtn { width: 100%; max-width: none; margin: 0; display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 0 16px; padding: 0; border: 0; border-radius: 0; background: #11110F; color: #F5F5E9; text-align: left; font-size: 17px; font-weight: 600; min-height: 60px; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .sonbtn .sp { align-self: stretch; width: auto; height: auto; min-height: 60px; background: #D6FF00; color: #11110F; border-radius: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+.espace body[data-ecran=site] #app#app .sonbtn .so-t { padding: 11px 16px 11px 0; font-size: 17px; font-weight: 600; line-height: 1.3; color: #F5F5E9; align-self: center; }
+.espace body[data-ecran=site] #app#app .sonbtn .so-t small { color: #F5F5E9; opacity: .8; font-size: 13px; font-weight: 400; display: block; margin-top: 3px; }
+.espace body[data-ecran=site] #app#app .sonbtn:hover .sp { background: #F5F5E9; }
+.espace body[data-ecran=site] #app#app ol.pl-liste { list-style: none; margin: 10px 0 0; padding: 0; counter-reset: pl; border-top: 6px solid #11110F; }
+.espace body[data-ecran=site] #app#app ol.pl-liste > li { counter-increment: pl; display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 0 14px; align-items: center; margin: 0; padding: 9px 0; border: 0; border-bottom: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app ol.pl-liste > li::marker { content: ""; }
+.espace body[data-ecran=site] #app#app ol.pl-liste > li::before { content: counter(pl); font: 900 38px/.9 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; color: #4658FF; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-t { display: block; min-width: 0; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-t b { display: block; font: 900 23px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-t .small { font-size: 15px; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-liens { display: flex; gap: 4px; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-liens a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; background: #11110F; color: #D6FF00; border: 0; text-decoration: none; font-weight: 600; font-size: 15px; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-liens a + a { background: none; color: #11110F; box-shadow: inset 0 0 0 3px #11110F; }
+.espace body[data-ecran=site] #app#app .pl-liste .pl-liens a:hover { background: #D6FF00; color: #11110F; }
+.espace body[data-ecran=site] #app#app .sonbtn .sp::after { position: static; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #11110F; margin-left: 4px; }
+.espace body[data-ecran=site] #app#app .sonbtn[aria-pressed="true"] .sp { background: #FF5638; }
+.espace body[data-ecran=site] #app#app .sonbtn[aria-pressed="true"] .sp::after { width: 16px; height: 16px; border: 0; background: #11110F; margin: 0; }
+/* Les mots pour entendre : un titre en étiquette, l'idée, puis où aller */
+.espace body[data-ecran=site] #app#app .voc-n { gap: 34px 16px; margin-top: 34px; }
+.espace body[data-ecran=site] #app#app .voc-n .cp { border: 0; background: none; padding: 0; align-content: stretch; }
+.espace body[data-ecran=site] #app#app .cp-n { position: relative; border: 3px solid #11110F; border-radius: 0; background: #fff; box-shadow: none; padding: 34px 16px 16px; display: flex; flex-direction: column; }
+.espace body[data-ecran=site] #app#app .cp-n h4 { margin: -54px 0 14px -27px; align-self: flex-start; background: #11110F; color: #D6FF00; padding: 10px 14px 7px; font: 900 25px/.98 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.espace body[data-ecran=site] #app#app .voc-n > .cp:nth-child(3n+2) .cp-n h4 { background: #4658FF; color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .voc-n > .cp:nth-child(3n) .cp-n h4 { background: #FF5638; color: #11110F; }
+.espace body[data-ecran=site] #app#app .cp-n p { font-size: 16px; line-height: 1.45; margin: 0 0 12px; }
+.espace body[data-ecran=site] #app#app .cp-n .cp-e { background: #D6FF00; margin: 0 -16px 14px; padding: 11px 16px; }
+.espace body[data-ecran=site] #app#app .cp-liens { display: block; margin: 8px 0 14px; border-top: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app .cp-n .cp-liens { margin: auto -16px -16px; }
+.espace body[data-ecran=site] #app#app .cp-liens a { display: grid; grid-template-columns: 92px minmax(0, 1fr) 14px; gap: 10px; align-items: center; min-height: 46px; margin: 0; padding: 7px 16px; border: 0; border-bottom: 1px solid #11110F; border-radius: 0; background: none; color: #11110F; font-size: 15px; font-weight: 600; line-height: 1.25; text-decoration: none; max-width: none; }
+.espace body[data-ecran=site] #app#app .cp-liens a i { display: block; margin: 0; font-style: normal; font-weight: 400; font-size: 13px; }
+.espace body[data-ecran=site] #app#app .cp-liens a::after { content: "\203A"; font-size: 22px; line-height: 1; }
+.espace body[data-ecran=site] #app#app .cp-liens a:last-child { border-bottom: 0; }
+.espace body[data-ecran=site] #app#app .cp-liens a:hover { background: #11110F; color: #D6FF00; }
+/* Une écoute : une bande noire qui se touche partout, YouTube à côté */
+.espace body[data-ecran=site] #app#app .listen-duo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: stretch; margin: 0 0 4px; width: 100%; max-width: none; }
+.espace body[data-ecran=site] #app#app .listens { display: grid; grid-template-columns: 1fr; gap: 4px; }
+.espace body[data-ecran=site] #app#app .listen { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 0; min-height: 54px; margin: 0; padding: 0; border: 0; border-radius: 0; background: #11110F; color: #F5F5E9; font-weight: 600; font-size: 17px; line-height: 1.25; text-decoration: none; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .listen .play { align-self: stretch; width: 48px; height: auto; min-height: 54px; margin: 0; display: flex; align-items: center; justify-content: center; border-radius: 0; background-color: #D6FF00; color: #11110F; }
+.espace body[data-ecran=site] #app#app .listen > span:not(.play):not(.sr) { padding: 9px 14px; color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .listen .svc, .espace body[data-ecran=site] #app#app .listen .meta { display: inline; margin-left: 8px; font: 400 14px/1 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; color: #D6FF00; }
+.espace body[data-ecran=site] #app#app .listen:hover .play { background-color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .listen-yt { display: flex; align-items: center; justify-content: center; min-width: 96px; width: auto; min-height: 54px; height: auto; padding: 0 14px; border: 3px solid #11110F; border-radius: 0; background: #fff; box-sizing: border-box; text-decoration: none; }
+.espace body[data-ecran=site] #app#app .listen-yt .svc { font: 600 15px/1 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; color: #11110F; }
+.espace body[data-ecran=site] #app#app .listen-yt:hover { background: #D6FF00; }
+.espace body[data-ecran=site] #app#app .consigne { border: 0; border-left: 14px solid #D6FF00; border-radius: 0; background: #fff; margin: 0 0 18px; padding: 12px 16px; }
+.espace body[data-ecran=site] #app#app .consigne .label { font: 700 15px/1.2 "Instrument Sans", Arial, sans-serif; }
+/* Les listes numérotées : le chiffre en grand */
+.espace body[data-ecran=site] #app#app .consigne ol, .espace body[data-ecran=site] #app#app ol.plain, .espace body[data-ecran=site] #app#app ol.reso-et, .espace body[data-ecran=site] #app#app ol.sl, .espace body[data-ecran=site] #app#app ol.pj-etapes, .espace body[data-ecran=site] #app#app ol.ch-etapes { list-style: none; counter-reset: li; margin: 8px 0 0; padding: 0; }
+.espace body[data-ecran=site] #app#app ol.plain, .espace body[data-ecran=site] #app#app ol.reso-et, .espace body[data-ecran=site] #app#app ol.sl, .espace body[data-ecran=site] #app#app ol.pj-etapes, .espace body[data-ecran=site] #app#app ol.ch-etapes { border-top: 3px solid #11110F; margin-bottom: 18px; }
+.espace body[data-ecran=site] #app#app .consigne ol > li, .espace body[data-ecran=site] #app#app ol.plain > li, .espace body[data-ecran=site] #app#app ol.reso-et > li, .espace body[data-ecran=site] #app#app ol.sl > li, .espace body[data-ecran=site] #app#app ol.pj-etapes > li, .espace body[data-ecran=site] #app#app ol.ch-etapes > li { counter-increment: li; position: relative; display: block; margin: 0; padding: 10px 0 10px 46px; border: 0; border-bottom: 1px solid #11110F; font-size: 17px; line-height: 1.4; min-height: 24px; list-style: none; background: none; }
+.espace body[data-ecran=site] #app#app .consigne ol > li:last-child { border-bottom: 0; }
+.espace body[data-ecran=site] #app#app .consigne ol > li::before, .espace body[data-ecran=site] #app#app ol.plain > li::before, .espace body[data-ecran=site] #app#app ol.reso-et > li::before, .espace body[data-ecran=site] #app#app ol.sl > li::before, .espace body[data-ecran=site] #app#app ol.pj-etapes > li::before, .espace body[data-ecran=site] #app#app ol.ch-etapes > li::before { content: counter(li); position: absolute; left: 0; top: 9px; width: auto; height: auto; background: none; color: #4658FF; font: 900 29px/.9 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app ol.pj-etapes > li, .espace body[data-ecran=site] #app#app ol.ch-etapes > li { padding: 15px 0 15px 66px; }
+.espace body[data-ecran=site] #app#app ol.pj-etapes > li::before, .espace body[data-ecran=site] #app#app ol.ch-etapes > li::before { font-size: 52px; top: 13px; color: #FF5638; }
+.espace body[data-ecran=site] #app#app ol.pj-etapes > li > b, .espace body[data-ecran=site] #app#app ol.ch-etapes > li > b { display: block; font: 900 23px/1.05 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 0 0 5px; }
+.espace body[data-ecran=site] #app#app ol.pj-etapes > li > span, .espace body[data-ecran=site] #app#app ol.ch-etapes > li > span { display: block; font-size: 17px; line-height: 1.45; color: #11110F; }
+.espace body[data-ecran=site] #app#app ol.ch-etapes > li .btn2 { margin-top: 10px; }
+/* Le déroulé minuté */
+.espace body[data-ecran=site] #app#app ul.steps { list-style: none; margin: 8px 0 18px; padding: 0; border-top: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app ul.steps > li { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 16px; align-items: start; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid #11110F; font-size: 17px; line-height: 1.42; }
+.espace body[data-ecran=site] #app#app ul.steps > li .min { display: block; box-sizing: border-box; width: 74px; padding: 7px 0 4px; text-align: center; border: 0; border-radius: 0; background: #11110F; color: #D6FF00; font: 900 20px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app ul.steps > li .label { font-weight: 700; background: #D6FF00; padding: 1px 6px; color: #11110F; }
+/* Classer ce qu'on entend */
+.espace body[data-ecran=site] #app#app .grille { border-top: 3px solid #11110F; margin-top: 10px; }
+.espace body[data-ecran=site] #app#app .grille .g-ligne { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; margin: 0; border-bottom: 1px solid #11110F; }
+.espace body[data-ecran=site] #app#app .grille .g-ligne > b { font: 900 21px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+/* Projets, sortie, rôles, échos */
+.espace body[data-ecran=site] #app#app ul.pj-sujets, .espace body[data-ecran=site] #app#app ul.pj-check { list-style: none; margin: 8px 0 18px; padding: 0; border-top: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app ul.pj-sujets > li, .espace body[data-ecran=site] #app#app ul.pj-check > li { position: relative; margin: 0; padding: 11px 0 11px 32px; border-bottom: 1px solid #11110F; font-size: 17px; line-height: 1.4; break-inside: avoid; }
+.espace body[data-ecran=site] #app#app ul.pj-sujets > li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 13px; height: 13px; background: #FF5638; }
+.espace body[data-ecran=site] #app#app ul.pj-check > li::before { content: ""; position: absolute; left: 0; top: 13px; width: 18px; height: 18px; box-sizing: border-box; border: 3px solid #11110F; background: #fff; }
+.espace body[data-ecran=site] #app#app .pj-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 3px solid #11110F; border-width: 3px 0 0 3px; margin: 12px 0 18px; }
+.espace body[data-ecran=site] #app#app .pj-roles > div { border: 3px solid #11110F; border-width: 0 3px 3px 0; padding: 14px 16px 16px; background: #fff; font-size: 16px; line-height: 1.45; }
+.espace body[data-ecran=site] #app#app .pj-roles > div > b:first-child { display: block; font: 900 24px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin-bottom: 8px; }
+.espace body[data-ecran=site] #app#app .pj-grille { overflow-x: auto; }
+.espace body[data-ecran=site] #app#app .pj-grille table { border-collapse: collapse; width: 100%; border: 0; background: none; }
+.espace body[data-ecran=site] #app#app .pj-grille thead th { background: #11110F; color: #D6FF00; border: 0; padding: 12px 14px 9px; font: 900 19px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-align: left; vertical-align: bottom; }
+.espace body[data-ecran=site] #app#app .pj-grille tbody th { background: none; color: #11110F; border: 0; border-bottom: 3px solid #11110F; padding: 13px 14px 13px 0; font: 900 21px/1.05 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-align: left; vertical-align: top; min-width: 190px; }
+.espace body[data-ecran=site] #app#app .pj-grille tbody th .small { display: block; margin-top: 5px; font: 400 14px/1.35 "Instrument Sans", Arial, sans-serif; text-transform: none; }
+.espace body[data-ecran=site] #app#app .pj-grille td { background: none; border: 0; border-bottom: 3px solid #11110F; padding: 13px 14px; font-size: 16px; line-height: 1.4; vertical-align: top; }
+.espace body[data-ecran=site] #app#app .pj-encart { background: #4658FF; color: #F5F5E9; border: 0; border-radius: 0; padding: 18px 20px; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .pj-encart > b { display: block; font: 900 27px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin-bottom: 8px; color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .pj-encart p, .espace body[data-ecran=site] #app#app .pj-encart span { color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .echo-c { border: 0; border-top: 6px solid #FF5638; border-radius: 0; background: #fff; box-shadow: none; padding: 14px 16px 16px; }
+.espace body[data-ecran=site] #app#app .echo-c > b { display: block; font: 900 26px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 8px 0; }
+.espace body[data-ecran=site] #app#app .echo-c > p { font-size: 17px; line-height: 1.45; }
+.espace body[data-ecran=site] #app#app .echo-c .rel { display: inline-block; background: #11110F; color: #D6FF00; border: 0; border-radius: 0; padding: 5px 9px; font: 600 14px/1.1 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app details.plus-echos > summary { list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; box-sizing: border-box; padding: 10px 14px 8px; border: 3px solid #11110F; background: none; font: 900 20px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; cursor: pointer; }
+.espace body[data-ecran=site] #app#app details.plus-echos > summary::-webkit-details-marker { display: none; }
+.espace body[data-ecran=site] #app#app details.plus-echos > summary::after { content: "+"; font-size: 26px; }
+.espace body[data-ecran=site] #app#app details.plus-echos[open] > summary { background: #11110F; color: #D6FF00; }
+.espace body[data-ecran=site] #app#app details.plus-echos[open] > summary::after { content: "\2212"; }
+.espace body[data-ecran=site] #app#app .trace { border: 0; border-left: 14px solid #4658FF; border-radius: 0; background: #fff; padding: 14px 18px; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .trace p { font-size: 18px; line-height: 1.5; }
+/* Le répertoire de la chorale */
+.espace body[data-ecran=site] #app#app .ch-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 26px 14px; }
+.espace body[data-ecran=site] #app#app .ch-r { border: 0; border-top: 6px solid #11110F; border-radius: 0; background: #fff; box-shadow: none; padding: 14px 16px 16px; }
+.espace body[data-ecran=site] #app#app .ch-r:nth-child(4n+2) { border-top-color: #FF5638; }
+.espace body[data-ecran=site] #app#app .ch-r:nth-child(4n+3) { border-top-color: #4658FF; }
+.espace body[data-ecran=site] #app#app .ch-r:nth-child(4n) { border-top-color: #FFC400; }
+.espace body[data-ecran=site] #app#app .ch-r h3 { font: 900 28px/.98 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 12px 0 8px; }
+.espace body[data-ecran=site] #app#app .ch-r .etq { border: 0; border-radius: 0; padding: 5px 9px; background: #11110F; color: #F5F5E9; font: 600 13px/1.1 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .ch-r .etq.etq-site { background: #D6FF00; color: #11110F; }
+.espace body[data-ecran=site] #app#app .ch-salle { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 3px solid #11110F; border-width: 3px 0 0 3px; }
+.espace body[data-ecran=site] #app#app .ch-salle > div { border: 3px solid #11110F; border-width: 0 3px 3px 0; padding: 14px 16px; background: #fff; border-radius: 0; }
+.espace body[data-ecran=site] #app#app .ch-salle > div > b { display: block; font: 900 23px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin-bottom: 6px; }
+/* Faust */
+.espace body[data-ecran=site] #app#app .fnav { display: flex; flex-wrap: wrap; gap: 0; border: 0; }
+.espace body[data-ecran=site] #app#app .fnav a { border: 3px solid #11110F; margin: 0 -3px -3px 0; padding: 12px 14px 9px; border-radius: 0; background: #fff; color: #11110F; font: 900 18px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-decoration: none; }
+.espace body[data-ecran=site] #app#app .fnav a[aria-current], .espace body[data-ecran=site] #app#app .fnav a.on { background: #11110F; color: #D6FF00; }
+.espace body[data-ecran=site] #app#app .fq .fq-q { font: 900 27px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; border-radius: 0; }
+.espace body[data-ecran=site] #app#app .faust-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px; border: 0; background: none; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t { display: flex; flex-direction: column; min-height: 0; padding: 0 0 16px; gap: 8px; border: 0; background: #11110F; color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t > * { margin-left: 16px; margin-right: 16px; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t > .ea-vig, .espace body[data-ecran=site] #app#app .faust-grille .car-t > .ep-ph { display: block; order: -1; width: auto; height: 170px; margin: 0; position: static; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t > b { font: 900 28px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; color: #D6FF00; margin-top: -36px; align-self: flex-start; background: #11110F; padding: 10px 12px 4px 16px; margin-left: 0; position: relative; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t .car-d { color: #F5F5E9; font-size: 16px; line-height: 1.4; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t .car-n, .espace body[data-ecran=site] #app#app .faust-grille .car-t .car-go { display: none; }
+.espace body[data-ecran=site] #app#app .faust-grille .car-t:hover > b { background: #D6FF00; color: #11110F; }
+/* La notion d'une séquence, les passerelles, l'Atlas, les tuiles d'outils */
+.espace body[data-ecran=site] #app#app .card.fil-notion { background: #4658FF; color: #F5F5E9; border: 0; border-radius: 0; box-shadow: none; padding: 20px 22px 18px; }
+.espace body[data-ecran=site] #app#app .card.fil-notion .label, .espace body[data-ecran=site] #app#app .card.fil-notion .small, .espace body[data-ecran=site] #app#app .card.fil-notion a, .espace body[data-ecran=site] #app#app .card.fil-notion h2 { color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .card.fil-notion h2 { font: 900 38px/.96 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 6px 0 12px; }
+.espace body[data-ecran=site] #app#app .card.fil-notion .tag { background: #F5F5E9; color: #11110F; border: 0; }
+.espace body[data-ecran=site] #app#app .fils { display: flex; flex-wrap: wrap; gap: 4px; }
+.espace body[data-ecran=site] #app#app .fils .fil-r:not(.ep-carte) { display: inline-flex; align-items: center; min-height: 42px; box-sizing: border-box; padding: 8px 14px 6px; border: 0; border-left: 10px solid var(--f, #D6FF00); border-radius: 0; background: #11110F; color: #F5F5E9; font: 900 18px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-decoration: none; box-shadow: none; }
+.espace body[data-ecran=site] #app#app .fils .fil-r:not(.ep-carte)::before { content: none; }
+.espace body[data-ecran=site] #app#app .fils .fil-r:not(.ep-carte):hover, .espace body[data-ecran=site] #app#app .fils .fil-r[aria-current]:not(.ep-carte) { background: #D6FF00; color: #11110F; }
+.espace body[data-ecran=site] #app#app .atlas-bloc { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 0; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-tete { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: #11110F; color: #F5F5E9; padding: 12px 16px 9px; border: 0; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-etiq { background: none; padding: 0; border: 0; color: #D6FF00; font: 900 23px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-q { color: #F5F5E9; font-size: 16px; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-liens { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border: 3px solid #11110F; border-width: 0 0 0 3px; background: #11110F; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-l { display: block; margin: 0; padding: 11px 14px 9px; border: 3px solid #11110F; border-width: 0 3px 3px 0; border-radius: 0; background: #fff; color: #11110F; font: 900 20px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; text-decoration: none; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-l .ab-k { display: block; margin: 0 0 4px; color: #11110F; font: 400 14px/1.2 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .atlas-bloc .ab-l:hover { background: #D6FF00; }
+.espace body[data-ecran=site] #app#app .labo-grille { gap: 4px; }
+.espace body[data-ecran=site] #app#app .labo-tuile { border: 0; border-radius: 0; background: #11110F; color: #F5F5E9; box-shadow: none; padding: 14px 16px; }
+.espace body[data-ecran=site] #app#app .labo-tuile .labo-n { color: #D6FF00; font: 900 44px/.9 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .labo-tuile b { color: #F5F5E9; font: 900 23px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .labo-tuile .small { color: #F5F5E9; }
+.espace body[data-ecran=site] #app#app .labo-tuile:hover { background: #4658FF; }
+.espace body[data-ecran=site] #app#app .pseq-chant { border: 0; border-radius: 0; background: #FFC400; color: #11110F; padding: 14px 16px; box-shadow: none; text-decoration: none; }
+.espace body[data-ecran=site] #app#app .pseq-chant b { display: block; font: 900 26px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .due { border: 3px solid #11110F; border-radius: 0; background: #fff; box-shadow: none; padding: 14px 18px; }
+.espace body[data-ecran=site] #app#app .tile :is(h2, h3, .h3):not(.x) { overflow-wrap: normal; word-break: normal; hyphens: none; font-size: 21px; }
+@media (min-width: 1000px) { .espace body[data-ecran=site] #app#app .faust-grille { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* Les parcours, les ensembles liés à une notion */
+.espace body[data-ecran=site] #app#app .parcours-rel { gap: 26px 14px; }
+.espace body[data-ecran=site] #app#app .parcours-rel > section.card { border: 0; border-radius: 0; background: #fff; box-shadow: none; padding: 0 16px 16px; }
+.espace body[data-ecran=site] #app#app .parcours-rel > section.card > .ea-vig { display: block; width: auto; height: 130px; margin: 0 -16px; }
+.espace body[data-ecran=site] #app#app .parcours-rel > section.card > h3 { display: table; position: relative; margin: -24px 12px 10px -16px; padding: 10px 14px 5px 16px; background: #11110F; color: #D6FF00; font: 900 25px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .parcours-rel .chips { display: grid; gap: 4px; }
+.espace #app#app#app#app .en-renvoi > h2 { font: 900 34px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; letter-spacing: 0; margin: 0 0 6px; padding: 0; border: 0; color: inherit; }
+.espace #app#app#app#app .en-renvoi > p { font-size: 16px; margin: 0 0 12px; }
+.espace #app#app#app#app .en-renvoi { box-sizing: border-box; padding: 0 16px; }
+.espace body[data-ecran=site] #app#app .labo-grille { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); border: 0; }
+@media (min-width: 1000px) { .espace body[data-ecran=site] #app#app .tiles { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+.espace body[data-ecran=site] #app#app .fliens .fl { border: 3px solid #11110F; background: #fff; color: #11110F; border-radius: 0; padding: 9px 13px; font-weight: 600; }
+.espace body[data-ecran=site] #app#app .fliens .fl .fl-t { display: block; margin: 0 0 3px; color: #11110F; font: 400 13px/1.2 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; }
+.espace body[data-ecran=site] #app#app .fliens .fl:hover { background: #D6FF00; }
+.espace body[data-ecran=site] #app#app section.notion > h2 { font: 900 34px/1 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+/* Les petites galeries : la photo entière, sa légende sur une étiquette noire qui remonte */
+.espace body[data-ecran=site] #app#app .galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px 14px; align-items: start; margin: 14px 0 22px; }
+.espace body[data-ecran=site] #app#app .gimg { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.espace body[data-ecran=site] #app#app .gimg .gl { display: block; background: #11110F; border: 0; }
+.espace body[data-ecran=site] #app#app .gimg .gl img { display: block; width: 100%; height: 210px; object-fit: contain; border: 0; border-radius: 0; background: #11110F; }
+.espace body[data-ecran=site] #app#app .gimg figcaption { padding: 0; background: none; font-size: 13px; line-height: 1.4; color: #11110F; }
+.espace body[data-ecran=site] #app#app .gimg figcaption b { display: table; position: relative; margin: -14px 0 6px; padding: 8px 12px 4px; background: #11110F; color: #D6FF00; font: 900 19px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; }
+.espace body[data-ecran=site] #app#app .gimg .gph { display: flex; flex-direction: column; justify-content: flex-end; min-height: 120px; box-sizing: border-box; padding: 14px; border: 3px solid #11110F; border-radius: 0; background: #fff; color: #11110F; font: 900 21px/1.02 "Archivo Variable", Arial, sans-serif; font-stretch: 62%; text-transform: uppercase; text-decoration: none; }
+.espace body[data-ecran=site] #app#app .gimg .gph .small { margin-top: 6px; font: 400 14px/1.3 "Instrument Sans", Arial, sans-serif; text-transform: none; }
+.espace body[data-ecran=site] #app#app .ep-avec > .consigne, .espace body[data-ecran=site] #app#app .ep-avec > ol, .espace body[data-ecran=site] #app#app .ep-avec > .comparer, .espace body[data-ecran=site] #app#app .ep-avec > .lecon { display: flow-root; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt.wrong > span { text-decoration: line-through; text-decoration-thickness: 2px; }
+.espace body[data-ecran=site] #app#app fieldset.qq .opt.wrong::before { content: "\00d7"; background: #FF5638; color: #11110F; border-right: 3px solid #11110F; }
+.espace body[data-ecran=site] #app#app fieldset.qq .ex { border-left: 0; }
+@media (max-width: 759px) { .espace body[data-ecran=site] #app#app fieldset.qq legend { padding-left: 78px; min-height: 74px; font-size: 23px; } .espace body[data-ecran=site] #app#app fieldset.qq legend::before { width: 62px; height: 74px; font-size: 62px; } .espace body[data-ecran=site] #app#app fieldset.qq .opt { grid-template-columns: 48px 1fr; } .espace body[data-ecran=site] #app#app ol.pl-liste > li { grid-template-columns: 44px minmax(0, 1fr); } .espace body[data-ecran=site] #app#app .pl-liste .pl-liens { grid-column: 2; margin-top: 8px; } .espace body[data-ecran=site] #app#app .pl-liste .pl-t b { font-size: 21px; } .espace body[data-ecran=site] #app#app .tbl { overflow-x: auto; } .espace body[data-ecran=site] #app#app .tbl th, .espace body[data-ecran=site] #app#app .tbl td { padding-left: 10px; padding-right: 10px; } .espace body[data-ecran=site] #app#app .tbl td { font-size: 15px; } .espace body[data-ecran=site] #app#app .tbl td:first-child { font-size: 18px; } .espace body[data-ecran=site] #app#app .voc-n { padding: 0 3px 0 11px; } }
+@media (max-width: 759px) { .espace body[data-ecran=site] #app#app .grille .g-ligne { grid-template-columns: 1fr; gap: 8px; } .espace body[data-ecran=site] #app#app ul.steps > li { grid-template-columns: 62px minmax(0, 1fr); gap: 12px; } .espace body[data-ecran=site] #app#app ul.steps > li .min { width: 62px; } .espace body[data-ecran=site] #app#app .listen-yt { min-width: 78px; padding: 0 8px; } .espace body[data-ecran=site] #app#app .ch-liste { grid-template-columns: 1fr; } .espace body[data-ecran=site] #app#app ol.pj-etapes > li, .espace body[data-ecran=site] #app#app ol.ch-etapes > li { padding-left: 52px; } }
+@media (max-width: 759px) { .espace #app#app#app .cv-porte { min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 150px 16px 16px; box-sizing: border-box; } .espace #app#app#app .cv-porte b, .espace #app#app#app .cv-porte small { position: relative; left: auto; right: auto; bottom: auto; max-width: none; } .espace #app#app#app .cv-porte b { margin-bottom: 14px; line-height: .9; } .espace body[data-ecran=site] #app#app .galerie { grid-template-columns: 1fr 1fr; gap: 16px 8px; } .espace body[data-ecran=site] #app#app .gimg .gl img { height: 150px; } }
