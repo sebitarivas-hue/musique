@@ -3560,7 +3560,7 @@ async function jouerSon(cle, bouton) {
   const enCours = SON_EN_COURS && SON_EN_COURS.b === bouton;
   toutArreter(); if (enCours || !(SONS_JS[cle] || cle in STUDIO) || !audio()) return;
   const arrets = ARRETS;
-  let studio = null; if (cle in STUDIO) { bouton.setAttribute("aria-busy", "true"); studio = await Promise.race([chargerStudio(cle), attendre(8000)]); bouton.removeAttribute("aria-busy"); if (SON_EN_COURS || arrets !== ARRETS) return; }
+  let studio = null; if (cle in STUDIO) { bouton.setAttribute("aria-busy", "true"); studio = await Promise.race([chargerStudio(cle), attendre(25000)]); bouton.removeAttribute("aria-busy"); if (SON_EN_COURS || arrets !== ARRETS) return; }
   /* un bouton qui annonce une œuvre et ses interprètes ne joue jamais autre chose à la place */
   if (!studio && D.sonsCredits[cle]) { toast("L'enregistrement n'est pas arrivé. Vérifie la connexion et réessaie."); return; }
   ENREG = new Set(); if (!studio) try { SONS_JS[cle](); } catch (_) {} const besoins = [...ENREG]; ENREG = null;
