@@ -246,32 +246,32 @@ export const PHOTOS = {
   "f": "choeur_sopranos.png",
   "w": 280,
   "h": 280,
-  "titre": "Luca della Robbia, Cantoria (détail)",
-  "auteur": "Ricardo André Frantz",
-  "licence": "CC BY-SA 3.0"
+  "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
+  "auteur": "auteur non indiqué",
+  "licence": "domaine public"
  },
  "altosVoix": {
   "f": "choeur_altosvoix.png",
   "w": 280,
   "h": 280,
-  "titre": "Luca della Robbia, Cantoria (détail)",
-  "auteur": "Ricardo André Frantz",
-  "licence": "CC BY-SA 3.0"
+  "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
+  "auteur": "auteur non indiqué",
+  "licence": "domaine public"
  },
  "tenors": {
   "f": "choeur_tenors.png",
   "w": 280,
   "h": 280,
-  "titre": "Luca della Robbia, Cantoria (détail)",
-  "auteur": "Ricardo André Frantz",
-  "licence": "CC BY-SA 3.0"
+  "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
+  "auteur": "auteur non indiqué",
+  "licence": "domaine public"
  },
  "basses": {
   "f": "choeur_basses.png",
   "w": 280,
   "h": 280,
-  "titre": "Luca della Robbia, Cantoria (détail)",
-  "auteur": "Ricardo André Frantz",
-  "licence": "CC BY-SA 3.0"
+  "titre": "Livre de chant cistercien, XIIe siècle, collection Schøyen, MS 207 (détail)",
+  "auteur": "auteur non indiqué",
+  "licence": "domaine public"
  }
 };

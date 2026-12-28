@@ -3,11 +3,17 @@
 // ici chaque note est un enregistrement réel, transposé au plus près de la hauteur demandée, bouclé s'il est tenu, relâché en douceur.
 // La partie qui mélange (choisir, mixer, rendreSuiteEch) est synchrone et sans DOM : testée dans Node avec des tampons fabriqués. Le chargement (fetch et décodage) est séparé.
 
+import { INSTRUMENTS_ECH } from "./instruments_banque.js?v=a828d98117";
+
 // Instruments de l'harmonie -> instrument de la banque. Les clés sont celles déjà gardées dans le navigateur (piano, orgue, cordes).
 export const BANQUE = { piano: "clavier", orgue: "orgue", cordes: "cordes", harpe: "harpe", guitare: "guitare", clavecin: "clavecin", violoncelle: "violoncelle", flute: "souffle", guitareElec: "guitare-elec", guitareJazz: "guitare-jazz", guitareFolk: "guitare-folk", violonsOrch: "violons-ens", corsOrch: "cors-ens", clarinettesOrch: "clarinettes-ens", choeur: "choeur-f", celesta: "celesta" };
 // Niveau relatif et durée de relâchement (secondes) de chaque instrument de la banque : les mêmes valeurs que celles du site (outils/site_gabarit.html, tables NIVEAU et RELACHE).
 export const NIVEAU = { triangle: 2.2, "caisse-claire": 1.2, "tambour-basque": 1.3, fouet: 1.4, "blocs-chinois": 1, piccolo: 1, "guitare-elec": 1.2, "guitare-jazz": 1.2, "guitare-folk": 1.2, "clarinettes-ens": 1, "choeur-f": 1, "cors-ens": 1, "trompettes-ens": 1, "trombones-ens": 1, "flutes-ens": 1, "hautbois-ens": 1, "bassons-ens": 1, "choeur-h": 1, "altos-ens": 1, "celli-ens": 1, basse: 1.4, "violons-ens": 0.9, "violons-stacc": 1, "violons-piz": 1.2, "violons-trem": 0.9, "celli-piz": 1.2, "basses-piz": 1.3, "basses-ens": 1.1, celesta: 1.1, souffle: 1, cordes: 1, clavier: 1, "piano-droit": 1, orgue: 0.9, guitare: 1.2, clavecin: 1.1, violoncelle: 1, harpe: 1 };
 export const RELACHE = { celesta: 2.2, cloche: 2.0, triangle: 1.6, cymbales: 1.4, "tam-tam": 2.6, "grosse-caisse": 0.9, "caisse-claire": 0.25, "tambour-basque": 0.3, fouet: 0.2, "blocs-chinois": 0.25, "sax-tenor": 0.25, "sax-soprano": 0.25, "sax-baryton": 0.25, rhodes: 0.4, wurlitzer: 0.35, "guitare-verte": 0.4, "guitare-noire": 0.4, "violoncelle-solo": 0.3, "voix-ah": 0.3, pianet: 0.3, cp80: 0.4, "basse-moderne": 0.18, "sax-alto": 0.25, synthe: 0.35, "guitare-elec": 0.5, "guitare-jazz": 0.5, "guitare-folk": 0.6, basse: 0.16, "violons-ens": 0.6, "violons-stacc": 0.3, "violons-piz": 0.4, "violons-trem": 0.5, "altos-ens": 0.6, "celli-ens": 0.6, "celli-piz": 0.4, "basses-ens": 0.6, "basses-piz": 0.4, "cors-ens": 0.5, "trompettes-ens": 0.35, "trombones-ens": 0.4, "flutes-ens": 0.35, "hautbois-ens": 0.35, "clarinettes-ens": 0.35, "bassons-ens": 0.4, "choeur-h": 0.7, "choeur-f": 0.7, celesta: 0.8, souffle: 0.3, cordes: 0.5, clavier: 0.6, "piano-droit": 0.6, orgue: 0.25, guitare: 0.6, clavecin: 0.5, violoncelle: 0.5, harpe: 1.2 };
+
+// Tous les autres instruments de la banque, sous leur propre nom : les menus d'Harmonie les proposent tous (28/12/2026).
+for (const [b] of INSTRUMENTS_ECH) if (!Object.values(BANQUE).includes(b)) BANQUE[b] = b;
+for (const [b, , f] of INSTRUMENTS_ECH) { NIVEAU[b] = NIVEAU[b] ?? 1; RELACHE[b] = RELACHE[b] ?? (/-roul$/.test(b) ? 0.8 : /-(col|stc)$/.test(b) ? 0.3 : f === "Orchestre" ? 0.5 : 0.4); }   // une valeur neutre pour ceux qui n'ont pas de réglage à eux
 
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -109,7 +115,9 @@ export function chargerInstrument(nomBanque, ctx, base = racineBanque()) {
   const charger = async () => {
     const cat = await catalogue(base);
     if (!cat) { delete CACHE.instruments[nomBanque]; return []; }   // catalogue injoignable : rien n'est gardé, on réessaie au prochain son
-    const entrees = cat.filter(e => e.i === nomBanque);
+    // Le chœur : à chaque hauteur, le pupitre qui y chante naturellement (soprano 3, alto 0, ténor 4, basse 1), sur « a ». Sans ce tri, la note prendrait une voyelle et un pupitre au hasard.
+    const pupitre = f => f >= 290 ? 3 : f >= 220 ? 0 : f >= 140 ? 4 : 1;
+    let entrees = cat.filter(e => e.i === nomBanque); if (nomBanque === "voix" && entrees.some(e => e.t !== undefined)) entrees = entrees.filter(e => e.v === 0 && e.t === pupitre(e.f));
     // 02/12/2026 (sons muets signalés sur Android et Ordival) : un fichier qui échoue est retenté une fois ; les MP3 sont décodés par groupes de 8,
     // pas tous à la fois (moins de mémoire à l'instant du décodage sur un téléphone modeste) ; un instrument qui ne charge rien est signalé à la page.
     const telecharger = async url => { for (let essai = 0; essai < 2; essai++) { try { const r = await fetch(url); if (r.ok) return await r.arrayBuffer(); } catch (_) {} await new Promise(ok => setTimeout(ok, 400)); } throw new Error("mp3"); };

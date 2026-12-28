@@ -1,8 +1,9 @@
 // SONORA Code : le laboratoire de programmation musicale. Faust, Csound et Pure Data, compilés et joués dans la page (aucun envoi, aucun serveur).
 // Les moteurs et les exemples sont ceux de SONORA Pistes (../pistes/moteurs.js) ; ici, on les travaille un par un, avec de quoi apprendre.
-import * as MO from "../pistes/moteurs.js?v=69e3f215d1";
-import { assemblerCanaux } from "../pistes/projet.js?v=69e3f215d1";
-import { Stockage as RangementPistes } from "../pistes/stockage.js?v=69e3f215d1";
+import * as MO from "../pistes/moteurs.js?v=a828d98117";
+import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=a828d98117";
+import { assemblerCanaux } from "../pistes/projet.js?v=a828d98117";
+import { Stockage as RangementPistes } from "../pistes/stockage.js?v=a828d98117";
 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const LANGAGES = {
@@ -88,9 +89,11 @@ function charger(i) {
   const meta = MO.CATALOGUE[etat.l][i]; dire(`Exemple « ${ex[0].replace(/ \(effet : il lui faut un clip\)/, "")} » chargé. ${meta[2]}`); $("zone-entree").hidden = !/effet/.test(ex[0]);
 }
 const contexte = () => { if (!etat.ctx) etat.ctx = new (window.AudioContext || window.webkitAudioContext)(); return etat.ctx; };
-function signalEssai(type, sr, secondes) {
+$("entree").insertAdjacentHTML("beforeend", optionsBanque());
+async function signalEssai(type, sr, secondes) {
   const n = Math.ceil(secondes * sr), x = new Float32Array(n); let g = 12345;
   const alea = () => { g = (g * 1103515245 + 12345) & 0x7fffffff; return g / 0x3fffffff - 1; };
+  if (estBanque(type)) { const y = await melodieBanque(type, sr, secondes); if (y) { x.set(y.subarray(0, n)); return x; } dire("Cet instrument ne se charge pas : le son d'essai est remplacé par des notes en dents de scie."); }
   if (type === "bruit") for (let i = 0; i < n; i++) x[i] = 0.4 * alea();
   else if (type === "pulse") { const T = Math.round(sr * 0.25); for (let i = 0; i < n; i++) { const t = (i % T) / sr; x[i] = Math.exp(-t * 28) * 0.6 * alea(); } }
   else { const f = [220, 277.18, 329.63, 440], T = Math.round(sr * 0.4); for (let i = 0; i < n; i++) { const k = Math.floor(i / T) % 4, t = (i % T) / sr, ph = (i / sr * f[k]) % 1; x[i] = (2 * ph - 1) * 0.35 * Math.exp(-t * 3); } }
@@ -135,14 +138,14 @@ async function faust(secondes) {
   const c = await assurerCompile();
   const tenus = Object.fromEntries(MO.commandesFaust(c.meta).map(q => [q.adresse, 1]));   // un rendu hors ligne n'a personne pour appuyer : les boutons et les cases sont tenus
   const ctx = contexte(), sr = ctx.sampleRate; let entrees = [];
-  if (c.meta.inputs) { const x = signalEssai($("entree").value, sr, secondes); entrees = [x, x]; }
+  if (c.meta.inputs) { const x = await signalEssai($("entree").value, sr, secondes); entrees = [x, x]; }
   dire("Rendu…"); const r = await MO.rendreFaust(c.gen, c.meta, { sr, secondes, entrees, valeurs: { ...etat.valeurs, ...tenus } }), p = pic(r.canaux);
   if (!(p > 1e-4)) { dire("Le programme ne produit aucun son (silence). Vérifie les réglages, et qu'il y a bien un signal en sortie.", true); return; }
   etat.dernier = r; jouerCanaux(r.canaux, r.sr); dire(`Faust ${c.version} : ${c.meta.inputs} entrée${c.meta.inputs > 1 ? "s" : ""}, ${c.meta.outputs} sortie${c.meta.outputs > 1 ? "s" : ""}.${Object.keys(tenus).length ? " Les boutons du programme sont tenus pendant l'écoute." : ""}${p > 1 ? " Attention : le signal dépasse 0 dB, baisse le volume." : ""}`);
 }
 async function pd(secondes) {
   dire("Compilation (WebPd)…"); const ctx = contexte(), sr = ctx.sampleRate, c = await MO.compilerPatchPd($("code").value, sr);
-  const entree = c.entrees ? signalEssai($("entree").value, sr, secondes) : null;
+  const entree = c.entrees ? await signalEssai($("entree").value, sr, secondes) : null;
   const r = MO.rendrePd(c.js, { sr, secondes, entree }), p = pic(r.canaux);
   if (!(p > 1e-4)) { dire("Le patch ne produit aucun son (silence). Vérifie qu'il y a un dac~ relié à un signal, et que les objets sont ceux que WebPd connaît.", true); return; }
   etat.dernier = r; jouerCanaux(r.canaux, r.sr); dire(`Pure Data (WebPd)${c.entrees ? " : ce patch transforme le son d'essai." : "."}${p > 1 ? " Attention : le signal dépasse 0 dB, baisse le volume." : ""}`);

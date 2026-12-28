@@ -223,7 +223,7 @@ window.ESPACE = (() => {
       <p class="ea-pied"><a href="#semaine-${i}">Toutes les semaines</a><a href="#guide">Le guide du site</a><a href="#parcours">Garder ma progression</a><a href="#changer-classe">Changer de classe</a></p>`;
   }
 
-  /* ---------- Le cadre : une ligne en haut, trois onglets en bas ---------- */
+  /* ---------- Le cadre : les cinq rubriques tout en haut, avec leurs icônes (28/12/2026), puis la ligne de l'élève ---------- */
   const VUES = { aujourdhui: vueAujourdhui, jouer: () => vueJouer(), chemin: vueChemin, orchestre: vueOrchestre, explore: vueExplorer, parcours: vueParcours2, escales: () => PORTES.vueToutes(), siecle: () => SIECLE.vue() };
   const vue = v => VUES[v] || PAGES.vue(v) || (/^jeux-/.test(v) && AFFICHES.some(a => "jeux-" + a[0] === v) ? () => vueJouer(v.slice(5)) : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? () => PORTES.vueEscale(v.slice(7)) : v === "enseignant" && window.ESPACE_PROF ? () => ESPACE_PROF.vue() : null);
   /* L'onglet allumé : la rubrique du site en ligne (navigation.py), pour que chaque page reste là où l'élève la connaît. */
@@ -244,12 +244,14 @@ window.ESPACE = (() => {
     { const b = el("ea-auhasard"); if (b) b.onclick = () => { const L = orchestre().filter(m => !m.la), M = L.length ? L : orchestre(); location.hash = "#ludo-" + M[Math.floor(Math.random() * M.length)].j.id; }; }
     if (v === "explore") el("ea-cherche").onclick = () => { const b = el("rch-b"); if (b) b.click(); };
   }
+  /* Traits droits et angles nets, comme le reste du site : un calendrier, un livre ouvert, un casque, un triangle de lecture, trois curseurs. */
+  const ICONES = { aujourdhui: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3v5M15.5 3v5"/><path class="plein" d="M7.5 13.5h4v3.5h-4z"/>', cours: '<path d="M12 6.5 4 4.5v13l8 2.5 8-2.5v-13zM12 6.5V20"/>', ecouter: '<path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><path class="plein" d="M3 14h5v7H3zM16 14h5v7h-5z"/>', jouer: '<path class="plein" d="M6 3.5 20.5 12 6 20.5z"/>', labo: '<path d="M6 3v18M12 3v18M18 3v18"/><path class="plein" d="M3.5 13h5v4h-5zM9.5 6h5v4h-5zM15.5 14.5h5v4h-5z"/>' };
   function cadre(v) {
     FIL.passer(v); document.documentElement.classList.add("espace"); if (!v.startsWith("orchestre")) CHEF = null; PORTES.stop();
     { const s = /^seance-([3-6]e)-(\d+)-(\d+)$/.exec(v); if (s) { el("app").insertAdjacentHTML("beforeend", PORTES.apresSeance(s[1], s[2], s[3])); PORTES.brancherHasard(); } }
     document.body.dataset.ecran = vue(v) || /^ludo-/.test(v) ? "ea" : "site"; document.body.classList.toggle("ea-noir", ARCADE.est(v)); document.body.classList.toggle("ea-arc", ARCADE.est(v));
     let h = el("ea-haut"), n = el("ea-nav"), fa = el("ea-fil");
-    if (!h) { h = document.createElement("header"); h.id = "ea-haut"; el("app").before(h); fa = document.createElement("nav"); fa.id = "ea-fil"; fa.setAttribute("aria-label", "Fil d'Ariane"); h.after(fa); n = document.createElement("nav"); n.id = "ea-nav"; n.setAttribute("aria-label", "Rubriques"); document.body.appendChild(n); }
+    if (!h) { h = document.createElement("header"); h.id = "ea-haut"; el("app").before(h); fa = document.createElement("nav"); fa.id = "ea-fil"; fa.setAttribute("aria-label", "Fil d'Ariane"); h.after(fa); n = document.createElement("nav"); n.id = "ea-nav"; n.setAttribute("aria-label", "Rubriques"); h.before(n); }
     const k = classe(), racine = ["aujourdhui", "jouer", "cours", "ecouter", "labo"].includes(v) || /^cours-[3-6]e$/.test(v) || /^jeux-/.test(v), O = orchestre(k), L = O.filter(m => m.la), on = onglet(v), [e] = semaine(k);
     const parent = parentDe(v, on);
     if (document.body.dataset.ecran === "site") PAGES.habiller(v); PAGES.credits(); FIL.ranger(v); FIL.revenir(v);
@@ -257,7 +259,7 @@ window.ESPACE = (() => {
     h.innerHTML = `<span>${k}</span>`
       + (v === "orchestre" ? `<span>${L.length} sur ${O.length}</span>` : `<span class="ea-droite">${stats()}<button type="button" class="ea-loupe" id="ea-loupe" aria-label="Rechercher"></button></span>`);
     { const b = el("ea-loupe"); if (b) b.onclick = () => { const x = el("rch-b"); if (x) x.click(); }; if (v === "chemin" && el("ea-ici")) setTimeout(() => el("ea-ici") && el("ea-ici").scrollIntoView({ block: "start" }), 60); }
-    n.innerHTML = [["aujourdhui", "Semaine"], ["cours", "Cours"], ["ecouter", "Écouter"], ["jouer", "Jouer"], ["labo", "Labo"]].map(([u, t]) => `<a href="#${u}"${u === on ? ' aria-current="page"' : ""}>${t}</a>`).join("");
+    n.innerHTML = [["aujourdhui", "Semaine"], ["cours", "Cours"], ["ecouter", "Écouter"], ["jouer", "Jouer"], ["labo", "Labo"]].map(([u, t]) => `<a href="#${u}"${u === on ? ' aria-current="page"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[u]}</svg><span>${t}</span></a>`).join("");
   }
   return { imgJeu, semaine, fete, maj, vue, adresse, brancher, cadre, vueJeu, manche, fin, orchestre, partie, note, MUSICIENS };
 })();

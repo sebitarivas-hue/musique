@@ -1,16 +1,17 @@
 // SONORA Library : catalogue d'instruments et d'effets, recherche, écoute, mesure, ouverture dans le Studio, enregistrement dans les projets.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=69e3f215d1";
-import { MODULES } from "../src/index.js?v=69e3f215d1";
-import { Editeur } from "../studio/editeur.js?v=69e3f215d1";
-import { Projets } from "../studio/projets.js?v=69e3f215d1";
-import { encoder } from "../studio/partage.js?v=69e3f215d1";
-import { ENTREES } from "./catalogue.js?v=69e3f215d1";
-import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=69e3f215d1";
-import { trouver } from "./recherche.js?v=69e3f215d1";
-import { preparer } from "../science/executeur.js?v=69e3f215d1";
-import { heros, etatBouton } from "../studio/heros.js?v=69e3f215d1";
-import { dessinerOscillo } from "../studio/visuels.js?v=69e3f215d1";
-import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=69e3f215d1";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=a828d98117";
+import { MODULES } from "../src/index.js?v=a828d98117";
+import { Editeur } from "../studio/editeur.js?v=a828d98117";
+import { Projets } from "../studio/projets.js?v=a828d98117";
+import { encoder } from "../studio/partage.js?v=a828d98117";
+import { ENTREES } from "./catalogue.js?v=a828d98117";
+import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=a828d98117";
+import { profil, modulesEmployes, accordDeTest, bruitDeTest, melodieDeTest, sourceDe } from "./profil.js?v=a828d98117";
+import { trouver } from "./recherche.js?v=a828d98117";
+import { preparer } from "../science/executeur.js?v=a828d98117";
+import { heros, etatBouton } from "../studio/heros.js?v=a828d98117";
+import { dessinerOscillo } from "../studio/visuels.js?v=a828d98117";
+import { lireProposition, lireClasse, construireClasse, sérialiser, valider, FORMAT_CLASSE, LIMITES } from "./classe.js?v=a828d98117";
 
 const TOUS = [...ENTREES];
 const $ = id => document.getElementById(id);
@@ -90,10 +91,12 @@ function versStudio(source, titre, exemple) {
 
 // Source d'essai d'un effet : une mélodie par défaut (on entend ce que l'effet fait à un son identifiable), du bruit pour les effets qui le demandent.
 const sourceChoisie = e => etat.sources && etat.sources[e.id] || sourceDe(e);
-function brancherSource(e) {
+async function brancherSource(e) {
   if (etat.source) { try { etat.source.stop(); } catch (_) {} try { etat.source.disconnect(); } catch (_) {} etat.source = null; }
   const ctx = etat.moteur.ctx, n = ctx.sampleRate * 2, buf = ctx.createBuffer(1, n, ctx.sampleRate);
-  buf.getChannelData(0).set(sourceChoisie(e) === "bruit" ? bruitDeTest(n) : melodieDeTest(n, ctx.sampleRate));
+  const choix = sourceChoisie(e); let reel = null;
+  if (estBanque(choix)) { const mot = etat.moteur; reel = await melodieBanque(choix, ctx.sampleRate, 2, 0.3); if (etat.moteur !== mot || !etat.marche || sourceChoisie(e) !== choix || etat.source) return; }
+  buf.getChannelData(0).set(reel || (sourceChoisie(e) === "bruit" ? bruitDeTest(n) : melodieDeTest(n, ctx.sampleRate)));
   const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(etat.moteur.noeud); s.start(); etat.source = s;
 }
 // ---------------------------------------------------------------- fiche d'un programme
@@ -117,7 +120,7 @@ function ouvrir(id) {
   const aideTxt = e.type === "effet" ? (sourceChoisie(e) === "bruit" ? "C'est un effet : pour l'écoute, il reçoit un bruit blanc, qui fait entendre ce qu'il enlève ou déplace." : "C'est un effet : pour l'écoute, il reçoit une mélodie de quatre notes, pour que tu entendes ce qu'il change à un son reconnaissable.") : /polyphonie/.test(e.code) ? "Tu entends un accord de trois notes. Dans le Studio, tu le joueras au clavier." : "Ouvre-le dans le Studio pour régler ses curseurs ou modifier son programme.";
   $("fiche").innerHTML = heros({ etiquette: origineTxt, titre: e.titre, texte: e.texte, aide: aideTxt }) + `
   <div class="badges"><span class="badge type">${e.type === "effet" ? "effet" : "instrument"}</span><span class="badge">${esc(e.niveau)}</span>${mods.map(m => `<button type="button" class="badge" data-module="${m}" title="Voir les programmes qui emploient ${m}">${m}</button>`).join("")}</div>
-  ${e.type === "effet" ? `<label class="champ source-essai">Source d'essai <select id="src-essai"><option value="melodie"${sourceChoisie(e) === "melodie" ? " selected" : ""}>Mélodie de quatre notes</option><option value="bruit"${sourceChoisie(e) === "bruit" ? " selected" : ""}>Bruit blanc</option></select></label>` : ""}
+  ${e.type === "effet" ? `<label class="champ source-essai">Source d'essai <select id="src-essai"><option value="melodie"${sourceChoisie(e) === "melodie" ? " selected" : ""}>Mélodie de quatre notes</option><option value="bruit"${sourceChoisie(e) === "bruit" ? " selected" : ""}>Bruit blanc</option>${optionsBanque(sourceChoisie(e))}</select></label>` : ""}
   <div class="actions-prog"><button type="button" class="principal" id="b-studio">Ouvrir dans le Studio</button><button type="button" id="b-enreg">Enregistrer dans mes projets</button><button type="button" id="b-copier">Copier le code</button><button type="button" id="b-lien">Copier un lien de partage</button></div>
   <p class="petit" id="msg" role="status"></p>
   <h2>Le programme</h2><div class="zone-code" id="zone-code"></div>
@@ -125,13 +128,13 @@ function ouvrir(id) {
   const ed = new Editeur($("zone-code"), {}); ed.valeur = e.code; ed.ta.readOnly = true; ed.ta.setAttribute("aria-label", "Code de " + e.titre + ", en lecture seule");
   $("b-ecouter").onclick = () => ecouter(e, $("b-ecouter"), $("msg"));
   if (etat.arretLecture) etat.arretLecture(); etat.arretLecture = window.COURS_POINTS ? window.COURS_POINTS.lecture($("fiche"), "library:" + e.id, 2, "sonora", { condition: () => !!(etat.ecoutees && etat.ecoutees.has(e.id)) }) : null; // points : écouté 8 s et fiche lue jusqu'au bout
-  if ($("src-essai")) $("src-essai").onchange = ev => { (etat.sources = etat.sources || {})[e.id] = ev.target.value; if (etat.marche && etat.moteur) brancherSource(e); const p = profil(e.code, { source: ev.target.value, transpose: e.transpose || 1 }); etat.profil = p; $("profil").innerHTML = p.ok ? tableProfil(p, e) : `<p class="bilan non">${esc(p.erreur)}</p>`; };
+  if ($("src-essai")) $("src-essai").onchange = ev => { (etat.sources = etat.sources || {})[e.id] = ev.target.value; if (etat.marche && etat.moteur) brancherSource(e); const p = profil(e.code, { source: estBanque(ev.target.value) ? "melodie" : ev.target.value, transpose: e.transpose || 1 }); etat.profil = p; $("profil").innerHTML = p.ok ? tableProfil(p, e) : `<p class="bilan non">${esc(p.erreur)}</p>`; };
   $("b-studio").onclick = () => versStudio(e.code, e.titre, e.origine === "Studio" ? e.id : null);
   $("b-enreg").onclick = () => { const p = Projets.enregistrer({ titre: e.titre, source: e.code, reglages: {} }); $("msg").textContent = p ? `Enregistré dans tes projets sous « ${e.titre} ». Tu le retrouveras dans le Studio et dans l'onglet Mes projets.` : "Le navigateur refuse d'enregistrer (stockage plein ou bloqué)."; etat.dernierProjet = p && p.id; };
   $("b-copier").onclick = async () => { try { await navigator.clipboard.writeText(e.code); $("msg").textContent = "Code copié."; } catch (_) { $("msg").textContent = "Copie refusée par le navigateur : sélectionne le code et copie-le à la main."; } };
   $("b-lien").onclick = async () => { const lien = location.origin + location.pathname.replace(/library\/[^/]*$/, "studio/index.html") + "#p=" + await encoder({ source: e.code, titre: e.titre }); etat.dernierLien = lien; try { await navigator.clipboard.writeText(lien); $("msg").textContent = `Lien copié (${lien.length} caractères) : il ouvre ce programme dans le Studio.`; } catch (_) { $("msg").textContent = "Copie refusée par le navigateur. Lien : " + lien; } };
   $("fiche").querySelectorAll("button[data-module]").forEach(b => b.onclick = () => { vue("catalogue"); $("f-module").value = b.dataset.module; etat.filtres.module = b.dataset.module; afficherListe(); panneau("liste"); });
-  setTimeout(() => { if (etat.courant !== e.id) return; const p = profil(e.code, { source: e.type === "effet" ? sourceChoisie(e) : "bruit", transpose: e.transpose || 1 }); etat.profil = p; $("profil").innerHTML = p.ok ? tableProfil(p, e) : `<p class="bilan non">${esc(p.erreur)}</p>`; }, 20);
+  setTimeout(() => { if (etat.courant !== e.id) return; const p = profil(e.code, { source: e.type === "effet" ? (estBanque(sourceChoisie(e)) ? "melodie" : sourceChoisie(e)) : "bruit", transpose: e.transpose || 1 }); etat.profil = p; $("profil").innerHTML = p.ok ? tableProfil(p, e) : `<p class="bilan non">${esc(p.erreur)}</p>`; }, 20);
 }
 
 // ---------------------------------------------------------------- catalogue de la classe : chargement du fichier publié

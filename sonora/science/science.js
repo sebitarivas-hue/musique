@@ -1,16 +1,18 @@
 // SONORA Science : fiches d'expériences. Le programme de chaque fiche est du SONORA ; l'écoute passe par le moteur (AudioWorklet),
 // la mesure par le même noyau rendu hors ligne ; tous les chiffres affichés sont calculés sur ces signaux.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=69e3f215d1";
-import { formater, vers, depuis } from "../studio/reglages-commun.js?v=69e3f215d1";
-import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=69e3f215d1";
-import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=69e3f215d1";
-import { EXEMPLES } from "../studio/exemples.js?v=69e3f215d1";
-import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=69e3f215d1";
-import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=69e3f215d1";
-import { Escalier } from "./psychophysique.js?v=69e3f215d1";
-import { heros, etatBouton } from "../studio/heros.js?v=69e3f215d1";
-import * as A from "./mesure-signal.js?v=69e3f215d1";
-import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=69e3f215d1";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=a828d98117";
+import { formater, vers, depuis } from "../studio/reglages-commun.js?v=a828d98117";
+import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=a828d98117";
+import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=a828d98117";
+import { EXEMPLES } from "../studio/exemples.js?v=a828d98117";
+import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=a828d98117";
+import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=a828d98117";
+import { optionsBanque, estBanque, sansPrefixe, noteBanque } from "../harmonie/menu_sons.js?v=a828d98117";
+import { preparer as preparerBanque } from "../harmonie/echantillons.js?v=a828d98117";
+import { Escalier } from "./psychophysique.js?v=a828d98117";
+import { heros, etatBouton } from "../studio/heros.js?v=a828d98117";
+import * as A from "./mesure-signal.js?v=a828d98117";
+import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=a828d98117";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -21,7 +23,9 @@ const badge = (t, c = "") => { const e = $("etat"); e.textContent = t; e.classNa
 const modules = {};
 const moduleDe = exp => (modules[exp.id] || (modules[exp.id] = preparer(exp.programme)));
 const moduleTimbre = id => (modules["timbre:" + id] || (modules["timbre:" + id] = preparer(programmeTimbre(id))));
-const optionsTimbres = (sel = "orgue") => Object.entries(TIMBRES).map(([id, t]) => `<option value="${id}"${id === sel ? " selected" : ""}>${esc(t.nom)}</option>`).join("");
+const optionsTimbres = (sel = "orgue") => Object.entries(TIMBRES).map(([id, t]) => `<option value="${id}"${id === sel ? " selected" : ""}>${esc(t.nom)}</option>`).join("") + optionsBanque(sel);
+// Un instrument de la banque : ses enregistrements, chargés une fois. En attendant (ou sans connexion), le timbre d'orgue calculé joue.
+const BANQUE_SC = {}; const chargerTimbre = v => estBanque(v) ? preparerBanque(sansPrefixe(v), new OfflineAudioContext(1, 1, SR)).then(T => { if (T) BANQUE_SC[v] = T; return !!T; }) : Promise.resolve(true);
 
 // ---------------------------------------------------------------- navigation
 function remplirListe() {
@@ -218,8 +222,8 @@ function ficheSeuil(exp) {
     <label class="champ-timbre">Timbre des sons <select id="s-timbre">${optionsTimbres("orgue")}</select></label><p class="progression" id="progression">Prêt.</p><div class="commandes"><button type="button" class="principal" id="b-debut">Commencer</button><button type="button" id="b-rejouer" disabled>Réécouter les deux sons</button></div>
     <div class="gros-boutons"><button type="button" id="r-premier" disabled>Le premier est plus aigu</button><button type="button" id="r-second" disabled>Le second est plus aigu</button></div><p class="petit" id="msg-exp"></p></div>` ) + `<div id="resultats"></div>` + pied(exp, exp.programme);
   $("b-studio").onclick = () => ouvrirDansStudio(exp, exp.programme);
-  $("s-timbre").onchange = ev => { etat.timbreSeuil = ev.target.value; m = moduleTimbre(ev.target.value); etat.module = m; };
-  const ton = cents => { const x = rendreCanaux(m, { ecart: cents, base: 1000 }, 0.4)[0], n = x.length, y = new Float32Array(n), f = Math.round(0.012 * SR); for (let i = 0; i < n; i++) y[i] = x[i] * Math.min(1, i / f, (n - 1 - i) / f); return y; }; // fondu de 12 ms : pas de claquement
+  $("s-timbre").onchange = ev => { etat.timbreSeuil = ev.target.value; const v = ev.target.value; m = moduleTimbre(estBanque(v) ? "orgue" : v); etat.module = m; if (estBanque(v)) { $("progression").textContent = "Chargement de l'instrument…"; chargerTimbre(v).then(ok => { if (etat.timbreSeuil === v) $("progression").textContent = ok ? "Prêt." : "Cet instrument ne se charge pas : le timbre d'orgue le remplace."; }); } };
+  const ton = cents => { const x = BANQUE_SC[etat.timbreSeuil] ? noteBanque(BANQUE_SC[etat.timbreSeuil], 1000, cents, 0.4, SR) : rendreCanaux(m, { ecart: cents, base: 1000 }, 0.4)[0], n = x.length, y = new Float32Array(n), f = Math.round(0.012 * SR); for (let i = 0; i < n; i++) y[i] = x[i] * Math.min(1, i / f, (n - 1 - i) / f); return y; }; // fondu de 12 ms : pas de claquement
   function jouer(e) {
     ctxAudio = ctxAudio || new (window.AudioContext || window.webkitAudioContext)(); if (ctxAudio.state === "suspended") ctxAudio.resume();
     const a = ton(e.premier), b = ton(e.second), gap = Math.round(0.3 * SR), buf = ctxAudio.createBuffer(1, a.length + gap + b.length, SR), d = buf.getChannelData(0); d.set(a, 0); d.set(b, a.length + gap);
@@ -315,14 +319,14 @@ function ficheMicro(exp) {
     + bloc("L'éventail : du plus bas au plus haut", `<p>Choisis un modèle. Cinq versions sont tirées au hasard, chacune écartée de moins de 10 cents de la valeur théorique. Écoute-les, range-les, puis vérifie.</p><div class="commandes"><label class="champ-timbre">Modèle <select id="e-modele">${optionsModeles}</select></label><button type="button" class="principal" id="e-nouveau">Nouveau tirage</button><button type="button" id="e-ref">Écouter le modèle exact</button></div>
       <div id="e-zone" class="eventail"></div><div class="commandes"><button type="button" id="e-verif" disabled>Vérifier mon classement</button></div><div id="e-res" aria-live="polite"></div>`)
     + bloc("Les systèmes d'accord dans le monde", `<div class="cartes-systemes">${SYSTEMES.map(sy => `<article class="systeme"><h3>${esc(sy.nom)}</h3><p class="ou">${esc(sy.ou)}</p><p>${esc(sy.texte)}</p><p class="liens-atlas">Dans l'Atlas : ${sy.atlas.map(a => `<a href="${lien(a)}">${esc(NOMS_ATLAS[a])}</a>`).join(", ")}</p></article>`).join("")}</div>`) + pied(exp, programmeTimbre("cloche"));
-  $("b-studio").onclick = () => ouvrirDansStudio(exp, programmeTimbre(mi.timbre));
+  $("b-studio").onclick = () => ouvrirDansStudio(exp, programmeTimbre(estBanque(mi.timbre) ? "orgue" : mi.timbre));
   const ctx = () => (mi.ctx || (mi.ctx = new (window.AudioContext || window.webkitAudioContext)())), nom = ([i, j]) => INTERVALLES[i].systemes[j];
-  const rendre = (centsNote, sec = 0.7) => { const x = rendreCanaux(moduleTimbre(mi.timbre), { ecart: centsNote, base: mi.base }, sec)[0], n = x.length, y = new Float32Array(n), f = Math.round(0.012 * SR); for (let i = 0; i < n; i++) y[i] = x[i] * Math.min(1, i / f, (n - 1 - i) / f); return y; };
+  const rendre = (centsNote, sec = 0.7) => { const x = BANQUE_SC[mi.timbre] ? noteBanque(BANQUE_SC[mi.timbre], mi.base, centsNote, sec, SR) : rendreCanaux(moduleTimbre(estBanque(mi.timbre) ? "orgue" : mi.timbre), { ecart: centsNote, base: mi.base }, sec)[0], n = x.length, y = new Float32Array(n), f = Math.round(0.012 * SR); for (let i = 0; i < n; i++) y[i] = x[i] * Math.min(1, i / f, (n - 1 - i) / f); return y; };
   function jouer(parties, mode) { const c = ctx(); if (c.state === "suspended") c.resume(); const gap = Math.round(0.18 * SR), total = mode === "accord" ? parties[0].length : parties.reduce((s, p) => s + p.length + gap, 0), buf = c.createBuffer(1, total, SR), d = buf.getChannelData(0);
     if (mode === "accord") parties.forEach(p => { for (let i = 0; i < p.length; i++) d[i] += p[i] * 0.7; }); else { let o = 0; for (const p of parties) { d.set(p, o); o += p.length + gap; } }
     const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start(); return buf.duration; }
   const jouerIntervalle = (cents, mode) => jouer([rendre(0), rendre(cents)], mode);
-  $("m-timbre").onchange = ev => { mi.timbre = ev.target.value; $("m-desc").textContent = TIMBRES[mi.timbre].desc; };
+  $("m-timbre").onchange = ev => { const v = mi.timbre = ev.target.value; if (!estBanque(v)) { $("m-desc").textContent = TIMBRES[v].desc; return; } $("m-desc").textContent = "Chargement de l'instrument…"; chargerTimbre(v).then(ok => { if (mi.timbre === v) $("m-desc").textContent = ok ? "Un vrai enregistrement. Les deux sons viennent de la même prise, transposée : l'écart entre eux est exact." : "Cet instrument ne se charge pas : le timbre d'orgue le remplace."; }); };
   $("m-base").onchange = ev => { mi.base = +ev.target.value; };
   $("m-table").onclick = ev => { const b = ev.target.closest("button[data-lecture]"); if (!b) return; jouerIntervalle(nom(b.dataset.lecture.split(".").map(Number))[1], b.dataset.mode); };
   const modele = () => { const [i, j] = $("e-modele").value.split(".").map(Number); return nom([i, j]); };

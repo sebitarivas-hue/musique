@@ -1,15 +1,16 @@
 // SONORA Studio : l'interface de programmation. Elle ne calcule aucun son : elle compile (Worker), envoie au moteur (AudioWorklet),
 // et affiche ce que le moteur renvoie.
-import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=69e3f215d1";
-import { compiler, MODULES, MATHS } from "../src/index.js?v=69e3f215d1";
-import { MOTS } from "../src/lexeur.js?v=69e3f215d1";
-import { Editeur, inserer } from "./editeur.js?v=69e3f215d1";
-import { formater, vers, depuis } from "./reglages-commun.js?v=69e3f215d1";
-import { EXEMPLES } from "./exemples.js?v=69e3f215d1";
-import { Projets } from "./projets.js?v=69e3f215d1";
-import { installerCreation } from "./creation.js?v=69e3f215d1";
-import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=69e3f215d1";
-import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=69e3f215d1";
+import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=a828d98117";
+import { compiler, MODULES, MATHS } from "../src/index.js?v=a828d98117";
+import { MOTS } from "../src/lexeur.js?v=a828d98117";
+import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=a828d98117";
+import { Editeur, inserer } from "./editeur.js?v=a828d98117";
+import { formater, vers, depuis } from "./reglages-commun.js?v=a828d98117";
+import { EXEMPLES } from "./exemples.js?v=a828d98117";
+import { Projets } from "./projets.js?v=a828d98117";
+import { installerCreation } from "./creation.js?v=a828d98117";
+import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=a828d98117";
+import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=a828d98117";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -170,7 +171,12 @@ async function brancherSource() {
   debrancherSource(); const m = etat.module; if (!m || !etat.moteur || !m.entrees.some(e => e.genre === "audio")) return;
   const choix = $("source-test").value, ctx = etat.moteur.ctx, noeud = etat.moteur.noeud; if (choix === "aucune" || !ctx || !noeud) return;
   let src;
-  if (choix === "sinus") { src = ctx.createOscillator(); src.frequency.value = 220; const g = ctx.createGain(); g.gain.value = 0.4; src.connect(g); src.start(); src.stop2 = () => src.stop(); src.sortie = g; }
+  if (estBanque(choix)) {
+    journal("ok", "Chargement de l'instrument…"); const x = await melodieBanque(choix, ctx.sampleRate, 2); if ($("source-test").value !== choix || !etat.moteur || etat.moteur.noeud !== noeud || !etat.marche) return;
+    if (!x) { journal("av", "Cet instrument ne se charge pas : vérifie la connexion ou choisis une autre source."); return; }
+    journal("ok", "Quatre notes jouées par l'instrument choisi entrent dans l'effet."); debrancherSource(); const buf = ctx.createBuffer(1, x.length, ctx.sampleRate); buf.getChannelData(0).set(x); src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.start(); src.stop2 = () => src.stop(); src.sortie = src;
+  }
+  else if (choix === "sinus") { src = ctx.createOscillator(); src.frequency.value = 220; const g = ctx.createGain(); g.gain.value = 0.4; src.connect(g); src.start(); src.stop2 = () => src.stop(); src.sortie = g; }
   else if (choix === "micro") {
     try { try { if (navigator.audioSession) navigator.audioSession.type = "play-and-record"; } catch (_) {} const flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); const s = ctx.createMediaStreamSource(flux); s.stop2 = () => flux.getTracks().forEach(t => t.stop()); src = s; src.sortie = s; }
     catch (e) { journal("av", "Micro indisponible : " + esc(e && e.message || e) + ". Choisis une autre source."); return; }
@@ -182,6 +188,7 @@ async function brancherSource() {
   src.sortie.connect(noeud); etat.source = src;
 }
 function debrancherSource() { const s = etat.source; if (!s) return; try { (globalThis.taire || (n => n.disconnect()))(s.sortie); s.stop2 && s.stop2(); } catch (_) {} etat.source = null; }
+$("source-test").insertAdjacentHTML("beforeend", optionsBanque());
 $("source-test").onchange = () => { if (etat.marche) brancherSource(); };
 
 // ---------------------------------------------------------------- compilation et exécution

@@ -4,14 +4,14 @@
 //              joués à deux mesures, au tempo du projet ;
 //   Sons       les neuf sons de synthèse d'Harmonie (basse 808, sous-basse, lead, nappe, piano électrique, pincé, orgue rock, cloches, stab) sur la note et la durée de son choix.
 // Tout est fabriqué à la demande, sans fichier ni réseau, et reproductible. Sans DOM : testé dans Node.
-import { son as pieceBatterie, rendreBatterie, SONS_BATTERIE, KITS, GROUPES_KITS, chargerKit, chargerTousLesKits, assurerKit } from "../harmonie/batterie.js?v=69e3f215d1";
+import { son as pieceBatterie, rendreBatterie, SONS_BATTERIE, KITS, GROUPES_KITS, chargerKit, chargerTousLesKits, assurerKit } from "../harmonie/batterie.js?v=a828d98117";
 export { KITS, GROUPES_KITS, assurerKit };   // le séquenceur à pas (panneaux.js) liste les kits et charge celui qu'on choisit
 export const preparerBatterie = (ctx, base) => chargerKit(ctx, base, "reel").then(() => chargerTousLesKits(ctx, base));   // la vraie batterie d'abord, puis les autres kits enregistrés, en arrière-plan au démarrage de Pistes
-import { GENRES } from "../harmonie/genres.js?v=69e3f215d1";
-import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=69e3f215d1";
-import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=69e3f215d1";
-import { rendreSuite } from "../harmonie/son.js?v=69e3f215d1";
-import { rendreSuiteEch, preparer } from "../harmonie/echantillons.js?v=69e3f215d1";
+import { GENRES } from "../harmonie/genres.js?v=a828d98117";
+import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=a828d98117";
+import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=a828d98117";
+import { rendreSuite } from "../harmonie/son.js?v=a828d98117";
+import { rendreSuiteEch, preparer } from "../harmonie/echantillons.js?v=a828d98117";
 
 export const NOMS_PIECES = { kick: "Grosse caisse", snare: "Caisse claire", clap: "Clap", hatc: "Charleston fermé", hato: "Charleston ouvert", rim: "Rimshot", tom: "Tom", cow: "Cloche", shaker: "Shaker", ride: "Cymbale ride", crash: "Cymbale crash" };
 // Des rythmes du monde, sur seize pas (huit, neuf ou douze quand le rythme l'exige). Les mêmes que ceux de l'atelier sonore du cours.
@@ -28,23 +28,8 @@ export const RYTHMES_MONDE = [
 ];
 // Les instruments enregistrés de la banque du site (VS Chamber Orchestra, Community Edition et VCSL, domaine public CC0, voir outils/banque_vsco.py) : de vraies notes, transposées à la hauteur demandée.
 // [nom dans la banque, nom affiché, famille, note de départ (dans l'étendue enregistrée)]
-export const INSTRUMENTS_ECH = [
-  ["clavier", "Piano", "Claviers", 60], ["piano-droit", "Piano droit", "Claviers", 60], ["rhodes", "Piano Rhodes", "Claviers", 60], ["wurlitzer", "Piano électrique Wurlitzer", "Claviers", 60], ["pianet", "Pianet", "Claviers", 60], ["cp80", "Piano électrique CP80", "Claviers", 60], ["orgue", "Orgue", "Claviers", 48], ["clavecin", "Clavecin", "Claviers", 60],
-  ["harpe", "Harpe", "Cordes", 60], ["guitare", "Guitare", "Cordes", 52], ["violon", "Violon", "Cordes", 69], ["cordes", "Cordes frottées, ensemble", "Cordes", 60], ["violoncelle", "Violoncelle", "Cordes", 48], ["contrebasse", "Contrebasse", "Cordes", 36],
-  ["souffle", "Flûte", "Vents", 72], ["hautbois", "Hautbois", "Vents", 69], ["anche", "Instrument à anche", "Vents", 64], ["basson", "Basson", "Vents", 48], ["cor", "Cor", "Vents", 48], ["trompette", "Trompette", "Vents", 66], ["trombone", "Trombone", "Vents", 48], ["tuba", "Tuba", "Vents", 46],
-  ["marimba", "Marimba", "Percussions à hauteurs", 60], ["vibraphone", "Vibraphone", "Percussions à hauteurs", 65], ["xylophone", "Xylophone", "Percussions à hauteurs", 79], ["glockenspiel", "Glockenspiel", "Percussions à hauteurs", 84], ["balafon", "Balafon", "Percussions à hauteurs", 65], ["kalimba", "Kalimba", "Percussions à hauteurs", 72], ["cloche", "Cloches", "Percussions à hauteurs", 72],
-  ["djembe", "Djembé", "Percussions", 48], ["timbale", "Timbale", "Percussions", 40],
-  ["voix", "Voix", "Voix", 64],
-  ["basse-moderne", "Basse électrique moderne", "Cordes", 36], ["sax-alto", "Saxophone alto", "Vents", 69], ["sax-tenor", "Saxophone ténor", "Vents", 60], ["sax-soprano", "Saxophone soprano", "Vents", 72], ["sax-baryton", "Saxophone baryton", "Vents", 48], ["synthe", "Synthétiseur Cosmonaut", "Synthés et basses", 60],
-  ["guitare-verte", "Guitare électrique claire", "Cordes", 52], ["guitare-noire", "Guitare électrique chaude", "Cordes", 52], ["violoncelle-solo", "Violoncelle solo", "Cordes", 48], ["voix-ah", "Voix « ah » (solo)", "Voix", 60],
-  ["basse", "Basse électrique", "Cordes", 36], ["guitare-elec", "Guitare électrique", "Cordes", 52], ["guitare-jazz", "Guitare jazz", "Cordes", 52], ["guitare-folk", "Guitare acoustique", "Cordes", 52],
-  ["violons-ens", "Violons, section", "Orchestre", 67], ["violons-stacc", "Violons, staccato", "Orchestre", 67], ["violons-piz", "Violons, pizzicato", "Orchestre", 67], ["violons-trem", "Violons, trémolo", "Orchestre", 67],
-  ["altos-ens", "Altos, section", "Orchestre", 60], ["celli-ens", "Violoncelles, section", "Orchestre", 48], ["celli-piz", "Violoncelles, pizzicato", "Orchestre", 48],
-  ["basses-ens", "Contrebasses, section", "Orchestre", 36], ["basses-piz", "Contrebasses, pizzicato", "Orchestre", 36],
-  ["cors-ens", "Cors, section", "Orchestre", 55], ["trompettes-ens", "Trompettes, section", "Orchestre", 64], ["trombones-ens", "Trombones, section", "Orchestre", 52],
-  ["flutes-ens", "Flûtes, section", "Orchestre", 72], ["hautbois-ens", "Hautbois, section", "Orchestre", 69], ["clarinettes-ens", "Clarinettes, section", "Orchestre", 62], ["bassons-ens", "Bassons, section", "Orchestre", 48],
-  ["choeur-soprano", "Sopranos du chœur", "Voix", 72], ["choeur-alto", "Altos du chœur", "Voix", 64], ["choeur-tenor", "Ténors du chœur", "Voix", 57], ["choeur-basse", "Basses du chœur", "Voix", 48], ["choeur-h", "Chœur d'hommes", "Voix", 52], ["choeur-f", "Chœur de femmes", "Voix", 74], ["celesta", "Célesta", "Claviers", 72],
-];
+export { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=a828d98117";   // une seule liste pour tous les menus du site
+import { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=a828d98117";
 export const CATEGORIES = [["batterie", "Batterie"], ["rythmes", "Rythmes"], ["instruments", "Instruments"], ["percussions", "Percussions du monde"], ["effets", "Effets sonores"], ["sons", "Sons de synthèse"]];
 export const NOTES = Array.from({ length: 49 }, (_, i) => 24 + i);   // do1 à do5
 export const NOM_NOTE = m => ["do", "do♯", "ré", "ré♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si"][m % 12] + (Math.floor(m / 12) - 1);

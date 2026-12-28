@@ -648,6 +648,41 @@ window.PHOTOS = {
 "Le pavillon Philips, Bruxelles, 1958 : dessiné avec Xenakis, rempli de sons par Varèse.",
 "Wouter Hagens, CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Expo58_building_Philips.jpg"
+],
+"rameau": [
+"Jean-Philippe Rameau, portrait attribué à Joseph Aved, vers 1728.",
+"attribué à Joseph Aved, domaine public",
+"https://commons.wikimedia.org/wiki/File:Attribu%C3%A9_%C3%A0_Joseph_Aved,_Portrait_de_Jean-Philippe_Rameau_(vers_1728)_-_001.jpg"
+],
+"miles": [
+"Miles Davis, photographié par Tom Palumbo.",
+"Tom Palumbo, CC BY-SA 2.0",
+"https://commons.wikimedia.org/wiki/File:Miles_Davis_by_Palumbo.jpg"
+],
+"bessie": [
+"Bessie Smith, photographiée par Carl Van Vechten, 1936.",
+"Carl Van Vechten, domaine public",
+"https://commons.wikimedia.org/wiki/File:Bessie_Smith_(1936)_by_Carl_Van_Vechten.jpg"
+],
+"guido": [
+"Guido d'Arezzo à son pupitre, manuscrit du Moyen Âge.",
+"auteur non indiqué, domaine public",
+"https://commons.wikimedia.org/wiki/File:Guido_van_Arezzo.jpg"
+],
+"bach": [
+"Jean-Sébastien Bach, portrait par Elias Gottlob Haussmann, 1746.",
+"Elias Gottlob Haussmann, domaine public",
+"https://commons.wikimedia.org/wiki/File:Johann_Sebastian_Bach.png"
+],
+"debussy": [
+"Claude Debussy.",
+"atelier Nadar, domaine public",
+"https://commons.wikimedia.org/wiki/File:Claude_Debussy_by_Atelier_Nadar.jpg"
+],
+"beethoven": [
+"Beethoven, portrait par Joseph Karl Stieler, 1820.",
+"Joseph Karl Stieler, domaine public",
+"https://commons.wikimedia.org/wiki/File:Beethoven.jpg"
 ]
 };
 window.PHOTOS_SITE = {

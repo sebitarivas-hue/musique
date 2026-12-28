@@ -1,21 +1,21 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=69e3f215d1";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, mettreTampons, sonReel } from "./son.js?v=69e3f215d1";
-import { BANQUE, preparer } from "./echantillons.js?v=69e3f215d1";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=69e3f215d1";
-import { chargerKit } from "./batterie.js?v=69e3f215d1";
-import { heros, etatBouton } from "../studio/heros.js?v=69e3f215d1";
-import { encoderWAV } from "../studio/wav.js?v=69e3f215d1";
-import { dessinerOscillo } from "../studio/visuels.js?v=69e3f215d1";
-import * as P from "../pistes/projet.js?v=69e3f215d1";
-import { Stockage } from "../pistes/stockage.js?v=69e3f215d1";
-import * as A from "./accords.js?v=69e3f215d1";
-import * as V from "./voicings.js?v=69e3f215d1";
-import * as G from "./grille.js?v=69e3f215d1";
-import { partitionSVG } from "./partition.js?v=69e3f215d1";
-import { monterNotions } from "../pistes/notions.js?v=69e3f215d1";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=69e3f215d1";
+import * as H from "./theorie.js?v=a828d98117";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=a828d98117";
+import { BANQUE, preparer } from "./echantillons.js?v=a828d98117";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=a828d98117";
+import { chargerKit } from "./batterie.js?v=a828d98117";
+import { heros, etatBouton } from "../studio/heros.js?v=a828d98117";
+import { encoderWAV } from "../studio/wav.js?v=a828d98117";
+import { dessinerOscillo } from "../studio/visuels.js?v=a828d98117";
+import * as P from "../pistes/projet.js?v=a828d98117";
+import { Stockage } from "../pistes/stockage.js?v=a828d98117";
+import * as A from "./accords.js?v=a828d98117";
+import * as V from "./voicings.js?v=a828d98117";
+import * as G from "./grille.js?v=a828d98117";
+import { partitionSVG } from "./partition.js?v=a828d98117";
+import { monterNotions } from "../pistes/notions.js?v=a828d98117";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=a828d98117";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -85,7 +85,7 @@ function boucle() {
 // ---------------------------------------------------------------- explorer
 const optionsToniques = (sel) => H.TONIQUES.map((t, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${t.nom}</option>`).join("");
 const optionsModes = (sel, heptaSeul) => { const fam = {}; for (const [k, m] of Object.entries(H.MODES)) if (!heptaSeul || m.pas.length === 7) (fam[m.famille] || (fam[m.famille] = [])).push([k, m]); return Object.entries(fam).map(([f, l]) => `<optgroup label="${esc(f)}">${l.map(([k, m]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</optgroup>`).join(""); };
-const optionsInstr = sel => TOUS.map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(NOMS_INSTR[k])}</option>`).join("");
+const optionsInstr = sel => GROUPES_INSTR.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(NOMS_INSTR[k])}</option>`).join("")}</optgroup>`).join("");
 // De vrais instruments (la banque du site) : on charge celui qu'on a choisi ; en attendant, un son de secours joue. L'état dit lequel on entend.
 let enChargement = null;
 function chargerInstr(cle = etat.instrument) {

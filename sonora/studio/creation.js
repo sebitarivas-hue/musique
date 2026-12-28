@@ -1,12 +1,13 @@
 // Création avancée du Studio : export WAV, partage par lien, clavier MIDI, séquenceur. Branche les modules purs (wav, partage, midi, sequence) sur la page.
-import { encoderWAV } from "./wav.js?v=69e3f215d1";
-import { Stockage as RangementPistes } from "../pistes/stockage.js?v=69e3f215d1";
-import { encoder, decoder, motif as MOTIF_LIEN } from "./partage.js?v=69e3f215d1";
-import { Clavier, brancher } from "./midi.js?v=69e3f215d1";
-import { euclide, arpege, motifDepuis, planDeNotes, Sequenceur } from "./sequence.js?v=69e3f215d1";
-import { rendre } from "../src/rendu.js?v=69e3f215d1";
-import { compiler } from "../src/index.js?v=69e3f215d1";
-import { creerProposition, slug } from "../library/classe.js?v=69e3f215d1";
+import { encoderWAV } from "./wav.js?v=a828d98117";
+import { estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=a828d98117";
+import { Stockage as RangementPistes } from "../pistes/stockage.js?v=a828d98117";
+import { encoder, decoder, motif as MOTIF_LIEN } from "./partage.js?v=a828d98117";
+import { Clavier, brancher } from "./midi.js?v=a828d98117";
+import { euclide, arpege, motifDepuis, planDeNotes, Sequenceur } from "./sequence.js?v=a828d98117";
+import { rendre } from "../src/rendu.js?v=a828d98117";
+import { compiler } from "../src/index.js?v=a828d98117";
+import { creerProposition, slug } from "../library/classe.js?v=a828d98117";
 
 const GAMMES = { penta: [60, 62, 64, 67, 69, 72, 74, 76], mineur: [57, 59, 60, 62, 64, 65, 67, 69], accord: [48, 55, 59, 64, 67, 71, 76], chromatique: [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71] };
 const SR_EXPORT = 44100;
@@ -17,25 +18,26 @@ export function installerCreation({ etat, $, journal, esc, executer, titreCouran
   const telecharger = (nom, octets, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([octets], { type })); a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const nomFichier = ext => (titreCourant() || "sonora").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "sonora";
   // Source de test d'un effet, calculée (le même signal que la source choisie dans le panneau, hors micro).
-  function sourceDeTest(n, sr) {
+  async function sourceDeTest(n, sr) {
     const x = new Float32Array(n), choix = $("source-test") ? $("source-test").value : "sinus";
+    if (estBanque(choix)) { const y = await melodieBanque(choix, sr, n / sr); if (y) { x.set(y.subarray(0, n)); return x; } }
     if (choix === "sinus") for (let i = 0; i < n; i++) x[i] = 0.4 * Math.sin(2 * Math.PI * 220 * i / sr);
     else if (choix === "bruit") { let s = 12345; for (let i = 0; i < n; i++) { s = (s * 1664525 + 1013904223) >>> 0; x[i] = (s / 4294967296 * 2 - 1) * 0.4; } }
     else if (choix === "clics") { x[0] = 0.9; for (let i = sr; i < n; i += sr) x[i] = 0.9; }
     return x;
   }
-  function rendreExport({ duree, notes }) {
+  async function rendreExport({ duree, notes }) {
     const r = compiler(ed.valeur); if (!r.ok || !r.module || !r.module.code) throw new Error("Le programme ne se compile pas : corrige les erreurs avant d'exporter.");
     const m = r.module, n = Math.round(duree * SR_EXPORT), reglages = { ...etat.valeurs };
     const opts = { sr: SR_EXPORT, n, reglages };
     if (m.voix) opts.notes = notes || [{ a: 0, on: 1, hauteur: 220, vitesse: 0.8 }, { a: 0, on: 2, hauteur: 277.18, vitesse: 0.8 }, { a: 0, on: 3, hauteur: 329.63, vitesse: 0.8 }, { a: Math.round(Math.min(2, duree * 0.6) * SR_EXPORT), off: 1 }, { a: Math.round(Math.min(2, duree * 0.6) * SR_EXPORT), off: 2 }, { a: Math.round(Math.min(2, duree * 0.6) * SR_EXPORT), off: 3 }];
-    if (m.entrees.some(e => e.genre === "audio")) opts.entrees = [sourceDeTest(n, SR_EXPORT)];
+    if (m.entrees.some(e => e.genre === "audio")) opts.entrees = [await sourceDeTest(n, SR_EXPORT)];
     return { sortie: rendre(m, opts), module: m };
   }
-  function exporter(duree, notes, etiquette) {
+  async function exporter(duree, notes, etiquette) {
     const zone = $("export-etat"); const bits = +lire("wav-bits");
     try {
-      const t0 = performance.now(), { sortie, module } = rendreExport({ duree, notes }), w = encoderWAV(sortie.canaux, SR_EXPORT, bits);
+      const t0 = performance.now(), { sortie, module } = await rendreExport({ duree, notes }), w = encoderWAV(sortie.canaux, SR_EXPORT, bits);
       telecharger(`${nomFichier()}${etiquette ? "-" + etiquette : ""}.wav`, w.octets, "audio/wav");
       const ko = Math.round(w.octets.length / 1024), msg = `WAV exporté : ${duree.toFixed(1).replace(".", ",")} s, ${module.canaux} canal${module.canaux > 1 ? "ux" : ""}, ${bits === 32 ? "32 bits flottant" : bits + " bits"}, ${SR_EXPORT} Hz, ${ko} Ko, calculé en ${(performance.now() - t0).toFixed(0)} ms.`;
       const av = []; if (w.ecretes) av.push(`${w.ecretes} échantillon${w.ecretes > 1 ? "s" : ""} écrêté${w.ecretes > 1 ? "s" : ""} (le signal dépasse 0 dB : baisse le volume ou choisis 32 bits flottant)`); if (sortie.ecretages) av.push(`le limiteur de sortie est intervenu ${sortie.ecretages} fois`);
@@ -49,7 +51,7 @@ export function installerCreation({ etat, $, journal, esc, executer, titreCouran
   $("b-vers-pistes").onclick = async () => {
     const zone = $("export-etat"), duree = Math.max(1, Math.min(60, +lire("wav-duree") || 4));
     try {
-      const { sortie } = rendreExport({ duree }), id = "arrivee-" + Date.now().toString(36), nom = titreCourant() || "Son du Studio";
+      const { sortie } = await rendreExport({ duree }), id = "arrivee-" + Date.now().toString(36), nom = titreCourant() || "Son du Studio";
       await RangementPistes.ecrireSon(id, { canaux: sortie.canaux.slice(0, 2), sr: SR_EXPORT });
       let L = []; try { L = JSON.parse(localStorage.getItem("pistes:arrivees") || "[]"); } catch (_) {}
       L.push({ id, nom, duree }); localStorage.setItem("pistes:arrivees", JSON.stringify(L));
