@@ -808,6 +808,41 @@ window.PHOTOS = {
 "Au Chat Noir, le cabaret de Montmartre où Satie a été pianiste. Gravure d'Auguste Lepère, 1893.",
 "Auguste Lepère, domaine public, Art Institute of Chicago",
 "https://www.artic.edu/artworks/11594"
+],
+"oe-figaro": [
+"Une scène du Mariage de Figaro, toile imprimée de Jean-Baptiste Huet, après 1785.",
+"Jean-Baptiste Huet, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/61719"
+],
+"oe-munch": [
+"Mélancolie III, gravure sur bois d'Edvard Munch, 1902.",
+"Edvard Munch, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/111369"
+],
+"oe-carmen": [
+"Des cigarières à Séville, Ricard Canals, 1899. Carmen travaille dans une fabrique comme celle-ci.",
+"Ricard Canals y Llambí, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/16473"
+],
+"oe-tristan": [
+"Isolde fait signe dans la nuit, lithographie de Fantin-Latour, vers 1886.",
+"Henri Fantin-Latour, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/44066"
+],
+"oe-valse": [
+"La Valse, eau-forte d'Anders Zorn, 1891.",
+"Anders Zorn, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/41591"
+],
+"oe-haendel": [
+"Georg Friedrich Haendel peint par Balthasar Denner, 1726-1728.",
+"Attributed to Balthasar Denner, domaine public",
+"https://commons.wikimedia.org/wiki/File:George_Frideric_Handel_by_Balthasar_Denner.jpg"
+],
+"oe-ravel": [
+"Maurice Ravel, 1925.",
+"Unknown authorUnknown author The image holder, the Bibliothèque nationale de France has no, domaine public",
+"https://commons.wikimedia.org/wiki/File:Maurice_Ravel_1925.jpg"
 ]
 };
 window.PHOTOS_SITE = {
