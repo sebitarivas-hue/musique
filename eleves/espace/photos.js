@@ -703,6 +703,41 @@ window.PHOTOS = {
 "L'orchestre du trompettiste Bunk Johnson, venu de La Nouvelle-Orléans, à New York en 1946.",
 "William P. Gottlieb, Library of Congress, domaine public",
 "https://www.loc.gov/item/2023867893/"
+],
+"quatuor": [
+"Le quatuor Flonzaley, vers 1915 : deux violons, un alto, un violoncelle.",
+"Bain News Service, Library of Congress, domaine public",
+"https://www.loc.gov/item/2014718002/"
+],
+"fanfare": [
+"Une fanfare américaine, daguerréotype de 1852.",
+"Auteur inconnu, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/250090"
+],
+"mozart": [
+"Mozart sur une médaille d'Anton Scharff, vers 1896.",
+"Anton Scharff, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/143520"
+],
+"egmont": [
+"Les ruines du château d'Egmond, aux Pays-Bas, par Jacob van Ruisdael, vers 1650.",
+"Jacob van Ruisdael, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/60755"
+],
+"sapins": [
+"Une forêt de sapins, par Gustave Doré, 1865.",
+"Gustave Doré, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/28146"
+],
+"torrent": [
+"Un torrent de montagne, par Albert Bierstadt, 1863. Il coule en Amérique, mais il commence comme la Moldau : par une source.",
+"Albert Bierstadt, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/146701"
+],
+"planete": [
+"Jupiter, gravure de Hans Sebald Beham, 1539, dans une série sur les sept planètes.",
+"Hans Sebald Beham, Art Institute of Chicago, CC0",
+"https://www.artic.edu/artworks/184995"
 ]
 };
 window.PHOTOS_SITE = {

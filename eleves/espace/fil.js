@@ -4,7 +4,7 @@
 window.FIL = (() => {
   const el = id => document.getElementById(id), ETAPES = ["Écouter", "Comprendre", "Jouer", "Retenir"];
   const mem = (c, v) => { try { if (v === undefined) return sessionStorage.getItem(c) || ""; sessionStorage.setItem(c, v); } catch (_) {} return ""; };
-  const SEANCE = /^seance-([3-6]e)-(\d+)-(\d+)$/, SUITE = /^(ludo-(?![3-6]e$)|escale|siecle$|quiz-|fiche-|fils-|theme-|resonancias|orchestre$)/;
+  const SEANCE = /^seance-([3-6]e)-(\d+)-(\d+)$/, SUITE = /^(ludo-(?![3-6]e$)|escale|siecle$|quiz-|fiche-|fils-|theme-|resonancias|orchestre$|ensembles?(-|$)|oeuvres$|choeur(-|$))/;
   /* La séance d'où l'on vient : gardée tant qu'on suit ses liens, oubliée dès qu'on ouvre une rubrique. */
   let D_ICI = mem("fil-seance");
   function passer(v) { if (SEANCE.test(v)) D_ICI = v; else if (!SUITE.test(v)) D_ICI = ""; mem("fil-seance", D_ICI); }
@@ -21,6 +21,8 @@ window.FIL = (() => {
     if ((m = v.match(/^cours-([3-6]e)-(\d+)$/))) return [...L, [seq(m[1], m[2]).titre, v]];
     if ((m = v.match(/^quiz-([3-6]e)-(\d+)$/))) return [...L, S(m[1], m[2]), ["Le quiz", v]];
     if (/^escale-/.test(v)) { const s = window.SIECLE && SIECLE.E[v.slice(7)]; return [...L, s ? ["Le siècle", "siecle"] : ["Se perdre", "escales"], [ici, v]]; }
+    if ((m = v.match(/^ensemble-(.+)$/)) && enGroupe(m[1])) return [...L, enGroupe(m[1]).oe ? ["Les grandes œuvres", "oeuvres"] : ["Les ensembles", "ensembles"], [ici, v]];
+    if (/^choeur-/.test(v)) return [...L, ["Le chœur", "choeur"], [ici, v]];
     if ((m = parent.match(/^pratiquer-([3-6]e)$/)) && parent !== v) L.push(["Les écoutes", parent]); else if (parent !== on && NOMS[parent] && parent !== v) L.push([NOMS[parent], parent]);
     return [...L, [ici || NOMS[v] || "Ici", v]];
   }
