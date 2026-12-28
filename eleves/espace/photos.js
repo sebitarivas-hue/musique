@@ -768,11 +768,51 @@ window.PHOTOS = {
 "La notation du Sacred Harp : la forme de la note, triangle, rond, carré ou losange, dit son nom.",
 "Jchthys, domaine public",
 "https://commons.wikimedia.org/wiki/File:Windham.PNG"
+],
+"oe-violoncelle": [
+"Un violoncelle et son archet.",
+"kruemi, CC BY-SA 2.0",
+"https://commons.wikimedia.org/wiki/File:Cello_and_a_bow.jpg"
+],
+"oe-clavecin": [
+"Un clavecin de Ruckers et Taskin.",
+"Gérard Janot, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:ClavecinRuckers%26Taskin.JPG"
+],
+"oe-orgue": [
+"L'orgue d'Arnstadt, le premier poste de Bach.",
+"Mtag, CC0",
+"https://commons.wikimedia.org/wiki/File:Arnstadt_Bachkirche_Wender-Orgel.jpg"
+],
+"oe-maman": [
+"Mozart enfant joue avec son père et sa sœur, Paris, 1763.",
+"Louis Carrogis Carmontelle, domaine public",
+"https://commons.wikimedia.org/wiki/File:Louis_Carrogis_dit_Carmontelle_-_Portrait_de_Wolfgang_Amadeus_Mozart_(Salzbourg,_1756-Vienne,_1791)_jouant_%C3%A0_Paris_avec_son_p%C3%A8re_Jean..._-_Google_Art_Project.jpg"
+],
+"oe-reine": [
+"La Reine de la nuit, décor de Karl Friedrich Schinkel, 1815.",
+"Karl Friedrich Schinkel, domaine public",
+"https://commons.wikimedia.org/wiki/File:Mozart_magic_flute.jpg"
+],
+"oe-tilleul": [
+"Une femme assise entre deux arbres nus, Caspar David Friedrich, 1803.",
+"Caspar David Friedrich, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/84330"
+],
+"oe-chopin": [
+"Frédéric Chopin, vers 1849.",
+"Louis-Auguste Bisson, domaine public",
+"https://commons.wikimedia.org/wiki/File:Frederic_Chopin_photo.jpeg"
+],
+"oe-chatnoir": [
+"Au Chat Noir, le cabaret de Montmartre où Satie a été pianiste. Gravure d'Auguste Lepère, 1893.",
+"Auguste Lepère, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/11594"
 ]
 };
 window.PHOTOS_SITE = {
 "instruments": [
-"[Louis Armstrong, head-and-shoulders portrait, facing left, playing trumpet].",
+"Louis Armstrong à la trompette.",
 ", Sans restriction connue",
 "https://www.loc.gov/item/00652636/"
 ],
@@ -812,7 +852,7 @@ window.PHOTOS_SITE = {
 "https://commons.wikimedia.org/wiki/File:Maler_der_Grabkammer_des_Nacht_001.jpg"
 ],
 "6e-3": [
-"Bishop at Mass in a Historiated Initial \"P\" from a Choirbook.",
+"Un évêque célèbre la messe, lettrine d'un livre de chœur.",
 "Master Honoré, Domaine public (CC0)",
 "https://www.artic.edu/artworks/14691"
 ],
@@ -822,7 +862,7 @@ window.PHOTOS_SITE = {
 "https://commons.wikimedia.org/wiki/File:Toumani_Diabat%C3%A9.jpg"
 ],
 "6e-5": [
-"Rehearsal of the Pasdeloup Orchestra at the Cirque d'Hiver.",
+"Répétition de l'orchestre Pasdeloup au Cirque d'Hiver.",
 "John Singer Sargent, Domaine public (CC0)",
 "https://www.artic.edu/artworks/121628"
 ],
@@ -847,7 +887,7 @@ window.PHOTOS_SITE = {
 "https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg"
 ],
 "5e-5": [
-"Orpheus Playing the Lyre to Hades and Persephone, from Orpheus and Eurydice or The Metamorphoses.",
+"Orphée joue de la lyre devant Hadès et Perséphone.",
 "Wauters Workshop, Domaine public (CC0)",
 "https://www.artic.edu/artworks/78969"
 ],
@@ -857,7 +897,7 @@ window.PHOTOS_SITE = {
 "https://commons.wikimedia.org/wiki/File:Chateau_Versailles_Galerie_des_Glaces.jpg"
 ],
 "4e-2": [
-"Orpheus Playing the Lyre to Hades and Persephone, from Orpheus and Eurydice or The Metamorphoses.",
+"Orphée joue de la lyre devant Hadès et Perséphone.",
 "Wauters Workshop, Domaine public (CC0)",
 "https://www.artic.edu/artworks/78969"
 ],
@@ -872,7 +912,7 @@ window.PHOTOS_SITE = {
 "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
 ],
 "4e-5": [
-"[Thomas Edison, full-length portrait, seated, facing front, with phonograph].",
+"Thomas Edison et son phonographe.",
 ", Sans restriction connue",
 "https://www.loc.gov/item/89714876/"
 ],
