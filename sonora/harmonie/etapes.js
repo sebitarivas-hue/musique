@@ -1,6 +1,6 @@
 // Le chemin de l'harmonie : douze étapes, de deux notes à la musique d'aujourd'hui. Données seulement (textes, sons, questions) : testé dans Node.
 // Chaque étape : une idée, un enregistrement réel, un essai au clavier, une histoire datée, trois questions d'oreille, des liens.
-import * as H from "./theorie.js?v=c977c1a200";
+import * as H from "./theorie.js?v=62619fb928";
 
 // ---- petites phrases musicales : { t, duree, notes } en secondes
 const suite = (notes, d = 0.42) => notes.map((n, i) => ({ t: i * d, duree: d * 0.96, notes: [].concat(n) }));
@@ -116,7 +116,7 @@ export const ETAPES = [
 
   { id: "la-grille", ch: 2, titre: "La grille qui tourne", photo: "photos/didon",
     idee: "Quelques accords qui reviennent en boucle suffisent à porter tout un morceau.",
-    ecoute: [["basse-obstinee", "La basse du Canon de Pachelbel, qui revient sans cesse", "deux guitares, GuitarSet, New York University"]],
+    ecoute: [["basse-obstinee", "Le Canon de Pachelbel : la basse seule, puis trois violons qui se suivent", "Colibrì Ensemble, note à note, The Spheres Dataset"]],
     guide: "Chante la basse avec eux. Quand elle recommence, la mélodie, elle, a déjà changé.",
     comprendre: ["Une suite d'accords qu'on répète s'appelle une grille. Quand c'est la basse qui se répète, on parle de basse obstinée.", "La boucle rassure, et la mélodie peut tout se permettre au-dessus. Une boucle qui descend n'a pas le même effet qu'une boucle qui remonte vers le V."],
     essai: "Quatre grilles qui ont traversé les siècles.",
