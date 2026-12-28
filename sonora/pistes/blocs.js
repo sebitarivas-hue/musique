@@ -5,9 +5,11 @@
 // Une case est « vide », « bloc » (un clip d'une mesure, aligné) ou « long » (un clip qui passe par cette mesure sans être un bloc : un enregistrement,
 // un fichier importé, un clip de plusieurs mesures ; on peut l'ouvrir mais pas le copier ni le vider d'ici).
 // Sans DOM : testé dans Node (tests/blocs.test.js).
-import * as P from "./projet.js?v=67e4f8a45d";
+import * as P from "./projet.js?v=a4d9868f2e";
 
-export const MESURES_PAR_GROUPE = 4;
+// Sur un écran d'ordinateur assez large, la grille montre huit mesures : la boucle entière d'un style se voit d'un coup d'œil. Partout ailleurs, quatre.
+const LARGE = typeof matchMedia === "function" && matchMedia("(min-width: 1360px) and (min-height: 600px)").matches;
+export const MESURES_PAR_GROUPE = LARGE ? 8 : 4;
 const TOL = 0.002;   // secondes : l'écart toléré entre un clip et sa mesure (les calculs en secondes ne sont pas exacts)
 export const INSTRUMENT_PAR_DEFAUT = "ech:clavier";
 

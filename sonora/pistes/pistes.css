@@ -727,7 +727,7 @@ button.enreg[aria-pressed="true"] .pastille-rec { background: #fff; }
 /* ---------------------------------------------------------------- Zones fixes sur ordinateur (au moins 901 x 820 px)
    La page n'est plus une longue page qui défile : c'est un cadre à la hauteur de la fenêtre. Transport et outils en haut, panneaux d'outils sous eux (avec leur propre défilement),
    l'arrangement prend tout ce qui reste et défile dedans, la règle et les en-têtes de pistes restent en place, l'éditeur est en bas. Plus petit, ou sur téléphone, la page garde son défilement. */
-@media (min-width: 901px) and (min-height: 820px) {
+@media (min-width: 1001px) and (min-height: 600px) {
   html, body { height: 100dvh; overflow: hidden; } body { display: flex; flex-direction: column; padding-bottom: 0; }
   .bandeau-page { display: none; }
   #pistes-app { flex: 1 1 0; min-height: 0; padding: 6px 14px 0; }
@@ -904,7 +904,7 @@ button.enreg[aria-pressed="true"] .pastille-rec { background: #fff; }
 @media (pointer: coarse) and (min-width: 701px) { .transport #b-debut, .transport #b-lire, .transport #b-enreg, .transport .bascule { min-height: 44px; } .transport #b-debut { min-width: 48px; } }
 
 /* Cadre fixe : le rail s'arrête avec la zone d'arrangement (il défile dedans), il ne passe jamais sous le panneau du bas. */
-@media (min-width: 901px) and (min-height: 820px) { .rail { position: static; align-self: stretch; max-height: none; min-height: 0; } }
+@media (min-width: 1001px) and (min-height: 600px) { .rail { position: static; align-self: stretch; max-height: none; min-height: 0; } }
 
 /* Sous 1200 px de large, le clip choisi est une barre au-dessus de l'arrangement (elle n'est là que s'il y a un clip choisi) : la largeur va à l'arrangement. */
 @media (min-width: 701px) and (max-width: 1199px) {

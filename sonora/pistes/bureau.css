@@ -1,0 +1,115 @@
+/* Pistes sur ordinateur (Sébastien, 28/12/2026 : « revoir l'architecture de pistes en affichage ordinateur »).
+   Un seul cadre, sans défilement de page, et une place pour chaque chose :
+   en haut, une barre (lire, enregistrer, la position, le projet) ; à gauche, ce qu'on écoute ou ce qu'on a choisi ; au centre, la musique, qui prend toute la place ;
+   à droite, ce qu'on ajoute, dans un tiroir à côté de la musique et non par-dessus ; en bas, le clavier et la console.
+   Téléphone et tablette ne changent pas. */
+@media (min-width: 1001px) and (min-height: 600px) {
+  /* les deux barres du site, plus fines : la musique a besoin de la hauteur */
+  .ea-o.ea-o .barre-cours { padding: 0 16px !important; } .ea-o.ea-o .barre-cours a { min-height: 36px !important; }
+  .ea-o.ea-o .haut { padding: 3px 16px !important; } .haut .actions .lien-bouton { min-height: 34px; padding: 0 10px; display: inline-flex; align-items: center; }
+
+  #pistes-app { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 80px; grid-template-rows: auto auto auto minmax(190px, 1fr) auto auto; gap: 8px; padding: 8px 12px 10px; overflow-y: auto; }
+  #pistes-app .zone-arrange { display: contents; }
+  #pistes-app > section:not(.transport):not(.outils) { max-height: none; margin: 0; }
+
+  /* la barre : transport à gauche, projet à droite, sur une seule rangée */
+  .transport { grid-area: 1 / 1 / 2 / -1; min-height: 52px; position: static; } .outils { grid-area: 2 / 1 / 3 / -1; margin: 0; }
+  #pistes-app #b-debut { width: 40px; padding: 0; justify-content: center; font-size: 0; } #b-debut .ic { font-size: 1.05rem; }
+  .mode-blocs #b-zoom-moins, .mode-blocs #b-zoom-plus, body:not(.a-musique) #b-zoom-moins, body:not(.a-musique) #b-zoom-plus { display: none; }   /* le zoom agrandit la règle des pistes : sans elle, il ne sert à rien */
+  #b-niveau[data-tip]:hover::after, #b-niveau[data-tip]:focus-visible::after, #b-export[data-tip]:hover::after { left: auto; right: 0; }
+  .transport .espace { flex: 0 0 4px; } .transport .vu:not([hidden]) { max-width: 90px; }
+  #pistes-app #b-annuler, #pistes-app #b-refaire { width: 38px; padding: 0; justify-content: center; font-size: 0; } #b-annuler .ic, #b-refaire .ic { font-size: 1.15rem; }
+
+  /* à gauche : le style écouté et ses cinq gestes, ou le clip choisi */
+  #pistes-app .guide-toi, #pistes-app #selection { grid-area: 3 / 1 / 6 / 2; width: 252px; min-width: 0; min-height: 0; overflow: auto; }
+  #pistes-app #selection { max-height: none; border-radius: 0; }
+  #pistes-app .guide-toi { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .guide-toi[hidden] { display: none !important; }
+  .gt-ph { min-height: 0; height: 128px; } .gt-ph img { object-position: 50% 22%; }
+  .gt-t { padding: 10px 14px 10px; } .gt-t h2 { display: block; font-size: 2rem; margin: 0; } .gt-t p { font-size: .92rem; line-height: 1.35; } .guide-toi .gt-ou { display: block; margin: 3px 0 0; }
+  .guide-toi .gt-liens { margin-top: 0; } .gt-liens a, #pistes-app .gt-autre { display: block; margin: 0; padding: 4px 0; }
+  .gt-g { grid-column: 1; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 8px; } .gt-g h3 { padding: 2px 4px 4px; font-size: 1.8rem; justify-self: start; }
+  #pistes-app .guide-toi .gt-g button { min-height: 44px; }
+  .guide-toi > .croix-b { right: 6px; top: 6px; }
+
+  /* au centre : la musique */
+  .tempo-trouve, #auto, #message { grid-area: 3 / 2 / 4 / 3; } 
+  #pistes-app .ligne, #pistes-app .blocs { grid-area: 4 / 2 / 5 / 3; min-width: 0; min-height: 0; height: auto; }
+  #pistes-app .blocs { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; box-shadow: none; margin: 0; } #pistes-app .blocs[hidden] { display: none; }
+  .bl-moniteur { width: 104px; padding: 4px 8px; } .bl-moniteur svg { height: 62px; } .bl-note-nom { font-size: .95rem; min-height: 0; line-height: 1; }
+  .bl-console { padding: 8px 12px; gap: 8px; justify-content: center; display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .bl-console > .bl-rang:first-child { grid-column: 1 / 3; } .bl-console .bl-rang { gap: 8px 10px; } .blocs .bl-rang .bl-titre { font-size: 1.15rem; }
+  /* lire, revenir, annuler sont déjà dans la barre du haut : un seul bouton pour chaque geste */
+  .blocs .bl-transport, .blocs .bl-outils [data-relais] { display: none; }
+  .blocs .bl-groupes button { min-height: 30px; } .blocs .bl-groupes .bl-page { width: 30px; }
+  /* les lignes se partagent la hauteur : tout le groupe se voit d'un coup, du premier au dernier musicien */
+  .bl-corps { --bl-gap: 6px; --bl-pastille: 172px; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 10px; min-height: 0; overflow: hidden; }
+  .bl-cadre { grid-area: 1 / 1; min-height: 0; overflow-y: auto; } .bl-grille { min-height: 100%; }
+  .bl-ligne:not(.bl-nums) { flex: 1 1 62px; min-height: 62px; max-height: 190px; }
+  .blocs .bl-case, .bl-pastille-cadre { min-height: 0; } .bl-apercu { inset: 8px; }
+  .bl-num { position: static; } .bl-nums .bl-num { height: 20px; line-height: 20px; border-radius: 0; }
+  .bl-pastille-cadre { padding: 0; } .blocs .bl-pastille { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 8px; align-items: center; justify-content: stretch; min-height: 0; padding: 4px 6px; }
+  .blocs .bl-pastille .bl-ico { grid-area: 1 / 1 / 5 / 2; width: 38px; height: 38px; margin: 0; padding: 4px; }
+  .bl-pastille b { grid-area: 2 / 2; font-size: .88rem; padding-right: 26px; line-height: 1.05; overflow-wrap: normal; hyphens: auto; -webkit-hyphens: auto; } .bl-pastille small { grid-area: 3 / 2; font-size: .68rem; }
+  .blocs .bl-muet { top: 50%; right: 2px; width: 34px; height: 44px; min-height: 0; margin-top: -22px; } .blocs .bl-muet:active:not(:disabled) { transform: none; }
+  .bl-regle { grid-area: 2 / 1; margin: 0; padding: 4px 8px; } .bl-regle-t { width: auto; } .blocs .bl-regle .bl-chip { min-height: 32px; }
+  .blocs .bl-pied { padding: 6px 12px; min-height: 52px; } .blocs .bl-pied button { min-height: 38px; }
+  /* choisir un instrument ou un motif : à côté des mesures, plus sous elles */
+  #pistes-app .bl-palette { grid-area: 1 / 2 / 3 / 3; width: 372px; margin: 0; padding: 12px; overflow: auto; border-radius: 0; box-shadow: none; }
+  .bl-palette .bl-inst { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: none; } .bl-palette .bl-liste { grid-template-columns: 1fr; max-height: none; }
+  .blocs .bl-inst button { min-height: 112px; padding: 6px 4px; }
+
+  /* la vue en pistes : des lignes plus basses, le volume et le panoramique à côté des boutons ; cinq ou six musiciens tiennent dans l'écran */
+  #pistes-app .ligne { --h-piste: 104px; grid-template-columns: 284px minmax(0, 1fr); }
+  #pistes-app .entete { padding: 4px 112px 4px 16px; } .entete .ent-b { display: flex; flex-wrap: wrap; } #pistes-app .entete .ent-k { position: absolute; right: 2px; top: 4px; width: 108px; margin: 0; } .entete .ent-k .rot { width: 52px; } #pistes-app .entete .ent-b button { min-height: 28px; padding: 1px 7px; }
+  .entete input[type=text] { min-width: 0; width: 100%; }
+
+  /* l'éditeur est ouvert en bas : on garde les lignes, on range la règle */
+  body:has(#dock:not([hidden])) .bl-regle, body:has(#dock:not([hidden])) .bl-moniteur { display: none; } body:has(#dock:not([hidden])) .bl-ligne:not(.bl-nums) { flex-basis: 46px; min-height: 46px; }
+
+  .fx-haut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } #pistes-app .fx-haut h2 { flex: 1 0 100%; font-size: 1.4rem; line-height: 1; overflow-wrap: anywhere; } .fx-haut .croix-b { margin-left: auto; }
+
+  /* à droite : le rail, et un tiroir à la fois */
+  #pistes-app .rail { grid-area: 3 / 4 / 6 / 5; width: 80px; position: static; max-height: none; min-height: 0; padding: 0; gap: 5px; align-self: stretch; }
+  .rail > button, .rail > label.bouton-fichier { min-height: 54px; border-radius: 0; flex: 1 1 54px; max-height: 84px; }
+  /* l'explication d'un bouton du rail s'ouvre vers la gauche, sur la musique, jamais hors de l'écran */
+  #pistes-app .rail { overflow: visible; z-index: 8; } .rail > [data-tip]:hover::after, .rail > [data-tip]:focus-visible::after, .rail > [data-tip]:focus-within::after { left: auto; right: calc(100% + 8px); top: 0; width: 220px; border-radius: 0; }
+  .rail > [data-tip]:hover::before, .rail > [data-tip]:focus-visible::before { display: none; }
+  #pistes-app > #boucles, #pistes-app > #projets, #pistes-app > #effets { grid-area: 3 / 3 / 6 / 4; width: 340px; min-height: 0; overflow: auto; }
+  .boucles .midi-haut { flex-wrap: wrap; gap: 6px 12px; } .boucles .midi-haut h2 { flex: 1; } .boucles .midi-haut .petit { order: 3; flex: 1 0 100%; font-size: .82rem; } .boucles .bo-liste { grid-template-columns: 1fr; } #pistes-app .bo-fam button { padding: 0 11px; min-height: 40px; } .bo-fam { margin: 8px 0; gap: 4px; }
+  #projets .liste-projets li { flex-wrap: wrap; }
+
+  /* en bas : le clavier et la console */
+  #pistes-app > #midi, #pistes-app > #console { grid-area: 5 / 2 / 6 / 3; min-width: 0; min-height: 0; max-height: 44vh; overflow: auto; }
+  #midi { padding: 8px 12px; } #midi > .petit:not(#midi-etat) { display: none; } #midi .midi-haut h2 { font-size: 1.3rem; margin: 0; } #midi .midi-rang { gap: 4px 10px; margin: 4px 0; } #midi .midi-rang select { max-width: 190px; } #midi .midi-clavier { max-width: none; } #midi .midi-haut { justify-content: flex-start; gap: 10px; } #midi .midi-haut .croix-b { margin-left: auto; }
+
+  #pistes-app > #console { max-height: 60vh; margin: 0; box-shadow: none; }
+
+  /* rien encore : les douze styles tiennent dans l'écran, et les huit autres entrées restent dessous */
+  #pistes-app > .styles { grid-area: 3 / 1 / 5 / 4; order: 0; padding: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; } #pistes-app > .styles[hidden] { display: none; }
+  .styles h2 { margin: 4px 0 8px; font-size: 2.2rem; } .st-grille { grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; }
+  #pistes-app .st { min-height: 0; } .st-ph { flex: 1 1 0; min-height: 0; padding: 0; } .st-ph img { object-position: 50% 25%; }
+  #pistes-app > .debut { grid-area: 6 / 1 / 7 / 4; position: static; padding: 0; background: none; color: #F5F5E9; } #pistes-app > .debut[hidden] { display: none; }
+  #pistes-app > .debut h2 { margin: 2px 0 6px; font: 900 1.5rem/.95 "Archivo Variable", "Archivo", sans-serif; font-stretch: 62%; text-transform: uppercase; }
+  #pistes-app > .debut .debut-cartes { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; max-height: none; }
+  #pistes-app > .debut .debut-cartes button { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 52px; padding: 6px 10px; gap: 8px; border-radius: 0; } #pistes-app > .debut .debut-cartes b { font-size: .95rem; line-height: 1.1; text-align: left; } #pistes-app > .debut .debut-cartes button > span:last-child { display: none; } #pistes-app > .debut .ic { font-size: 1.35rem; }
+  body.simple:not(.a-musique) #pistes-app .ligne, body.simple:not(.a-musique) #pistes-app #selection { display: none; }
+  body:not(.simple):not(.a-musique) #pistes-app > .styles { display: none; } body:not(.simple):not(.a-musique) #pistes-app > .debut { grid-column: 1 / 4; }
+}
+/* moins large : un tiroir ouvert prend la place de la colonne de gauche, la musique garde la sienne */
+@media (min-width: 1001px) and (max-width: 1239px) and (min-height: 600px) { .b-tiroir #pistes-app .guide-toi, .b-tiroir #pistes-app #selection { display: none !important; } }
+/* assez large : le projet rejoint la barre du transport */
+@media (min-width: 1240px) and (min-height: 600px) {
+  body.simple .outils { grid-area: 1 / 1 / 2 / -1; justify-self: end; align-self: center; margin-right: 10px; z-index: 25; background: none; border: 0; padding: 0; } body.simple .outils .grp { border: 0; background: none; padding: 0; }
+}
+@media (min-width: 1240px) and (max-width: 1499px) and (min-height: 600px) {
+  body.simple #b-projets, body.simple #b-enregistrer, body.simple #b-export { width: 40px; padding: 0; justify-content: center; font-size: 0 !important; } body.simple #b-projets .ic, body.simple #b-enregistrer .ic, body.simple #b-export .ic { font-size: 1.15rem; }
+}
+/* court : les cinq gestes d'abord, la photo se réduit */
+@media (min-width: 1001px) and (min-height: 600px) and (max-height: 780px) { 
+  .gt-ph { height: 56px; } .gt-ph span { display: none; } .gt-t { padding: 6px 12px; } .gt-t h2 { font-size: 1.7rem; } .gt-t p { font-size: .86rem; line-height: 1.3; } .gt-t summary { min-height: 28px; line-height: 28px; } .gt-liens a, #pistes-app .gt-autre { padding: 2px 0; font-size: .86rem; } .gt-g { padding: 4px 6px 6px; gap: 3px; } .gt-g h3 { font-size: 1.3rem; padding: 0 2px; } #pistes-app .guide-toi .gt-g button { min-height: 34px; padding: 2px; } .gt-g i { width: 30px; height: 30px; line-height: 30px; font-size: 1rem; } .gt-g small { display: none; }
+  .bl-moniteur { display: none; } .bl-console { padding: 5px 10px; gap: 4px; } .bl-corps { gap: 4px; padding: 6px 10px; --bl-gap: 4px; } .bl-ligne:not(.bl-nums) { flex-basis: 46px; min-height: 46px; } .bl-regle { border: 0; background: none; padding: 0; } .bl-pastille b { font-size: .8rem; } .bl-pastille small { display: none; } .blocs .bl-pastille .bl-ico { width: 32px; height: 32px; } .blocs .bl-pied { min-height: 44px; padding: 3px 10px; } .blocs .bl-pied button { min-height: 34px; } .bl-aide { font-size: .85rem; }
+  .rail > button, .rail > label.bouton-fichier { flex-basis: 46px; min-height: 46px; } .rail > button .ic, .rail > label.bouton-fichier .ic { font-size: 1.35rem; }
+  .dock { max-height: 48vh; } body:has(#dock:not([hidden])) .bl-haut, body:has(#dock:not([hidden])) #pistes-app .guide-toi { display: none; } body:has(#dock:not([hidden])) #pistes-app { grid-template-rows: auto auto auto minmax(150px, 1fr) auto auto; }
+  .st-grille { gap: 6px; } .styles h2 { font-size: 1.7rem; } #pistes-app .st small { display: none; } #pistes-app .st b { padding-bottom: 7px; } }
+@media (min-width: 1360px) and (min-height: 600px) { .bl-ligne { grid-template-columns: var(--bl-pastille) repeat(8, minmax(0, 1fr)); } }

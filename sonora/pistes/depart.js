@@ -3,9 +3,9 @@
 // ② Le guide « À toi » dit ce qu'on entend et propose cinq gestes, chacun fait au bon endroit : couper, changer, réécrire, ajouter, chanter.
 // ③ Les boucles : chaque ligne de chaque style, à écouter puis à poser sur une nouvelle piste. Elles suivent le tempo et la tonalité du projet.
 // Rien n'est retiré : les huit entrées d'avant (« partir de zéro »), les menus et tous les panneaux restent.
-import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=67e4f8a45d";
-import * as B from "./blocs.js?v=67e4f8a45d";
-import { pictoDe } from "./blocs-ui.js?v=67e4f8a45d";
+import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=a4d9868f2e";
+import * as B from "./blocs.js?v=a4d9868f2e";
+import { pictoDe } from "./blocs-ui.js?v=a4d9868f2e";
 
 export function monterDepart(d) {
   const { $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle } = d;
@@ -44,7 +44,7 @@ export function monterDepart(d) {
     const b = e.target.closest("[data-geste]"); if (!b) return; const g = b.dataset.geste;
     if (g === "couper") { montre("#blocs .bl-muet", 8); message("Touche un haut-parleur : ce musicien se tait. Qu'est-ce qui manque alors ?"); }
     else if (g === "changer") { const pi = melodie(); if (!pi) return; vueBlocs.etat.palette = pi.id; vueBlocs.etat.motifs = vueBlocs.etat.modeles = false; vueBlocs.afficher(); montre("#bl-palette"); message("Touche un instrument pour l'essayer, puis valide : il joue les mêmes notes."); }
-    else if (g === "ecrire") { const pi = melodie(); if (!pi) return; const c = document.querySelector(`#blocs .bl-bloc[data-piste="${pi.id}"]`); if (c) { c.click(); montre("#rouleau"); } }
+    else if (g === "ecrire") { const pi = melodie(); if (!pi) return; if (vueBlocs.etat.palette) { vueBlocs.etat.palette = null; vueBlocs.afficher(); } const c = document.querySelector(`#blocs .bl-bloc[data-piste="${pi.id}"]`); if (c) { c.click(); montre("#rouleau"); } }
     else if (g === "boucle") ouvrirBoucles(true);
     else if (g === "voix") { const pi = P.nouvellePiste("Ma voix"); etat.projet.pistes.push(pi); etat.arme = pi.id; etat.tete = 0; if (etat.lecture) arreter(); vueBlocs.montrer(false); changer(); message("Mets un casque, puis touche « Enregistrer » : tu entends le groupe, et ta voix se pose sur la piste « Ma voix »."); montre("#b-enreg"); }
     else if (g === "autre") $("b-nouveau").click();

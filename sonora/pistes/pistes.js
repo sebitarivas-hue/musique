@@ -1,38 +1,39 @@
 // SONORA Pistes : séquenceur audio. Les sons sont importés (glisser-déposer, sélecteur de fichiers), enregistrés au micro, ou rendus depuis la Library.
 // La lecture et l'export WAV construisent le même graphe Web Audio (construire) : ce que l'on entend est ce que l'on exporte.
-import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=67e4f8a45d";
-import * as Ed from "./editions.js?v=67e4f8a45d";
-import * as P from "./projet.js?v=67e4f8a45d";
-import * as TR from "./transport.js?v=67e4f8a45d";
-import { Stockage } from "./stockage.js?v=67e4f8a45d";
-import { creerBouton } from "./bouton.js?v=67e4f8a45d";
-import * as MI from "./midi.js?v=67e4f8a45d";
-import * as N from "./notes.js?v=67e4f8a45d";
-import { Rouleau } from "./rouleau.js?v=67e4f8a45d";
-import { PanneauPartition } from "./partition/panneau.js?v=67e4f8a45d";
-import { separer, NOMS_PARTIES } from "./separation.js?v=67e4f8a45d";
-import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=67e4f8a45d";
-import * as BM from "./batterie_midi.js?v=67e4f8a45d";
-import { detecterTempo, etirerCanaux } from "./tempo.js?v=67e4f8a45d";
-import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=67e4f8a45d";
-import * as INS from "./instruments.js?v=67e4f8a45d";
-import { lirePartition, depuisMusicXml } from "./musicxml.js?v=67e4f8a45d";
-import * as OMR from "./omr.js?v=67e4f8a45d";
-import { creerConsole } from "./console.js?v=67e4f8a45d";
-import { creerVueBlocs } from "./blocs-ui.js?v=67e4f8a45d";
-import { monterDepart } from "./depart.js?v=67e4f8a45d";
-import { creerMaster } from "./master.js?v=67e4f8a45d";
-import { rendreSuiteEch } from "../harmonie/echantillons.js?v=67e4f8a45d";
-import * as MO from "./moteurs.js?v=67e4f8a45d";
-import { monterPanneaux } from "./panneaux.js?v=67e4f8a45d";
-import { monterNotions } from "./notions.js?v=67e4f8a45d";
-import { DEMOS } from "./demos.js?v=67e4f8a45d";
-import * as B from "./bibliotheque.js?v=67e4f8a45d";
-import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=67e4f8a45d";
-import { encoderWAV } from "../studio/wav.js?v=67e4f8a45d";
-import { ENTREES } from "../library/catalogue.js?v=67e4f8a45d";
-import { compiler } from "../src/index.js?v=67e4f8a45d";
-import { rendre } from "../src/rendu.js?v=67e4f8a45d";
+import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=a4d9868f2e";
+import * as Ed from "./editions.js?v=a4d9868f2e";
+import * as P from "./projet.js?v=a4d9868f2e";
+import * as TR from "./transport.js?v=a4d9868f2e";
+import { Stockage } from "./stockage.js?v=a4d9868f2e";
+import { creerBouton } from "./bouton.js?v=a4d9868f2e";
+import * as MI from "./midi.js?v=a4d9868f2e";
+import * as N from "./notes.js?v=a4d9868f2e";
+import { Rouleau } from "./rouleau.js?v=a4d9868f2e";
+import { PanneauPartition } from "./partition/panneau.js?v=a4d9868f2e";
+import { separer, NOMS_PARTIES } from "./separation.js?v=a4d9868f2e";
+import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=a4d9868f2e";
+import * as BM from "./batterie_midi.js?v=a4d9868f2e";
+import { detecterTempo, etirerCanaux } from "./tempo.js?v=a4d9868f2e";
+import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=a4d9868f2e";
+import * as INS from "./instruments.js?v=a4d9868f2e";
+import { lirePartition, depuisMusicXml } from "./musicxml.js?v=a4d9868f2e";
+import * as OMR from "./omr.js?v=a4d9868f2e";
+import { creerConsole } from "./console.js?v=a4d9868f2e";
+import { creerVueBlocs } from "./blocs-ui.js?v=a4d9868f2e";
+import { monterDepart } from "./depart.js?v=a4d9868f2e";
+import { monterBureau } from "./bureau.js?v=a4d9868f2e";
+import { creerMaster } from "./master.js?v=a4d9868f2e";
+import { rendreSuiteEch } from "../harmonie/echantillons.js?v=a4d9868f2e";
+import * as MO from "./moteurs.js?v=a4d9868f2e";
+import { monterPanneaux } from "./panneaux.js?v=a4d9868f2e";
+import { monterNotions } from "./notions.js?v=a4d9868f2e";
+import { DEMOS } from "./demos.js?v=a4d9868f2e";
+import * as B from "./bibliotheque.js?v=a4d9868f2e";
+import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=a4d9868f2e";
+import { encoderWAV } from "../studio/wav.js?v=a4d9868f2e";
+import { ENTREES } from "../library/catalogue.js?v=a4d9868f2e";
+import { compiler } from "../src/index.js?v=a4d9868f2e";
+import { rendre } from "../src/rendu.js?v=a4d9868f2e";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -75,7 +76,7 @@ function reponseSalle(ctx, duree) {
 let FAUST = null, NREV = 0;
 async function usineReverb() {
   if (!FAUST) FAUST = (async () => {
-    const fw = await import("./faust/faustwasm.js?v=67e4f8a45d"), base = new URL("./faust/reverb/", import.meta.url);
+    const fw = await import("./faust/faustwasm.js?v=a4d9868f2e"), base = new URL("./faust/reverb/", import.meta.url);
     const json = await (await fetch(new URL("dsp-meta.json", base))).text(), module = await WebAssembly.compile(await (await fetch(new URL("dsp-module.wasm", base))).arrayBuffer());
     const adresses = {}; (function w(l) { for (const i of l) i.items ? w(i.items) : (adresses[i.shortname || i.label] = i.address); })(JSON.parse(json).ui);
     return { fw, fac: { module, json, soundfiles: {} }, adresses };
@@ -645,7 +646,7 @@ function majAudio() {
 
 // ---------------------------------------------------------------- le panneau inférieur (éditeur)
 // Il apparaît quand un de ses éditeurs (notes, rythme, courbes) s'ouvre et disparaît quand tous sont fermés. La poignée le redimensionne (souris, doigt ou flèches) ; la hauteur est retenue.
-const bureauFixe = matchMedia("(min-width: 901px) and (min-height: 820px)");   // le cadre à zones fixes : l'arrangement prend ce qui reste de la fenêtre tout seul (css)
+const bureauFixe = matchMedia("(min-width: 1001px) and (min-height: 600px)");   // le cadre à zones fixes : l'arrangement prend ce qui reste de la fenêtre tout seul (css)
 const dock = $("dock"), poignee = $("dock-poignee");
 const poserDock = h => { setTimeout(() => document.documentElement.style.setProperty("--dock-pris", dock.hidden || bureauFixe.matches ? "0px" : Math.round(dock.getBoundingClientRect().height) + "px"), 0); const max = Math.max(200, Math.round(innerHeight * 0.8)), v = Math.max(160, Math.min(max, Math.round(h))); etat.hDock = v; dock.style.setProperty("--h-dock", v + "px"); poignee.setAttribute("aria-valuenow", String(v)); poignee.setAttribute("aria-valuemax", String(max)); return v; };
 const retenirDock = h => { try { localStorage.setItem("sonora:pistes:dock", String(poserDock(h))); } catch (_) {} ajusterArrangement(); };
@@ -1620,6 +1621,7 @@ const niveauSimple = () => { try { return localStorage.getItem("pistes-simple") 
 function appliquerNiveau() { const s = niveauSimple(); document.body.classList.toggle("simple", s); $("b-niveau").setAttribute("aria-pressed", String(!s)); $("b-niveau-t").textContent = s ? "Tous les outils" : "Seulement l'essentiel"; }
 $("b-niveau").onclick = () => { try { localStorage.setItem("pistes-simple", niveauSimple() ? "0" : "1"); } catch (_) {} appliquerNiveau(); };
 appliquerNiveau();
+monterBureau($);
 depart = monterDepart({ $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle });
 window.PISTES_DEPART = depart; window.PISTES_RENDU = rendreProjet;
 window.PISTES_PRET = true;

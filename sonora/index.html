@@ -50,7 +50,7 @@ h1 { margin: 4px 0 2px; font: 900 clamp(1.9rem, 9vw, 3.6rem)/.92 "Archivo Variab
   <script>/* Resonancias vit dans le site du cours : on ouvre l'espace d'où l'on vient (élève ou professeur). */ try { if (localStorage.getItem("cours:espace") === "eleves") document.getElementById("lien-resonancias").href = "../eleves/index.html#resonancias"; } catch (e) {}</script>
   <div class="plus"><a href="orchestre/index.html" id="lien-orchestre">L'orchestre</a><a href="timbre/index.html">TIMBRE, le jeu de l'oreille</a><a href="voir/index.html" data-espace="voir">Voir la musique</a><a href="pistes/index.html#projets">Mes projets</a><a href="../atlas/index.html">Atlas des musiques</a><a href="../#monde">Carte du monde</a></div>
 </main>
-<script src="barre-cours.js?v=67e4f8a45d"></script>
+<script src="barre-cours.js?v=a4d9868f2e"></script>
 <script>
 // Au collège : Harmonie, Pistes et Synthé (28/12/2026). Les autres outils sont pour les enseignants et le lycée.
 (function () { if (!window.BARRE_COURS || window.BARRE_COURS.espace !== "eleves") return; document.querySelectorAll("[data-espace]").forEach(function (x) { x.remove(); }); var o = document.querySelector(".parcours"); ["pistes", "synthe", "harmonie"].forEach(function (n) { o.appendChild(o.querySelector('a[href^="' + n + '/"]').closest("li")); }); document.querySelector(".sous").textContent = "Écouter, composer, fabriquer un son"; })();
