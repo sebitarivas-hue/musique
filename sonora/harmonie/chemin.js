@@ -1,6 +1,6 @@
 // Le chemin de l'harmonie, premier onglet : on avance étape par étape, sans verrou. Le contenu est dans etapes.js.
-import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=409e851e75";
-import { partitionSVG } from "./partition.js?v=409e851e75";
+import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=375cddfc9a";
+import { partitionSVG } from "./partition.js?v=375cddfc9a";
 
 const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#FF5638", "#11110F"], ["#FFC400", "#11110F"]];
 const NOIRES = [1, 3, 6, 8, 10], BLANCS = { 0: "do", 2: "ré", 4: "mi", 5: "fa", 7: "sol", 9: "la", 11: "si" };
@@ -8,7 +8,7 @@ const racine = () => document.documentElement.dataset.racine || "../../eleves/";
 const credit = f => { const [a, b] = f.split("/"); return ((a === "photos" ? window.PHOTOS : window.IMAGES_JEUX) || {})[b]; };
 const photo = (f, cl) => `<i class="${cl}" data-p="${f}" aria-hidden="true"${document.documentElement.dataset.racine ? ` style="background-image:url('${racine()}espace/${f}.jpg')"` : ""}></i>`;   // sans le site construit (source seule), pas de photos
 
-export function monterChemin({ esc, etat, jouerPiano, jouerFichier, stop, lire, garder, points, aller, zone }) {
+export function monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller, zone }) {
   let cours = null, quiz = null;   // étape ouverte, partie de trois questions
   const faites = () => lire("chemin", {}) || {};
   const legende = f => { const c = credit(f); return c ? `<p class="ch-leg">${esc(c[0])} <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a></p>` : ""; };
@@ -51,7 +51,7 @@ export function monterChemin({ esc, etat, jouerPiano, jouerFichier, stop, lire, 
       <header>${photo(e.photo, "ch-photo")}<div class="ch-tete"><p>Étape ${i + 1} sur ${ETAPES.length}, ${esc(CHAPITRES[e.ch].titre)}</p><h1>${esc(e.titre)}</h1><p class="ch-idee">${esc(e.idee)}</p></div></header>${legende(e.photo)}
       <section class="ch-bloc ch-ecoute"><h2>Écoute</h2><div>${e.ecoute.map(([k, t, q]) => `<div class="ch-son"><button type="button" class="ch-gros jouer-pseudo" data-son="${k}" data-libelle="Écouter" aria-pressed="false" aria-label="Écouter : ${esc(t)}">Écouter</button><p><b>${esc(t)}</b><span>${esc(q)}</span></p></div>`).join("")}<p class="ch-guide">${esc(e.guide)}</p></div></section>
       <section class="ch-bloc"><h2>Comprendre</h2><div>${e.comprendre.map(p => `<p>${esc(p)}</p>`).join("")}</div></section>
-      <section class="ch-bloc ch-essai"><h2>Essaie</h2><div><p>${esc(e.essai)} Tu peux aussi toucher le clavier.</p><div class="ch-choix">${e.manip.map((m, k) => `<button type="button" data-manip="${k}" aria-pressed="false">${esc(m[0])}</button>`).join("")}</div>
+      <section class="ch-bloc ch-essai"><h2>Essaie</h2><div><p>${esc(e.essai)} Tu peux aussi toucher le clavier.</p><label class="ch-qui">Chanté ou joué par<select id="ch-qui">${essai.options()}</select></label><div class="ch-choix">${e.manip.map((m, k) => `<button type="button" data-manip="${k}" aria-pressed="false">${esc(m[0])}</button>`).join("")}</div>
         <p class="ch-dit" id="ch-dit" role="status" aria-live="polite">Choisis une proposition.</p><div class="ch-clav-d">${clavier(e)}</div><div class="ch-portee" id="ch-portee" aria-hidden="true"></div></div></section>
       <section class="ch-bloc ch-histoire"><p class="ch-date">${esc(e.histoire[0])}</p><div><h2>L'histoire</h2><p>${esc(e.histoire[1])}</p></div></section>
       <section class="ch-bloc ch-quiz" id="ch-quiz"><h2>Ton oreille</h2><div><p>Trois questions, des sons nouveaux à chaque partie.</p><button type="button" class="ch-gros" id="ch-quiz-go">Commencer les questions</button></div></section>
@@ -62,8 +62,9 @@ export function monterChemin({ esc, etat, jouerPiano, jouerFichier, stop, lire, 
     zone.querySelectorAll("[data-etape]").forEach(b => b.onclick = () => { ouvrir(b.dataset.etape); window.scrollTo(0, 0); });
     zone.querySelectorAll('a[href^="#"]').forEach(a => a.onclick = ev => { ev.preventDefault(); aller(a.getAttribute("href")); window.scrollTo(0, 0); });
     zone.querySelectorAll("[data-son]").forEach(b => b.onclick = () => b.getAttribute("aria-pressed") === "true" ? stop() : jouerFichier(b.dataset.son, b));
-    zone.querySelectorAll("[data-midi]").forEach(k => k.onclick = () => jouerPiano([{ t: 0, duree: 0.9, notes: [+k.dataset.midi] }]));
-    zone.querySelectorAll("[data-manip]").forEach(b => b.onclick = () => { const m = e.manip[+b.dataset.manip]; zone.querySelectorAll("[data-manip]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); zone.querySelector("#ch-dit").textContent = m[2]; portee(m); jouerPiano(m[1]); });
+    zone.querySelectorAll("[data-midi]").forEach(k => k.onclick = () => essai.jouer([{ t: 0, duree: 1.2, notes: [+k.dataset.midi] }]));
+    zone.querySelectorAll("[data-manip]").forEach(b => b.onclick = () => { const m = e.manip[+b.dataset.manip]; zone.querySelectorAll("[data-manip]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); zone.querySelector("#ch-dit").textContent = m[2]; portee(m); essai.jouer(m[1]); });
+    zone.querySelector("#ch-qui").onchange = ev => { essai.choisir(ev.target.value); const b = zone.querySelector('[data-manip][aria-pressed="true"]'); if (b) essai.jouer(e.manip[+b.dataset.manip][1]); };
     zone.querySelector("#ch-quiz-go").onclick = () => { quiz = { n: 0, score: 0, vus: [], entendues: true }; question(); };
     portee(e.manip[0]);
     garder("chemin-ou", e.id); history.replaceState(null, "", "#chemin?etape=" + e.id);

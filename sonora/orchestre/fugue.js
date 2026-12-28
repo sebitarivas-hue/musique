@@ -1,17 +1,17 @@
 // SONORA Orchestre, espace 05 : construire une fugue. Le sujet et le contre-sujet s'écrivent sur une portée, avec un clavier de couleurs ; les voix entrent l'une après l'autre (sujet, réponse à la quinte, sujet à l'octave, réponse),
 // chacune avec l'instrument choisi, et le contre-sujet accompagne l'entrée suivante. Les sons sont ceux de la banque du site.
-import { parId, nomNote } from "./donnees.js?v=409e851e75";
-import { POOL, etiquette } from "./timbres_logique.js?v=409e851e75";
-import { PAS, SECTIONS, SUJET_EXEMPLE, VOIX_PAR_DEFAUT, caler, exposition, fugueComplete, frottements, evenementsVoix } from "./fugue_logique.js?v=409e851e75";
-import { htmlGlossaire } from "./fugue_glossaire.js?v=409e851e75";
-import { rendreMelodie, sommer, lire, arreter, enCours, message, contexte, jouer, debut, perimee } from "./audio.js?v=409e851e75";
-import { htmlPortee, lierPortee } from "./portee.js?v=409e851e75";
+import { parId, nomNote } from "./donnees.js?v=375cddfc9a";
+import { etiquette } from "./timbres_logique.js?v=375cddfc9a";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=375cddfc9a";
+import { PAS, SECTIONS, SUJET_EXEMPLE, VOIX_PAR_DEFAUT, caler, exposition, fugueComplete, frottements, evenementsVoix } from "./fugue_logique.js?v=375cddfc9a";
+import { htmlGlossaire } from "./fugue_glossaire.js?v=375cddfc9a";
+import { rendreMelodie, sommer, lire, arreter, enCours, message, contexte, jouer, debut, perimee } from "./audio.js?v=375cddfc9a";
+import { htmlPortee, lierPortee } from "./portee.js?v=375cddfc9a";
 
 const $ = id => document.getElementById(id), CLE = "sonora.orchestre.fugue";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const etat = { sujet: SUJET_EXEMPLE.slice(), contre: new Array(PAS).fill(null), n: 3, bpm: 90, voix: VOIX_PAR_DEFAUT.slice(), sections: { divertissement: true, strette: true, pedale: true, conclusion: true }, joue: false, anim: 0 };
 const COULEURS_VOIX = ["#FF6B57", "#FFC53D", "#3FC79A", "#4C9BF5"];   // une couleur par voix (et non par famille) : deux bois qui se répondent restent distincts
-const INSTRUMENTS_FUGUE = POOL.filter(i => i.id !== "timbales");   // des instruments qui chantent une ligne
 const trouver = id => parId(id);
 
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify({ sujet: etat.sujet, contre: etat.contre, n: etat.n, bpm: etat.bpm, voix: etat.voix, sections: etat.sections })); } catch (e) {} }
@@ -66,6 +66,7 @@ function ecouterFugue() { const f = construire(); if (!f.voix.some(x => x.partie
 
 // ---------------------------------------------------------------- la page
 export function monterFugue() {
+  let voulues = []; try { const v = JSON.parse(localStorage.getItem(CLE)).voix; if (Array.isArray(v) && v.length === etat.voix.length) voulues = v; } catch (e) {}   // une voix choisie hors de l'orchestre n'existe qu'une fois la banque chargée
   charger();
   $("fugue-corps").innerHTML = htmlGlossaire(false) + '<div class="grilles">' + htmlPortee("sujet", "1. Le sujet", "Une noire par temps. Touche une couleur du clavier pour poser une note sur le temps choisi, ou touche la portée à la hauteur voulue. Le sujet est la phrase qui ouvre la fugue.") + htmlPortee("contre", "2. Le contre-sujet", "Facultatif. Il accompagne l'entrée suivante : choisis des notes qui vont bien avec le sujet.") + "</div>"
     + '<div class="reglages-fugue"><fieldset><legend>Nombre de voix</legend><div class="choix-rg" id="nb-voix">' + [2, 3, 4].map(n => '<button type="button" data-n="' + n + '" aria-pressed="false">' + n + " voix</button>").join("") + '</div></fieldset>'
@@ -77,12 +78,12 @@ export function monterFugue() {
   brancherPortee("sujet"); brancherPortee("contre");
   $("fugue-corps").querySelectorAll("[data-sec]").forEach(c => { if (!c.disabled) c.checked = etat.sections[c.dataset.sec] !== false; c.onchange = () => { etat.sections[c.dataset.sec] = c.checked; changer(); }; });
   const nbv = () => $("nb-voix").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.n === etat.n)));
-  const selects = () => { $("choix-voix").innerHTML = Array.from({ length: etat.n }, (_, k) => '<label>Voix ' + (k + 1) + " (" + ["sujet", "réponse", "sujet grave", "réponse grave"][k] + ')<select data-k="' + k + '">' + INSTRUMENTS_FUGUE.map(i => '<option value="' + i.id + '"' + (i.id === etat.voix[k] ? " selected" : "") + ">" + esc(etiquette(i)) + "</option>").join("") + "</select></label>").join(""); };
+  const selects = () => { $("choix-voix").innerHTML = Array.from({ length: etat.n }, (_, k) => '<label>Voix ' + (k + 1) + " (" + ["sujet", "réponse", "sujet grave", "réponse grave"][k] + ')<select data-k="' + k + '">' + optionsToutes(etat.voix[k], ["timbales"]) + "</select></label>").join(""); };
   $("nb-voix").onclick = e => { const b = e.target.closest("button"); if (!b) return; etat.n = +b.dataset.n; nbv(); selects(); changer(); };
   $("choix-voix").addEventListener("change", e => { etat.voix[+e.target.dataset.k] = e.target.value; changer(); });
   const bpm = $("bpm"); bpm.value = etat.bpm; $("bpm-val").textContent = etat.bpm; bpm.oninput = () => { etat.bpm = +bpm.value; $("bpm-val").textContent = etat.bpm; sauver(); };
   $("f-fugue").onclick = ecouterFugue; $("f-sujet").onclick = ecouterSujet; $("f-stop").onclick = () => { arreter(); cancelAnimationFrame(etat.anim); const t = $("tete"); if (t) t.setAttribute("visibility", "hidden"); message("prêt"); };
   $("f-exemple").onclick = () => { etat.sujet = SUJET_EXEMPLE.slice(); portees.sujet.dessiner(); changer(); };
   $("f-vider").onclick = () => { etat.sujet = new Array(PAS).fill(null); etat.contre = new Array(PAS).fill(null); portees.sujet.dessiner(); portees.contre.dessiner(); changer(); };
-  nbv(); selects(); changer(); window.ORCHESTRE_FUGUE = etat;
+  nbv(); selects(); changer(); chargerBanqueEntiere().then(ok => { if (!ok) return; if (voulues.length && voulues.every(parId)) etat.voix = voulues; selects(); changer(); }); window.ORCHESTRE_FUGUE = etat;
 }

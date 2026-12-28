@@ -1,8 +1,9 @@
 // SONORA Orchestre, espace 03 : reconnaître les timbres. Un test à l'aveugle (famille ou instrument, éventuellement tous sur la même note) et une comparaison de deux timbres sur la même note.
-import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=409e851e75";
-import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=409e851e75";
-import { registresDe_ } from "./audio_aide.js?v=409e851e75";
-import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=409e851e75";
+import { FAMILLES, INSTRUMENTS, parId, nomNote } from "./donnees.js?v=375cddfc9a";
+import { POOL, POOL_IMAGE, MOTS_TIMBRE, etiquette, NOTE_COMMUNE, alea, creerQuestions, noteCommune, libelleChoix } from "./timbres_logique.js?v=375cddfc9a";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=375cddfc9a";
+import { registresDe_ } from "./audio_aide.js?v=375cddfc9a";
+import { rendre, lire, arreter, message, jouer, debut, perimee } from "./audio.js?v=375cddfc9a";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -64,7 +65,7 @@ function fin() {
 
 // ---------------------------------------------------------------- comparer deux timbres sur la même note
 function comparaison() {
-  const opt = sel => POOL.map(i => '<option value="' + i.id + '"' + (i.id === sel ? " selected" : "") + ">" + esc(etiquette(i)) + "</option>").join("");
+  const opt = sel => optionsToutes(sel);
   $("compare").innerHTML = '<h3>Comparer deux timbres</h3><p>Deux instruments jouent la même note, l\'un après l\'autre, puis ensemble. Écoute ce qui change : l\'attaque, la rondeur, la brillance.</p>'
     + '<div class="duo"><label>Premier instrument<select id="cmp-a">' + opt("hautbois") + '</select></label><label>Second instrument<select id="cmp-b">' + opt("clarinettes") + '</select></label></div>'
     + '<p id="cmp-note" class="legende" role="status"></p><div class="actions-fiche"><button type="button" class="principal" id="cmp-suite">Premier puis second</button><button type="button" id="cmp-ens">Ensemble</button><button type="button" id="cmp-stop">Arrêter</button></div><div id="cmp-texte" class="duo-texte"></div>';
@@ -72,7 +73,7 @@ function comparaison() {
     const a = parId($("cmp-a").value), b = parId($("cmp-b").value), m = noteCommune(a, b), ok = m !== null;
     $("cmp-note").textContent = ok ? "Les deux jouent " + nomNote(m) + "." : "Ces deux instruments n'ont pas de note enregistrée en commun : choisis-en un autre.";
     $("cmp-suite").disabled = $("cmp-ens").disabled = !ok;
-    $("cmp-texte").innerHTML = [a, b].map(i => '<div style="--c:' + FAMILLES[i.fam].couleur + '"><span class="nb">' + esc(etiquette(i)) + "</span> " + esc(FAMILLES[i.fam].court.toLowerCase()) + ", " + esc(i.mode) + ".<br>" + esc(i.texte) + "</div>").join("");
+    $("cmp-texte").innerHTML = [a, b].map(i => '<div style="--c:' + FAMILLES[i.fam].couleur + '"><span class="nb">' + esc(etiquette(i)) + "</span> " + esc((i.famNom || FAMILLES[i.fam].court).toLowerCase()) + ", " + esc(i.mode) + ".<br>" + esc(i.texte) + "</div>").join("");
     return { a, b, m };
   };
   const jouer2 = async ensemble => {
@@ -102,4 +103,4 @@ function mots() {
 }
 const ORDRE = ["cordes", "bois", "cuivres", "percussions", "voix"];
 
-export function monterTimbres(visuel) { visuelDe = visuel; lireMots(); accueil(); comparaison(); mots(); window.ORCHESTRE_TIMBRES_REPONSE = () => (courante ? courante.q.bonne : null); }
+export function monterTimbres(visuel) { visuelDe = visuel; lireMots(); accueil(); comparaison(); chargerBanqueEntiere().then(ok => { if (!ok || !$("cmp-a")) return; const a = $("cmp-a").value, b = $("cmp-b").value; $("cmp-a").innerHTML = optionsToutes(a); $("cmp-b").innerHTML = optionsToutes(b); }); mots(); window.ORCHESTRE_TIMBRES_REPONSE = () => (courante ? courante.q.bonne : null); }

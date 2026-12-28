@@ -1,15 +1,15 @@
 // SONORA Orchestre, espace 04 : comprendre les variations. On part d'un thème (celui de l'élève, sinon le sujet d'exemple) et on le transforme de huit façons ; chaque variation s'écoute avec l'instrument de son choix,
 // après le thème, pour entendre à la fois ce qui change (la forme) et ce qui reste (l'identité). Le Rondeau de Purcell, thème de Britten, s'ajoutera quand une partition libre sera dans le dépôt.
-import { FAMILLES, parId, nomNote } from "./donnees.js?v=409e851e75";
-import { POOL, etiquette } from "./timbres_logique.js?v=409e851e75";
-import { caler, PAS } from "./fugue_logique.js?v=409e851e75";
-import { SUJET_EXEMPLE, melodie, TRANSFORMATIONS, FAMILLES_THEME, dureeTemps, evenements } from "./variations_logique.js?v=409e851e75";
-import { liensEcoute } from "./ecoutes.js?v=409e851e75";
-import { rendreMelodie, sommer, lire, arreter, message, debut, perimee } from "./audio.js?v=409e851e75";
+import { FAMILLES, parId, nomNote } from "./donnees.js?v=375cddfc9a";
+import { caler, PAS } from "./fugue_logique.js?v=375cddfc9a";
+import { SUJET_EXEMPLE, melodie, TRANSFORMATIONS, FAMILLES_THEME, dureeTemps, evenements } from "./variations_logique.js?v=375cddfc9a";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=375cddfc9a";
+import { liensEcoute } from "./ecoutes.js?v=375cddfc9a";
+import { rendreMelodie, sommer, lire, arreter, message, debut, perimee } from "./audio.js?v=375cddfc9a";
 
 const $ = id => document.getElementById(id), CLE_FUGUE = "sonora.orchestre.fugue";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const INSTRUMENTS = POOL.filter(i => i.id !== "timbales"), etat = { bpm: 96, themeInst: "violons1", source: "exemple", sujet: SUJET_EXEMPLE.slice(), inst: {} };
+const etat = { bpm: 96, themeInst: "violons1", source: "exemple", sujet: SUJET_EXEMPLE.slice(), inst: {} };
 
 function sujetDeLEleve() { try { const s = JSON.parse(localStorage.getItem(CLE_FUGUE)); if (s && Array.isArray(s.sujet) && s.sujet.length === PAS && s.sujet.some(m => m !== null)) return s.sujet; } catch (e) {} return null; }
 function mini(a, b) {   // deux lignes superposées : le thème en gris, la variation en couleur, sur un même axe de temps et de hauteurs
@@ -27,7 +27,7 @@ async function jouerSuite(parties) {   // parties : [{ inst, mel }] jouées l'un
   let delai = 0; const lectures = rendus.map(t => { const x = { buf: t.buf, delai }; delai += t.duree - 0.4; return x; });
   lire(lectures, () => message("prêt")); message("à l'écoute");
 }
-const optionsInst = sel => INSTRUMENTS.map(i => '<option value="' + i.id + '"' + (i.id === sel ? " selected" : "") + ">" + esc(etiquette(i)) + "</option>").join("");
+const optionsInst = sel => optionsToutes(sel, ["timbales"]);
 
 function dessiner() {
   const th = melodie(etat.sujet), el = $("variations-corps");
@@ -51,4 +51,4 @@ function dessiner() {
   el.querySelectorAll("[data-inst]").forEach(s => { s.onchange = () => { etat.inst[s.dataset.inst] = s.value; dessiner(); }; });
   el.querySelectorAll("[data-suite], [data-seule]").forEach(b => { b.onclick = () => { const id = b.dataset.suite || b.dataset.seule, t = TRANSFORMATIONS.find(x => x.id === id), inst = etat.inst[id] || t.instrument, v = { inst, mel: t.f(th) }; jouerSuite(b.dataset.suite ? [{ inst: etat.themeInst, mel: th }, v] : [v]); }; });
 }
-export function monterVariations() { const s = sujetDeLEleve(); if (s) { etat.source = "eleve"; etat.sujet = s; } dessiner(); window.ORCHESTRE_VARIATIONS = etat; }
+export function monterVariations() { const s = sujetDeLEleve(); if (s) { etat.source = "eleve"; etat.sujet = s; } dessiner(); chargerBanqueEntiere().then(ok => { if (ok) $("variations-corps").querySelectorAll("#v-theme-inst, [data-inst]").forEach(s => { s.innerHTML = optionsInst(s.value); }); }); window.ORCHESTRE_VARIATIONS = etat; }

@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=409e851e75";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=409e851e75";
-import { BANQUE, preparer } from "./echantillons.js?v=409e851e75";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=409e851e75";
-import { chargerKit } from "./batterie.js?v=409e851e75";
-import { heros, etatBouton } from "../studio/heros.js?v=409e851e75";
-import { encoderWAV } from "../studio/wav.js?v=409e851e75";
-import { dessinerOscillo } from "../studio/visuels.js?v=409e851e75";
-import * as P from "../pistes/projet.js?v=409e851e75";
-import { Stockage } from "../pistes/stockage.js?v=409e851e75";
-import * as A from "./accords.js?v=409e851e75";
-import * as V from "./voicings.js?v=409e851e75";
-import * as G from "./grille.js?v=409e851e75";
-import { partitionSVG } from "./partition.js?v=409e851e75";
-import { monterNotions } from "../pistes/notions.js?v=409e851e75";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=409e851e75";
-import { monterChemin } from "./chemin.js?v=409e851e75";
+import * as H from "./theorie.js?v=375cddfc9a";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=375cddfc9a";
+import { BANQUE, preparer } from "./echantillons.js?v=375cddfc9a";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=375cddfc9a";
+import { chargerKit } from "./batterie.js?v=375cddfc9a";
+import { heros, etatBouton } from "../studio/heros.js?v=375cddfc9a";
+import { encoderWAV } from "../studio/wav.js?v=375cddfc9a";
+import { dessinerOscillo } from "../studio/visuels.js?v=375cddfc9a";
+import * as P from "../pistes/projet.js?v=375cddfc9a";
+import { Stockage } from "../pistes/stockage.js?v=375cddfc9a";
+import * as A from "./accords.js?v=375cddfc9a";
+import * as V from "./voicings.js?v=375cddfc9a";
+import * as G from "./grille.js?v=375cddfc9a";
+import { partitionSVG } from "./partition.js?v=375cddfc9a";
+import { monterNotions } from "../pistes/notions.js?v=375cddfc9a";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=375cddfc9a";
+import { monterChemin } from "./chemin.js?v=375cddfc9a";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -336,8 +336,14 @@ async function jouerFichier(cle, bouton) {
   } catch (_) { delete tamponsSons[cle]; bouton.textContent = libelle; dispatchEvent(new Event("sons-indisponibles")); }
 }
 function jouerPiano(ev, bouton = null) { etat.attente = null; jouerCanaux(rendreSuite(ev, { instrument: "piano" }), { evenements: ev, bouton }); return etat.finSon; }
-const CH = monterChemin({ esc, etat, jouerPiano, jouerFichier, stop, lire, garder, points, aller: h => aller(h), zone: $("v-chemin") });
-const vueChemin = () => { chargerInstr("piano"); etat.etape ? CH.vue(etat.etape) : CH.accueil(); etat.etape = null; };
+// « Essaie » : de vraies voix par défaut (demande de Sébastien, 28/12/2026), ou n'importe quel son du menu. On attend l'enregistrement : jamais un son de secours à la place d'un chœur.
+let sonEssai = TOUS.includes(lire("essai", "voix")) ? lire("essai", "voix") : "voix";
+const essai = {
+  options: () => optionsInstr(sonEssai), choisir: v => { sonEssai = v; garder("essai", v); },
+  async jouer(ev) { stop(); contexte(); const cle = sonEssai, mien = etat.attente = {}; await chargerInstr(cle); if (etat.attente !== mien) return; etat.attente = null; etat.sonEssai = cle; jouerCanaux(rendreSuite(ev, { instrument: cle }), { evenements: ev }); },
+};
+const CH = monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller: h => aller(h), zone: $("v-chemin") });
+const vueChemin = () => { chargerInstr("piano").then(() => chargerInstr(sonEssai)); etat.etape ? CH.vue(etat.etape) : CH.accueil(); etat.etape = null; };
 const VUES = { chemin: vueChemin, explorer: vueExplorer, progressions: vueProgressions, jeu: vueJeu, composer: vueComposer };
 function vue(v) { stop(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => vue(b.dataset.v));

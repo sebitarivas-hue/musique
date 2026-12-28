@@ -87,7 +87,8 @@ export const INSTRUMENTS = [
 ];
 
 export const ORDRE_FAMILLES = ["cordes", "bois", "cuivres", "percussions", "voix"];
-export const parId = id => INSTRUMENTS.find(i => i.id === id) || null;
+export const SUPPLEMENT = [];   // le reste de la banque, ajouté par banque_entiere.js pour les menus (pas sur le plan)
+export const parId = id => INSTRUMENTS.find(i => i.id === id) || SUPPLEMENT.find(i => i.id === id) || null;
 export const deLaFamille = f => INSTRUMENTS.filter(i => i.fam === f);
 
 const NOMS = ["do", "do♯", "ré", "ré♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si"];
