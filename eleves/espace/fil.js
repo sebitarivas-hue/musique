@@ -38,11 +38,11 @@ window.FIL = (() => {
     const bloc = (titre, corps) => { const c = rv.querySelector(corps); if (!c) return []; const h = c.previousElementSibling; return h && h.tagName === "H2" ? [h, c] : [c]; };
     const boite = (i, L) => { if (!L.length) return; const d = document.createElement("div"); d.className = "rv rv-seance"; d.append(...L); P[i].append(d); };
     const moment = rv.querySelector(".rv-moment"), cl = rv.querySelector(".rv-eval"), rev = [...rv.querySelectorAll("h2")].find(h => /À réviser/.test(h.textContent));
-    const ec = bloc("", ".rv-ecoutes"), jx = bloc("", ".rv-jeux"), dv = bloc("", ".rv-devoirs"), q = rv.querySelector(".rv-test"), mots = [...rv.querySelectorAll(".rv-mots, .rv-retiens")], fils = tete && tete.querySelector(".fils");
+    const ec = bloc("", ".rv-ecoutes"), pa = bloc("", ".rv-paroles"), jx = bloc("", ".rv-jeux"), dv = bloc("", ".rv-devoirs"), q = rv.querySelector(".rv-test"), mots = [...rv.querySelectorAll(".rv-mots, .rv-retiens")], fils = tete && tete.querySelector(".fils");
     const Q = [...new Set(ecoutesSeance(k, +a, +n).slice(0, 1).flatMap(x => x.questions || []))].slice(0, 2);
     boite(0, ec); if (Q.length && ec.length) P[0].firstElementChild.insertAdjacentHTML("beforeend", `<h3 class="ea-cherche2">En écoutant, je cherche</h3><ul class="ea-questions">${Q.map(x => `<li>${insec(x)}</li>`).join("")}</ul>`);
     if (tete) P[0].prepend(tete);
-    boite(1, [moment, rev, ...mots].filter(Boolean)); boite(2, jx); boite(3, [cl, ...dv, q].filter(Boolean)); [...rv.children].forEach(x => P[3].lastElementChild.append(x)); rv.remove();
+    boite(1, [moment, rev, ...mots, ...pa].filter(Boolean)); boite(2, jx); boite(3, [cl, ...dv, q].filter(Boolean)); [...rv.children].forEach(x => P[3].lastElementChild.append(x)); rv.remove();
     /* Une vraie photo par étape, et une par jeu : aucune étape n'est une page de texte seul. */
     const fi = (filDe(k, +a) || {}).fiches || [], ph = [0, PAGES.FICHES[fi.find(x => PAGES.FICHES[x])] || "instruments", 0, "jeux/quiz-ordre"];
     [1, 3].forEach(i => P[i].insertAdjacentHTML("afterbegin", `<i class="ea-ephoto" aria-hidden="true" style="background-image:url(espace/${ph[i]}.jpg)"></i>`));
