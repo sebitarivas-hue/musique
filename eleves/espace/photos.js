@@ -938,6 +938,26 @@ window.PHOTOS = {
 "Luciano Berio.",
 "auteur inconnu, domaine public",
 "https://commons.wikimedia.org/wiki/File:Luciano_Berio.jpg"
+],
+"ecosse": [
+"Deux danseurs de Highland fling, Helensburgh, Écosse, 15 août 1901.",
+"B. L. Singley, Keystone View Company, Library of Congress, domaine public",
+"https://www.loc.gov/pictures/item/2021644240/"
+],
+"sousa": [
+"L'orchestre de Sousa joue The Stars and Stripes Forever, Paris, 1900.",
+"William H. Rau, Library of Congress, domaine public",
+"https://www.loc.gov/pictures/item/98507175/"
+],
+"bluegrass": [
+"Un violon et une guitare au bal, Pie Town, Nouveau-Mexique, 1940.",
+"Russell Lee, Farm Security Administration, Library of Congress, domaine public",
+"https://www.loc.gov/pictures/item/2017786972/"
+],
+"cafe-flamenco": [
+"Un café flamenco à Séville, vers 1885.",
+"Emilio Beauchy, copie de Carlos Teixidor Cadenas, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:EMILIO_BEAUCHY,_Caf%C3%A9_cantante,_hacia_1885,_copia_a_la_alb%C3%BAmina.jpg"
 ]
 };
 window.PHOTOS_SITE = {
