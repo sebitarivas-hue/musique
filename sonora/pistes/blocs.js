@@ -5,7 +5,7 @@
 // Une case est « vide », « bloc » (un clip d'une mesure, aligné) ou « long » (un clip qui passe par cette mesure sans être un bloc : un enregistrement,
 // un fichier importé, un clip de plusieurs mesures ; on peut l'ouvrir mais pas le copier ni le vider d'ici).
 // Sans DOM : testé dans Node (tests/blocs.test.js).
-import * as P from "./projet.js?v=4afdd0c6e5";
+import * as P from "./projet.js?v=7c87544d3f";
 
 // Sur un écran d'ordinateur assez large, la grille montre huit mesures : la boucle entière d'un style se voit d'un coup d'œil. Partout ailleurs, quatre.
 const LARGE = typeof matchMedia === "function" && matchMedia("(min-width: 1360px) and (min-height: 600px)").matches;

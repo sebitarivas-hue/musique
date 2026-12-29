@@ -75,7 +75,7 @@
   /* l'explication d'un bouton du rail s'ouvre vers la gauche, sur la musique, jamais hors de l'écran */
   #pistes-app .rail { overflow: visible; z-index: 8; } .rail > [data-tip]:hover::after, .rail > [data-tip]:focus-visible::after, .rail > [data-tip]:focus-within::after { left: auto; right: calc(100% + 8px); top: 0; width: 220px; border-radius: 0; }
   .rail > [data-tip]:hover::before, .rail > [data-tip]:focus-visible::before { display: none; }
-  #pistes-app > #boucles, #pistes-app > #projets, #pistes-app > #effets { grid-area: 3 / 3 / 6 / 4; width: 340px; min-height: 0; overflow: auto; }
+  #pistes-app > #boucles, #pistes-app > #projets, #pistes-app > #effets, #pistes-app > .exemples { grid-area: 3 / 3 / 6 / 4; width: 340px; min-height: 0; overflow: auto; position: relative; z-index: 6; }
   .boucles .midi-haut { flex-wrap: wrap; gap: 6px 12px; } .boucles .midi-haut h2 { flex: 1; } .boucles .midi-haut .petit { order: 3; flex: 1 0 100%; font-size: .82rem; } .boucles .bo-liste { grid-template-columns: 1fr; } #pistes-app .bo-fam button { padding: 0 11px; min-height: 40px; } .bo-fam { margin: 8px 0; gap: 4px; }
   #projets .liste-projets li { flex-wrap: wrap; }
 
@@ -85,16 +85,22 @@
 
   #pistes-app > #console { max-height: 60vh; margin: 0; box-shadow: none; }
 
-  /* rien encore : les douze styles tiennent dans l'écran, et les huit autres entrées restent dessous */
+  .exemples .st-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; } .exemples .st-ph { flex: none; padding-top: 62%; }
+  /* un son vient d'arriver : la question passe par-dessus la musique, en haut */
+  #pistes-app > .arrivee { grid-area: 3 / 1 / 4 / 4; align-self: start; z-index: 24; }
+  /* un projet de création garde ses étapes à gauche : le clip choisi se règle dans une bande, au-dessus de la musique */
+  .consigne #pistes-app #selection { grid-area: 3 / 2 / 4 / 3; width: auto; display: flex; flex-flow: row wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; } .consigne #pistes-app #selection > * { width: auto; flex: 0 0 auto; margin: 0; } .consigne #pistes-app #selection > .mini { flex: 0 1 180px; } .consigne #pistes-app #selection > .sel-vide { display: none; } .consigne #pistes-app #selection[hidden], .consigne #pistes-app #selection > [hidden] { display: none; }
+  /* rien encore : les six projets de création tiennent dans l'écran, et les huit autres entrées restent dessous */
   #pistes-app > .styles { grid-area: 3 / 1 / 5 / 4; order: 0; padding: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; } #pistes-app > .styles[hidden] { display: none; }
   .styles h2 { margin: 4px 0 8px; font-size: 2.2rem; } .st-grille { grid-template-rows: repeat(2, minmax(0, 1fr)); min-height: 0; }
-  #pistes-app .st { min-height: 0; } .st-ph { flex: 1 1 0; min-height: 0; padding: 0; } .st-ph img { object-position: 50% 25%; }
+  #pistes-app .st { min-height: 0; } #consignes .st-ph { padding: 0; } .st-ph { flex: 1 1 0; min-height: 0; padding: 0; } .st-ph img { object-position: 50% 25%; }
   #pistes-app > .debut { grid-area: 6 / 1 / 7 / 4; position: static; padding: 0; background: none; color: #F5F5E9; } #pistes-app > .debut[hidden] { display: none; }
   #pistes-app > .debut h2 { margin: 2px 0 6px; font: 900 1.5rem/.95 "Archivo Variable", "Archivo", sans-serif; font-stretch: 62%; text-transform: uppercase; }
   #pistes-app > .debut .debut-cartes { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; max-height: none; }
   #pistes-app > .debut .debut-cartes button { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 52px; padding: 6px 10px; gap: 8px; border-radius: 0; } #pistes-app > .debut .debut-cartes b { font-size: .95rem; line-height: 1.1; text-align: left; } #pistes-app > .debut .debut-cartes button > span:last-child { display: none; } #pistes-app > .debut .ic { font-size: 1.35rem; }
+  body.simple #pistes-app > .debut .debut-cartes { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   body.simple:not(.a-musique) #pistes-app .ligne, body.simple:not(.a-musique) #pistes-app #selection { display: none; }
-  body:not(.simple):not(.a-musique) #pistes-app > .styles { display: none; } body:not(.simple):not(.a-musique) #pistes-app > .debut { grid-column: 1 / 4; }
+  body:not(.simple):not(.a-musique) #pistes-app > .debut { grid-column: 1 / 4; }
 }
 /* moins large : un tiroir ouvert prend la place de la colonne de gauche, la musique garde la sienne */
 @media (min-width: 1001px) and (max-width: 1239px) and (min-height: 600px) { .b-tiroir #pistes-app .guide-toi, .b-tiroir #pistes-app #selection { display: none !important; } }
@@ -110,8 +116,8 @@
   .gt-ph { height: 56px; } .gt-ph span { display: none; } .gt-t { padding: 6px 12px; } .gt-t h2 { font-size: 1.7rem; } .gt-t p { font-size: .86rem; line-height: 1.3; } .gt-t summary { min-height: 28px; line-height: 28px; } .gt-liens a, #pistes-app .gt-autre { padding: 2px 0; font-size: .86rem; } .gt-g { padding: 4px 6px 6px; gap: 3px; } .gt-g h3 { font-size: 1.3rem; padding: 0 2px; } #pistes-app .guide-toi .gt-g button { min-height: 34px; padding: 2px; } .gt-g i { width: 30px; height: 30px; line-height: 30px; font-size: 1rem; } .gt-g small { display: none; }
   .bl-moniteur { display: none; } .bl-console { padding: 5px 10px; gap: 4px; } .bl-corps { gap: 4px; padding: 6px 10px; --bl-gap: 4px; } .bl-ligne:not(.bl-nums) { flex-basis: 46px; min-height: 46px; } .bl-regle { border: 0; background: none; padding: 0; } .bl-pastille b { font-size: .8rem; } .bl-pastille small { display: none; } .blocs .bl-pastille .bl-ico { width: 32px; height: 32px; } .blocs .bl-pied { min-height: 44px; padding: 3px 10px; } .blocs .bl-pied button { min-height: 34px; } .bl-aide { font-size: .85rem; }
   .rail > button, .rail > label.bouton-fichier { flex-basis: 46px; min-height: 46px; } .rail > button .ic, .rail > label.bouton-fichier .ic { font-size: 1.35rem; }
-  .dock { max-height: 48vh; } body:has(#dock:not([hidden])) .bl-haut, body:has(#dock:not([hidden])) #pistes-app .guide-toi { display: none; } body:has(#dock:not([hidden])) #pistes-app { grid-template-rows: auto auto auto minmax(150px, 1fr) auto auto; }
-  .st-grille { gap: 6px; } .styles h2 { font-size: 1.7rem; } #pistes-app .st small { display: none; } #pistes-app .st b { padding-bottom: 7px; } }
+  .dock { max-height: 48vh; } body:has(#dock:not([hidden])) .bl-haut, body:not(.consigne):has(#dock:not([hidden])) #pistes-app .guide-toi { display: none; } body.consigne:has(#dock:not([hidden])) .gt-ph, body.consigne:has(#dock:not([hidden])) .gt-t p:not(.gt-liens) { display: none; } body:has(#dock:not([hidden])) #pistes-app { grid-template-rows: auto auto auto minmax(150px, 1fr) auto auto; }
+  .st-grille { gap: 6px; } .styles h2 { font-size: 1.7rem; } #pistes-app .exemples .st small { display: none; } #pistes-app .exemples .st b { padding-bottom: 7px; } }
 @media (min-width: 1360px) and (min-height: 600px) { .bl-ligne { grid-template-columns: var(--bl-pastille) repeat(8, minmax(0, 1fr)); } }
 /* 29/12/2026, tablette tenue au doigt : dans le cadre, l'en-tête de piste reprend ses cibles de 44 px (enregistrer, muet, solo, volume qui se glisse). Le panoramique est dans la console. */
 @media (min-width: 1001px) and (min-height: 600px) and (pointer: coarse) {

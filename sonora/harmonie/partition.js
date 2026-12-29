@@ -1,6 +1,6 @@
 // Partition en accords (grand portée : clé de sol et clé de fa), dessinée en SVG. Sans DOM : testé dans Node.
 // Une colonne par accord, avec son nom au-dessus ; les altérations sont écrites devant chaque note altérée (pas d'armure : choix simple et lisible).
-import { nomNote } from "./theorie.js?v=4afdd0c6e5";
+import { nomNote } from "./theorie.js?v=7c87544d3f";
 const NATURELS = [0, 2, 4, 5, 7, 9, 11], pc = m => ((m % 12) + 12) % 12;
 const ESPACE = 10, PAS = ESPACE / 2;
 // Vraies clés de sol et de fa : contours de la police Bravura (Steinberg, licence SIL OFL 1.1), posés sur la ligne du sol et sur celle du fa.

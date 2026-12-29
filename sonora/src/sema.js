@@ -2,12 +2,12 @@
 // Elle construit en même temps le graphe de signal (écart assumé par rapport au découpage de SPEC.md : sema et graphe
 // sont fusionnés, car typer une expression et la placer dans le graphe sont le même parcours).
 
-import { Graphe, RANG, rmax, valeurNominale, trouverCycles, SR_NOMINAL } from "./graphe.js?v=4afdd0c6e5";
-import { MODULES, MATHS } from "./bibliotheque.js?v=4afdd0c6e5";
-import * as U from "./unites.js?v=4afdd0c6e5";
-import { COMPOSITES } from "./prelude.js?v=4afdd0c6e5";
-import { analyser } from "./analyseur.js?v=4afdd0c6e5";
-import { Diagnostics, proche } from "./diagnostics.js?v=4afdd0c6e5";
+import { Graphe, RANG, rmax, valeurNominale, trouverCycles, SR_NOMINAL } from "./graphe.js?v=7c87544d3f";
+import { MODULES, MATHS } from "./bibliotheque.js?v=7c87544d3f";
+import * as U from "./unites.js?v=7c87544d3f";
+import { COMPOSITES } from "./prelude.js?v=7c87544d3f";
+import { analyser } from "./analyseur.js?v=7c87544d3f";
+import { Diagnostics, proche } from "./diagnostics.js?v=7c87544d3f";
 
 const { ZERO } = U;
 

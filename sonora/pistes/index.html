@@ -8,8 +8,8 @@
 <meta name="description" content="Un séquenceur audio dans le navigateur : glisser des sons, enregistrer au micro, les placer sur des pistes, mixer et exporter.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#22364d">
 <link rel="apple-touch-icon" href="../../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pistes">
-<link rel="stylesheet" href="../studio/studio.css?v=4afdd0c6e5">
-<link rel="stylesheet" href="pistes.css?v=4afdd0c6e5"><link rel="stylesheet" href="blocs.css?v=4afdd0c6e5"><link rel="stylesheet" href="console.css?v=4afdd0c6e5"><link rel="stylesheet" href="notions.css?v=4afdd0c6e5"><link rel="stylesheet" href="depart.css?v=4afdd0c6e5"><link rel="stylesheet" href="bureau.css?v=4afdd0c6e5">
+<link rel="stylesheet" href="../studio/studio.css?v=7c87544d3f">
+<link rel="stylesheet" href="pistes.css?v=7c87544d3f"><link rel="stylesheet" href="blocs.css?v=7c87544d3f"><link rel="stylesheet" href="console.css?v=7c87544d3f"><link rel="stylesheet" href="notions.css?v=7c87544d3f"><link rel="stylesheet" href="depart.css?v=7c87544d3f"><link rel="stylesheet" href="bureau.css?v=7c87544d3f">
 <link rel="stylesheet" href="../../eleves/espace/outils.css?v=026f346e">
 </head>
 <body>
@@ -50,7 +50,8 @@
       <label class="bouton-fichier" data-court="Partition" data-tip="Ouvrir une partition : MusicXML, .mxl, MIDI, ou PDF et image (lus par le service de lecture de partitions) : chaque instrument devient une piste de notes avec son timbre, que tu peux modifier"><span class="ic ic-importer" aria-hidden="true"></span> Importer une partition<input type="file" id="fichier-midi" accept=".pdf,.png,.jpg,.jpeg,.mxl,.musicxml,.xml,.mid,.midi,audio/midi,audio/x-midi,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml"></label>
       <button type="button" data-court="Sons" id="b-biblio" aria-expanded="false" aria-controls="biblio" data-tip="Des batteries, des rythmes du monde, des instruments : écoute puis ajoute sur la piste"><span class="ic ic-biblio" aria-hidden="true"></span> Sons et rythmes</button>
       <button type="button" data-court="Instrument" id="b-midi" aria-expanded="false" aria-controls="midi" data-tip="Un clavier pour jouer un instrument et enregistrer tes notes sur la piste (clavier MIDI, ordinateur ou écran)"><span class="ic ic-piano" aria-hidden="true"></span> Jouer un instrument</button>
-      <button type="button" data-court="Boucles" id="b-boucles" data-ouvre-boucles aria-controls="boucles" data-tip="Des rythmes, des basses, des accords et des mélodies prêts à poser, dans douze styles"><span class="ic ic-boucle" aria-hidden="true"></span> Boucles prêtes</button>
+      <button type="button" data-court="Boucles" id="b-boucles" data-avance data-ouvre-boucles aria-controls="boucles" data-tip="Des rythmes, des basses, des accords et des mélodies prêts à poser, dans douze styles"><span class="ic ic-boucle" aria-hidden="true"></span> Boucles prêtes</button>
+      <button type="button" data-court="Exemples" id="b-exemples" data-avance data-ouvre-exemples aria-controls="styles" data-tip="Douze groupes, douze styles : écoute, coupe un musicien, comprends comment c'est fait"><span class="ic ic-biblio" aria-hidden="true"></span> Exemples à analyser</button>
       <button type="button" data-court="Rythme" id="b-pas" aria-expanded="false" aria-controls="pas" data-tip="Allumer des cases pour fabriquer un rythme de batterie, puis l'ajouter comme un clip"><span class="ic ic-pas" aria-hidden="true"></span> Fabriquer un rythme</button>
       <label class="mini" data-avance data-tip="Un instrument enregistré ou un son fabriqué par SONORA : choisis-le dans la liste puis ajoute-le">Son SONORA<select id="choix-sonora"><option value="">Choisir…</option></select></label>
       <button type="button" id="b-ajout-sonora" data-avance data-tip="Ajouter le son SONORA choisi sur la piste"><span class="ic ic-plus" aria-hidden="true"></span> Ajouter</button>
@@ -102,7 +103,9 @@
     <p class="petit" id="midi-etat" role="status" aria-live="polite">Aucun clavier MIDI branché : utilise le clavier de l'ordinateur ou les touches de l'écran.</p>
     <div class="midi-clavier" id="midi-clavier" role="group" aria-label="Touches de piano"></div>
   </section>
-  <section class="styles" id="styles" aria-labelledby="styles-t" hidden></section>
+  <section class="arrivee" id="arrivee" aria-label="Un son est arrivé" hidden><p role="status"></p><button type="button" data-a="la"></button><button type="button" data-a="ok">Garder ce projet neuf</button></section>
+  <section class="styles" id="consignes" aria-labelledby="consignes-t" hidden></section>
+  <section class="midi exemples" id="styles" aria-labelledby="styles-t" hidden></section>
   <section class="guide-toi" id="guide-toi" aria-label="Ce que tu entends, et à toi" hidden></section>
   <section class="midi boucles" id="boucles" aria-label="Boucles prêtes" hidden></section>
   <section class="tempo-trouve" id="tempo-trouve" aria-label="Tempo du son" hidden>
@@ -174,7 +177,7 @@
       <button type="button" data-go="voix" style="--c:#FF6B57"><span class="ic ic-micro" aria-hidden="true"></span><b>Enregistrer ma voix</b><span>Avec le micro de ton appareil : chante, parle, tape des mains.</span></button>
       <button type="button" data-go="importer" style="--c:#3FC79A"><span class="ic ic-importer" aria-hidden="true"></span><b>Importer un son</b><span>Un fichier audio de ton téléphone ou de ton ordinateur.</span></button>
       <button type="button" data-go="importer-partition" style="--c:#2FB8C9"><span class="ic ic-importer" aria-hidden="true"></span><b>Importer une partition</b><span>Un fichier MusicXML ou MIDI, ou un PDF : chaque instrument devient une piste.</span></button>
-      <button type="button" data-go="rythme" style="--c:#E8B73A"><span class="ic ic-biblio" aria-hidden="true"></span><b>Choisir un rythme</b><span>Un beat de rap, de rock ou d'ailleurs, déjà prêt : tu l'écoutes puis tu le poses.</span></button>
+      <button type="button" data-avance data-go="rythme" style="--c:#E8B73A"><span class="ic ic-biblio" aria-hidden="true"></span><b>Choisir un rythme</b><span>Un beat de rap, de rock ou d'ailleurs, déjà prêt : tu l'écoutes puis tu le poses.</span></button>
     </div>
   </section></div>
   </div>
@@ -309,9 +312,9 @@
 </section>
   </div>
 </div>
-<script type="module" src="pistes.js?v=4afdd0c6e5"></script>
-<script src="../barre-cours.js?v=4afdd0c6e5"></script>
-<script src="../retour.js?v=4afdd0c6e5"></script>
+<script type="module" src="pistes.js?v=7c87544d3f"></script>
+<script src="../barre-cours.js?v=7c87544d3f"></script>
+<script src="../retour.js?v=7c87544d3f"></script>
 <script>if ("serviceWorker" in navigator && location.pathname.indexOf("/sonora/pistes/") >= 0) navigator.serviceWorker.register("../../sw.js").catch(() => {});</script>
 <script src="../../eleves/espace/photos.js?v=b4eff205"></script>
 <script src="../../eleves/espace/jeux.js?v=97268ce9"></script>

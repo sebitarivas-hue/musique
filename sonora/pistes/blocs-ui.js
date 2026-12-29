@@ -1,10 +1,10 @@
 // L'écran du mode blocs de SONORA Pistes (le modèle est dans blocs.js, sans DOM et testé dans Node).
 // Une grille : une ligne par instrument (une pastille de couleur que l'on touche pour changer d'instrument), une colonne par mesure, quatre mesures à la fois.
 // Toucher une case vide pose un bloc et ouvre ses notes ; toucher un bloc l'ouvre. Le piano roll et la partition existants servent d'éditeur : rien n'est doublé.
-import * as B from "./blocs.js?v=4afdd0c6e5";
-import * as M from "./motifs.js?v=4afdd0c6e5";
-import { PICTOS } from "./pictos.js?v=4afdd0c6e5";
-import { NOM_NOTE } from "./bibliotheque.js?v=4afdd0c6e5";
+import * as B from "./blocs.js?v=7c87544d3f";
+import * as M from "./motifs.js?v=7c87544d3f";
+import { PICTOS } from "./pictos.js?v=7c87544d3f";
+import { NOM_NOTE } from "./bibliotheque.js?v=7c87544d3f";
 
 // Les instruments qu'on propose en gros boutons quand on touche une pastille : les plus connus d'abord, les autres dans la liste.
 const PRINCIPAUX = [["ech:clavier", "Piano"], ["ech:rhodes", "Piano électrique"], ["ech:guitare-folk", "Guitare"], ["ech:basse-moderne", "Basse"], ["ech:sax-alto", "Saxophone"], ["ech:synthe", "Synthé"], ["ech:violoncelle-solo", "Violoncelle"], ["batt:reel", "Batterie"]];
@@ -89,7 +89,7 @@ export function creerVueBlocs(d) {
       <button type="button" class="bl-rond" data-relais="metro" aria-pressed="${$("metro").checked}" aria-label="Métronome" title="Métronome">${METRO}</button>`;
     $("bl-outils").innerHTML = `<button type="button" class="bl-pilule" data-relais="b-annuler" ${$("b-annuler").disabled ? "disabled" : ""} title="Annuler la dernière action (Ctrl+Z)"><span class="bl-pi">${ANNULER}</span>Annuler</button>
       <button type="button" class="bl-pilule" data-relais="b-refaire" ${$("b-refaire").disabled ? "disabled" : ""} title="Rétablir"><span class="bl-pi">${REFAIRE}</span>Rétablir</button>
-      <button type="button" class="bl-pilule bl-pilule-fort" id="bl-modeles" aria-expanded="${v.modeles}" title="Poser quatre mesures sur plusieurs lignes d'un coup"><span class="bl-pi">${PLUS}</span>Morceau tout prêt</button>`;
+      <button type="button" class="bl-pilule bl-pilule-fort" data-avance id="bl-modeles" aria-expanded="${v.modeles}" title="Poser quatre mesures sur plusieurs lignes d'un coup"><span class="bl-pi">${PLUS}</span>Morceau tout prêt</button>`;
   }
   function dureeGrille(p) { return B.nombreDeGroupes(p) * B.MESURES_PAR_GROUPE * 60 / p.tempo * p.temps; }
   function majProgres(tete) {

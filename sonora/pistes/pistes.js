@@ -1,39 +1,39 @@
 // SONORA Pistes : séquenceur audio. Les sons sont importés (glisser-déposer, sélecteur de fichiers), enregistrés au micro, ou rendus depuis la Library.
 // La lecture et l'export WAV construisent le même graphe Web Audio (construire) : ce que l'on entend est ce que l'on exporte.
-import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=4afdd0c6e5";
-import * as Ed from "./editions.js?v=4afdd0c6e5";
-import * as P from "./projet.js?v=4afdd0c6e5";
-import * as TR from "./transport.js?v=4afdd0c6e5";
-import { Stockage } from "./stockage.js?v=4afdd0c6e5";
-import { creerBouton } from "./bouton.js?v=4afdd0c6e5";
-import * as MI from "./midi.js?v=4afdd0c6e5";
-import * as N from "./notes.js?v=4afdd0c6e5";
-import { Rouleau } from "./rouleau.js?v=4afdd0c6e5";
-import { PanneauPartition } from "./partition/panneau.js?v=4afdd0c6e5";
-import { separer, NOMS_PARTIES } from "./separation.js?v=4afdd0c6e5";
-import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=4afdd0c6e5";
-import * as BM from "./batterie_midi.js?v=4afdd0c6e5";
-import { detecterTempo, etirerCanaux } from "./tempo.js?v=4afdd0c6e5";
-import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=4afdd0c6e5";
-import * as INS from "./instruments.js?v=4afdd0c6e5";
-import { lirePartition, depuisMusicXml } from "./musicxml.js?v=4afdd0c6e5";
-import * as OMR from "./omr.js?v=4afdd0c6e5";
-import { creerConsole } from "./console.js?v=4afdd0c6e5";
-import { creerVueBlocs } from "./blocs-ui.js?v=4afdd0c6e5";
-import { monterDepart } from "./depart.js?v=4afdd0c6e5";
-import { monterBureau } from "./bureau.js?v=4afdd0c6e5";
-import { creerMaster } from "./master.js?v=4afdd0c6e5";
-import { rendreSuiteEch } from "../harmonie/echantillons.js?v=4afdd0c6e5";
-import * as MO from "./moteurs.js?v=4afdd0c6e5";
-import { monterPanneaux } from "./panneaux.js?v=4afdd0c6e5";
-import { monterNotions } from "./notions.js?v=4afdd0c6e5";
-import { DEMOS } from "./demos.js?v=4afdd0c6e5";
-import * as B from "./bibliotheque.js?v=4afdd0c6e5";
-import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=4afdd0c6e5";
-import { encoderWAV } from "../studio/wav.js?v=4afdd0c6e5";
-import { ENTREES } from "../library/catalogue.js?v=4afdd0c6e5";
-import { compiler } from "../src/index.js?v=4afdd0c6e5";
-import { rendre } from "../src/rendu.js?v=4afdd0c6e5";
+import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=7c87544d3f";
+import * as Ed from "./editions.js?v=7c87544d3f";
+import * as P from "./projet.js?v=7c87544d3f";
+import * as TR from "./transport.js?v=7c87544d3f";
+import { Stockage } from "./stockage.js?v=7c87544d3f";
+import { creerBouton } from "./bouton.js?v=7c87544d3f";
+import * as MI from "./midi.js?v=7c87544d3f";
+import * as N from "./notes.js?v=7c87544d3f";
+import { Rouleau } from "./rouleau.js?v=7c87544d3f";
+import { PanneauPartition } from "./partition/panneau.js?v=7c87544d3f";
+import { separer, NOMS_PARTIES } from "./separation.js?v=7c87544d3f";
+import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=7c87544d3f";
+import * as BM from "./batterie_midi.js?v=7c87544d3f";
+import { detecterTempo, etirerCanaux } from "./tempo.js?v=7c87544d3f";
+import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=7c87544d3f";
+import * as INS from "./instruments.js?v=7c87544d3f";
+import { lirePartition, depuisMusicXml } from "./musicxml.js?v=7c87544d3f";
+import * as OMR from "./omr.js?v=7c87544d3f";
+import { creerConsole } from "./console.js?v=7c87544d3f";
+import { creerVueBlocs } from "./blocs-ui.js?v=7c87544d3f";
+import { monterDepart } from "./depart.js?v=7c87544d3f";
+import { monterBureau } from "./bureau.js?v=7c87544d3f";
+import { creerMaster } from "./master.js?v=7c87544d3f";
+import { rendreSuiteEch } from "../harmonie/echantillons.js?v=7c87544d3f";
+import * as MO from "./moteurs.js?v=7c87544d3f";
+import { monterPanneaux } from "./panneaux.js?v=7c87544d3f";
+import { monterNotions } from "./notions.js?v=7c87544d3f";
+import { DEMOS } from "./demos.js?v=7c87544d3f";
+import * as B from "./bibliotheque.js?v=7c87544d3f";
+import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=7c87544d3f";
+import { encoderWAV } from "../studio/wav.js?v=7c87544d3f";
+import { ENTREES } from "../library/catalogue.js?v=7c87544d3f";
+import { compiler } from "../src/index.js?v=7c87544d3f";
+import { rendre } from "../src/rendu.js?v=7c87544d3f";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -76,7 +76,7 @@ function reponseSalle(ctx, duree) {
 let FAUST = null, NREV = 0;
 async function usineReverb() {
   if (!FAUST) FAUST = (async () => {
-    const fw = await import("./faust/faustwasm.js?v=4afdd0c6e5"), base = new URL("./faust/reverb/", import.meta.url);
+    const fw = await import("./faust/faustwasm.js?v=7c87544d3f"), base = new URL("./faust/reverb/", import.meta.url);
     const json = await (await fetch(new URL("dsp-meta.json", base))).text(), module = await WebAssembly.compile(await (await fetch(new URL("dsp-module.wasm", base))).arrayBuffer());
     const adresses = {}; (function w(l) { for (const i of l) i.items ? w(i.items) : (adresses[i.shortname || i.label] = i.address); })(JSON.parse(json).ui);
     return { fw, fac: { module, json, soundfiles: {} }, adresses };
@@ -1017,13 +1017,13 @@ const avecAide = el => { const n = el.nextElementSibling; return n && n.classLis
 const groupe = (cible, classe, ...enfants) => { const g = document.createElement("div"); g.className = classe; cible.appendChild(g); for (const e of enfants) deplacer(e, g); return g; };
 const railFixe = $("rail");
 // Le rail d'icônes à droite de l'arrangement (grand écran) : instrument, rythme, voix, sons, audio, MIDI, partition. Les vrais boutons y sont déplacés (rien n'est copié).
-function monterRail() { for (const el of [$("b-boucles"), $("b-midi"), $("b-pas"), $("b-biblio"), $("fichiers").closest("label"), $("fichier-midi").closest("label")]) deplacer(el, railFixe); }
+function monterRail() { for (const el of [$("b-boucles"), $("b-exemples"), $("b-midi"), $("b-pas"), $("b-biblio"), $("fichiers").closest("label"), $("fichier-midi").closest("label")]) deplacer(el, railFixe); }
 function deplacerPourTelephone() {
   const A = $("fa-corps"), R = $("fr-corps");
   if (mobile.matches) {
     A.replaceChildren(); R.replaceChildren();
     for (const id of ["fichiers", "fichier-midi"]) deplacer($(id).closest("label"), A);
-    for (const id of ["b-boucles", "b-biblio", "b-pas", "b-midi", "b-piste"]) deplacer($(id), A);
+    for (const id of ["b-boucles", "b-exemples", "b-biblio", "b-pas", "b-midi", "b-piste"]) deplacer($(id), A);
     const son = groupe(A, "tuile-son"); deplacer($("choix-sonora").closest("label"), son); deplacer($("b-ajout-sonora"), son);
     for (const id of ["tempo", "aimant", "multi", "entree-audio"]) for (const e of avecAide($(id).closest("label"))) deplacer(e, R);   // métronome, précompte et boucle restent dans la barre du bas
     const z = document.createElement("div"); z.className = "rl-groupe"; z.innerHTML = "<span>Zoom de la règle</span>"; R.appendChild(z); deplacer($("b-zoom-moins"), z); deplacer($("b-zoom-plus"), z);
@@ -1599,27 +1599,34 @@ $("projets-importer").onclick = () => $("projets-fichier").click(); $("projets-f
 
 // ---------------------------------------------------------------- démarrage : on reprend le projet rangé, avec ses sons
 // Les sons envoyés par le Studio (bouton « Envoyer vers Pistes ») : ils attendent dans le rangement local, on les place sur une piste libre, au début.
-async function recevoirDuStudio() {
-  let L = []; try { L = JSON.parse(localStorage.getItem("pistes:arrivees") || "[]"); } catch (_) {} if (!L.length) return;
-  const recus = [];
-  for (const a of L) {
-    try { const d = await Stockage.lireSon(a.id); if (!d || !d.canaux || !d.canaux.length) continue;
-      const id = ajouterAudio(a.nom, d.canaux, d.sr), duree = d.canaux[0].length / d.sr; P.placerClip(etat.projet, P.pisteLibre(etat.projet, etat.arme || etat.projet.pistes[0].id, 0, duree), id, 0); recus.push(a.nom);
-      Stockage.effacerSon(a.id).catch(() => {}); } catch (_) {}
-  }
+// « Alerte, gros bug quand tu exportes vers Pistes : il y a une bossa nova par défaut » (Sébastien, 29/12/2026) : un son qui arrive ouvre toujours un projet neuf. L'ancien, s'il contient quelque chose, est gardé dans « Mes projets », et on peut y mettre le son d'un geste.
+const arrivees = () => { try { const L = JSON.parse(localStorage.getItem("pistes:arrivees") || "[]"); return Array.isArray(L) ? L.filter(a => a && a.id) : []; } catch (_) { return []; } };
+async function placeNette(p) {   // rend [le projet neuf, l'ancien s'il est gardé]
+  let garde = null;
+  if (p && P.aDuContenu(p)) { if (P.estBrouillon(p)) { p.enregistre = true; if (titreParDefaut(p.titre)) P.renommerProjet(p, "Mon projet du " + new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long" })); } await Stockage.ecrireProjet(p); garde = { id: p.id, titre: p.titre }; }
+  return [P.nouveauProjet({ titre: "Sans titre" }), garde];
+}
+function poserRecus(R) { for (const r of R) { const id = ajouterAudio(r.nom, r.canaux, r.sr); P.placerClip(etat.projet, P.pisteLibre(etat.projet, etat.projet.pistes[0].id, 0, r.canaux[0].length / r.sr), id, 0); } }
+async function recevoirDuStudio(garde) {
+  const L = arrivees(), R = []; if (!L.length) return;
+  for (const a of L) try { const d = await Stockage.lireSon(a.id); if (d && d.canaux && d.canaux.length) { R.push({ nom: a.nom, canaux: d.canaux, sr: d.sr }); Stockage.effacerSon(a.id).catch(() => {}); } } catch (_) {}
   try { localStorage.removeItem("pistes:arrivees"); } catch (_) {}
-  if (recus.length) { empiler(); Stockage.ecrireProjet(etat.projet).catch(alerteEcriture); message(`Reçu : ${recus.map(n => "« " + n + " »").join(", ")}. ${recus.length > 1 ? "Chaque son est placé au début de sa piste." : "Le son est placé au début d'une piste libre."}`); }
+  if (!R.length) return; vueBlocs.montrer(false); poserRecus(R); P.renommerProjet(etat.projet, R[0].nom); $("titre-projet").value = etat.projet.titre;
+  empiler(); Stockage.ecrireProjet(etat.projet).catch(alerteEcriture); message(`${R.length > 1 ? R.length + " sons reçus, chacun sur sa piste." : `Reçu : « ${R[0].nom} ».`} C'est un projet neuf.`);
+  if (!garde) return; const z = $("arrivee"); z.hidden = false; z.querySelector("p").textContent = `Ton projet « ${garde.titre} » est gardé dans « Mes projets ».`; const b = z.querySelector("[data-a=la]"); b.textContent = `Mettre ${R.length > 1 ? "ces sons" : "ce son"} dans « ${garde.titre} »`; z.querySelector("[data-a=ok]").onclick = () => { z.hidden = true; };
+  b.onclick = async () => { b.disabled = true; try { const neuf = etat.projet, q = await Stockage.choisirProjet(garde.id); await chargerProjet(q); poserRecus(R); z.hidden = true; changer(); await sauverMaintenant(); await Stockage.supprimerProjet(neuf.id).catch(() => {}); message(`C'est fait : tu es dans « ${garde.titre} ».`); } catch (e) { b.disabled = false; message("Je n'ai pas pu ouvrir ce projet : " + e.message); } };
 }
 async function demarrer() {
   let p = null;
   let rangement = true;
   try { const lu = await Stockage.lireProjet(); if (lu) p = P.verifierProjet(lu); } catch (_) { p = null; rangement = false; }
+  let garde = null; if (rangement && arrivees().length) try { [p, garde] = await placeNette(p); } catch (_) {}
   if (p) { for (const id of Object.keys(p.sons)) { try { const d = await Stockage.lireSon(id); if (d) etat.buffers[id] = d; } catch (_) {} } const perdus = Object.keys(p.sons).filter(id => !etat.buffers[id]); if (perdus.length) message(`${perdus.length} son${perdus.length > 1 ? "s" : ""} n'ont pas été retrouvés dans ce navigateur.`); }
   if (!rangement) { message("Le navigateur ne range pas le projet (stockage indisponible ou bloqué) : tu peux travailler, mais il ne sera pas conservé à la fermeture. Exporte en WAV pour garder ton travail."); alerter("permanent", "Ce navigateur ne garde pas ton travail (stockage bloqué ou navigation privée) : il sera perdu à la fermeture. Télécharge ton projet régulièrement.", true); }
   else try { const est = navigator.storage && navigator.storage.estimate && await navigator.storage.estimate(); if (est && est.quota && est.usage / est.quota > 0.85) alerter("place", "Le navigateur est presque plein : ton prochain son risque de ne pas être gardé. Télécharge ton projet et supprime les projets que tu n'utilises plus."); } catch (_) {}
   etat.projet = p || P.nouveauProjet(); Stockage.purgerBrouillons(etat.projet.id).catch(() => {});   // un seul brouillon à la fois : les autres sont supprimés
   $("titre-projet").value = etat.projet.titre || ""; histo.snap = JSON.stringify(etat.projet); construireMenus(); majMenus(); etat.arme = etat.projet.pistes[0] && etat.projet.pistes[0].id;
-  await recevoirDuStudio(); afficher(); annoncerProjet(); requestAnimationFrame(boucle); ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => B.preparerBatterie().catch(() => {}), { once: true, capture: true }));   // la vraie batterie se charge au premier geste
+  await recevoirDuStudio(garde); afficher(); annoncerProjet(); requestAnimationFrame(boucle); ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => B.preparerBatterie().catch(() => {}), { once: true, capture: true }));   // la vraie batterie se charge au premier geste
 // Deux niveaux : « l'essentiel » (par défaut) cache ce qui n'est pas utile pour un premier morceau (aimant, métronome, plusieurs pistes, entrée audio, menus, Faust...) ;
 // « Tous les outils » montre tout. Le choix est gardé dans le navigateur. Sur téléphone, les outils avancés sont déjà rangés dans des feuilles.
 const niveauSimple = () => { try { return localStorage.getItem("pistes-simple") !== "0"; } catch (_) { return true; } };
@@ -1627,7 +1634,7 @@ function appliquerNiveau() { const s = niveauSimple(); document.body.classList.t
 $("b-niveau").onclick = () => { try { localStorage.setItem("pistes-simple", niveauSimple() ? "0" : "1"); } catch (_) {} appliquerNiveau(); };
 appliquerNiveau();
 monterBureau($);
-depart = monterDepart({ $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle });
+depart = monterDepart({ $, P, etat, afficher, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle });
 window.PISTES_DEPART = depart; window.PISTES_RENDU = rendreProjet;
 window.PISTES_PRET = true;
   if (location.hash === "#projets") $("b-projets").click();   // venu de « Mes projets » (accueil SONORA)

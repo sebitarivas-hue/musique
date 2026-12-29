@@ -24,6 +24,11 @@ function creer() {
     try { const x = await charger(n); if (JOUE !== j) return; b.classList.remove("rr-attend"); b.classList.add("rr-on"); b.style.setProperty("--dur", x.duration + "s"); const s = suivre(ac.createBufferSource()), g = ac.createGain(); s.buffer = x; g.gain.value = .9; s.connect(g); g.connect(COMP); g.connect(SALLE); const p = de || 0; s.start(0, p); j.t0 = ac.currentTime - p; j.t = setTimeout(() => { if (JOUE === j) taire(); }, (x.duration - p) * 1000 + 80); if (parti) parti(); }
     catch (_) { if (JOUE === j) { JOUE = null; j.fini(); dire("Le son n'arrive pas. Vérifie la connexion, puis recommence."); } }
   }
+  /* le défilé d'une œuvre (defile.js), avec son bouton */
+  function defiler(nom) {
+      const bs = $$(".rr-ecran .rr-son")[0]; let DF = null; const ici = () => JOUE && JOUE.b === bs && JOUE.t0 !== undefined ? Math.max(0, audio().currentTime - JOUE.t0 - (audio().outputLatency || audio().baseLatency || 0)) : -1, montrer = () => { const h = document.querySelector(".rr-ecran"), b = el("df").getBoundingClientRect().bottom; if (h && b > innerHeight) h.scrollIntoView({ block: "start" }); }, part = de => jouer(nom, bs, () => DF && DF.fini(), de, () => DF && DF.lance());
+      DEFILE.monter({ base: B(), sons: `${D.sons_oeuvres || "faust/oeuvres/"}rentree/`, joue: part, temps: ici, taire }).then(d => { DF = d; if (d) bs.onclick = () => JOUE && JOUE.b === bs ? taire() : (part(d.depart()), montrer()); });
+  }
   const dire = t => { const d = el("rr-dit"); if (d) d.textContent = t; };
   /* data-rson, jamais data-son : le gabarit écoute tous les [data-son] de la page et arrêtait aussitôt un extrait déjà chargé (« l'extrait mystère ne marche pas », 29/12/2026). */
   /* q : l'adresse du disque entier, ou une recherche */
@@ -62,7 +67,9 @@ function creer() {
       <p class="df-source">${insec("La photo est prise du fond de la scène : le chef est en face, et tout est retourné par rapport à ton plan. C'est un autre orchestre, plus grand que celui de Beethoven. Antoine Montulé, CC BY-SA 4.0, recolorée. Partition : OpenScore Orchestra, domaine public. Disque : enregistrement diffusé par Musopen.")}</p>
       <section class="rr-defi"><h2>Tape le motif</h2><p>${insec("Trois appuis courts, puis un long. Garde le doigt posé sur la quatrième note.")}</p><button type="button" class="rr-pad" id="rr-pad"><span></span><span></span><span></span><span></span><b>Appuie ici</b></button><p class="rr-dit" id="rr-dit" aria-live="polite">Court, court, court, long.</p></section>
       <section class="rr-notion"><h2>${insec(e.motif[0])}</h2><p>${insec(e.motif[1])}</p></section>${e.plus ? `<section class="rr-notion"><h2>${insec(e.plus[0])}</h2><p>${insec(e.plus[1])}</p></section>` : ""}${carte(e.carte)}`,
-    vivaldi: e => `<div class="rr-ecran deux">${son("hiver-orchestre", "L'orchestre tremble", "L'Hiver, le début", "Vivaldi L'Hiver premier mouvement")}${son("hiver-soliste", "Le violon seul", "Le vent se lève", "Vivaldi L'Hiver premier mouvement")}</div><section class="rr-defi" id="rr-defi"></section>${carte(e.carte)}${mots(e.mots, "Les mots du concerto")}
+    vivaldi: e => `<div class="rr-ecran">${son("hiver", "Écouter L'Hiver", "Le premier mouvement, en entier : 3 min 28", "Vivaldi L'Hiver premier mouvement")}</div>${DEFILE.vue("hiver")}
+      <p class="df-source">${insec("La violoniste est Lindsey Stirling (Ira Serkes, CC BY 2.0). À droite, le quatuor Flonzaley vers 1915, et un clavecin de Ruckers et Taskin (Gérard Janot, CC BY-SA 3.0). Photos recolorées : ce ne sont pas les musiciens du disque. Disque : John Harrison, violon, et les Wichita State University Chamber Players, CC BY-SA 3.0. Partition CC0, bibliothèque PDMX.")}</p>
+      <section class="rr-defi" id="rr-defi"></section>${carte(e.carte)}${mots(e.mots, "Les mots du concerto")}
       <h2>Les quatre saisons</h2><ul class="rr-ecoutes rr-saisons">${e.saisons.map(([t, d, q], i) => `<li class="c-${["acide", "jaune", "rouge", "ciel"][i]}"><b>${insec(t)}</b><span>${insec(d)}</span>${ecoute("Écouter", q)}</li>`).join("")}</ul>`,
     rap: e => `<section class="rr-beat"><h2>Le beat</h2><p>${insec("Une mesure, seize cases. Écoute la grosse caisse et la caisse claire se répondre, puis enlève une ligne pour entendre ce qu'elle apportait.")}</p><div id="rr-beat"></div></section>
       ${mots(e.mots, "Les mots du rap")}<h2>Cinq dates</h2><ol class="rr-ans">${e.dates.map(([a, t]) => `<li><b>${a}</b><span>${insec(t)}</span></li>`).join("")}</ol>
@@ -75,7 +82,7 @@ function creer() {
   };
   function etape(c) {
     const E = etapes(), i = E.findIndex(e => e.cle === c), e = E[i] || etapeDe(c), s = i >= 0 ? E[i + 1] : null;
-    return `<div class="rr rr-etape rr-e-${c}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
+    return `<div class="rr rr-etape rr-e-${c}${/^(beethoven|vivaldi)$/.test(c) ? " rr-defile" : ""}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
       <nav class="rr-suite" aria-label="La suite de la révision">${s ? `<a class="rr-gros c-${AF(s.cle)[1]}" data-fait="${c}" href="#revision-${s.cle}">${fig(AF(s.cle)[0])}<b>Étape suivante</b><small>${insec(s.titre)}</small></a>` : ""}<a class="rr-tout" href="#revision"${c === "test" ? "" : ` data-fait="${c}"`}>Toutes les étapes</a><ol class="rr-fil">${E.map((x, k) => `<li><a class="c-${AF(x.cle)[1]}" href="#revision-${x.cle}"${x.cle === c ? ' aria-current="page"' : c === "test" ? "" : ` data-fait="${c}"`}><b>${k + 1}</b>${fig(AF(x.cle)[0])}<span>${insec(x.titre)}</span>${fait(x.cle) && x.cle !== c ? "<em>Fait</em>" : ""}</a></li>`).join("")}</ol></nav></div>`;
   }
 
@@ -111,7 +118,7 @@ function creer() {
       el("rr-voir").onclick = () => { if (T.value.trim().length < 40) return dire2("Écris d'abord deux phrases à toi. L'exemple vient après."); const M = el("rr-modele"); M.hidden = false; M.scrollIntoView({ block: "start" }); };
       function dire2(t) { const v = el("rr-voir"); v.querySelector("small") || v.insertAdjacentHTML("beforeend", "<small></small>"); v.querySelector("small").textContent = t; T.focus(); }
     },
-    vivaldi() { devine([["hiver-orchestre", "Tutti", "tout l'orchestre"], ["hiver-soliste", "Soliste", "le violon en avant"]], "Soliste ou tutti ?", "Un des deux passages, tiré au sort.", { "hiver-orchestre": "Les archets répètent des notes sèches, tous ensemble : tutti.", "hiver-soliste": "Le violon solo part seul, très vite, et l'orchestre se tait pour le laisser passer." }); },
+    vivaldi() { defiler("hiver"); devine([["hiver-orchestre", "Tutti", "tout l'orchestre"], ["hiver-soliste", "Soliste", "le violon en avant"]], "Soliste ou tutti ?", "Un des deux passages, tiré au sort.", { "hiver-orchestre": "Les archets répètent des notes sèches, tous ensemble : tutti.", "hiver-soliste": "Le violon solo part seul, très vite, et l'orchestre se tait pour le laisser passer." }); },
     frise() {
       const EP = etapeDe("frise"), X = EP.epoques, OE = EP.ranger.filter(x => pour(x[3])), NB = Math.min(EP.nb || 8, OE.length); let k = 0, L = hasard(X.map((_, i) => i)), G = hasard(OE.map((_, i) => i)), g = 0, ok = 0; if (L.every((x, i) => x === i)) L.reverse();
       const fr = el("rr-frise"), pi = el("rr-pioche"), ra = el("rr-ranger");
@@ -126,8 +133,7 @@ function creer() {
       dire("Quelle image est la plus ancienne ?"); montre();
     },
     beethoven() {
-      const bs = $$(".rr-ecran .rr-son")[0]; let DF = null; const ici = () => JOUE && JOUE.b === bs && JOUE.t0 !== undefined ? Math.max(0, audio().currentTime - JOUE.t0 - (audio().outputLatency || audio().baseLatency || 0)) : -1, montrer = () => { const h = document.querySelector(".rr-ecran"), b = el("df").getBoundingClientRect().bottom; if (h && b > innerHeight) h.scrollIntoView({ block: "start" }); }, part = de => jouer("cinquieme", bs, () => DF && DF.fini(), de, () => DF && DF.lance());
-      DEFILE.monter({ base: B(), sons: `${D.sons_oeuvres || "faust/oeuvres/"}rentree/`, joue: part, temps: ici, taire }).then(d => { DF = d; if (d) bs.onclick = () => JOUE && JOUE.b === bs ? taire() : (part(d.depart()), montrer()); });
+      defiler("cinquieme");
       const p = el("rr-pad"), S = $$("span", p); let T = [], d = 0, note = null, reprise = 0; const NOTES = ["violon", "alto", "violoncelle"], J = window.JOUEUR ? JOUEUR.creer({ audio, deverrouiller, sortie: () => MASTER, charger: L => chargerInstruments(L) }) : null;
       const prets = J ? new Promise(ok => { p.addEventListener("pointerdown", () => { J.table(); J.charger(NOTES).then(ok, ok); }, { once: true }); }) : null; if (prets) prets.then(() => p.dataset.pret = 1);
       const bas = ev => { if (ev && ev.cancelable) ev.preventDefault(); if (d) return; clearTimeout(reprise); if (T.length >= 4) { T = []; S.forEach(x => x.className = ""); } const ac = audio(); d = performance.now(); S[T.length].className = "on"; if (J && J.AC && p.dataset.pret) { const g = ac.createGain(), m = T.length === 3 ? 63 : 67; g.connect(J.bus); J.coup(ac, g, { i: "violon", v: .9 }, m, ac.currentTime, 6, 1); J.coup(ac, g, { i: "violoncelle", v: .9 }, m - 24, ac.currentTime, 6, 1); J.coup(ac, g, { i: "alto", v: .7 }, m - 12, ac.currentTime, 6, 1); note = g; } };
