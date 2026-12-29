@@ -24,10 +24,19 @@ function creer() {
     try { const x = await charger(n); if (JOUE !== j) return; b.classList.remove("rr-attend"); b.classList.add("rr-on"); b.style.setProperty("--dur", x.duration + "s"); const s = suivre(ac.createBufferSource()), g = ac.createGain(); s.buffer = x; g.gain.value = .9; s.connect(g); g.connect(COMP); g.connect(SALLE); const p = de || 0; s.start(0, p); j.t0 = ac.currentTime - p; j.t = setTimeout(() => { if (JOUE === j) taire(); }, (x.duration - p) * 1000 + 80); if (parti) parti(); }
     catch (_) { if (JOUE === j) { JOUE = null; j.fini(); dire("Le son n'arrive pas. Vérifie la connexion, puis recommence."); } }
   }
-  /* le défilé d'une œuvre (defile.js), avec son bouton */
-  function defiler(nom) {
-      const bs = $$(".rr-ecran .rr-son")[0]; let DF = null; const ici = () => JOUE && JOUE.b === bs && JOUE.t0 !== undefined ? Math.max(0, audio().currentTime - JOUE.t0 - (audio().outputLatency || audio().baseLatency || 0)) : -1, montrer = () => { const h = document.querySelector(".rr-ecran"), b = el("df").getBoundingClientRect().bottom; if (h && b > innerHeight) h.scrollIntoView({ block: "start" }); }, part = de => jouer(nom, bs, () => DF && DF.fini(), de, () => DF && DF.lance());
-      DEFILE.monter({ base: B(), sons: `${D.sons_oeuvres || "faust/oeuvres/"}rentree/`, joue: part, temps: ici, taire }).then(d => { DF = d; if (d) bs.onclick = () => JOUE && JOUE.b === bs ? taire() : (part(d.depart()), montrer()); });
+  /* un mouvement en plusieurs sons bout à bout, L : [nom, instant dans l'œuvre] ; le suivant se charge un peu avant la fin du précédent, et part à l'instant exact */
+  async function jouerSuite(L, b, fini, de, parti) {
+    taire(); deverrouiller(); const ac = audio(); if (!ac) return; const j = JOUE = { b, n: L[0][0], fini() { clearTimeout(j.t); clearTimeout(j.s); b.classList.remove("rr-on", "rr-attend"); b.setAttribute("aria-pressed", "false"); if (fini) fini(); } }; b.classList.add("rr-attend"); b.setAttribute("aria-pressed", "true");
+    let k = 0; L.forEach((l, i) => { if (l[1] <= de + .01) k = i; });
+    const partir = (x, i, quand, p) => { const s = suivre(ac.createBufferSource()), g = ac.createGain(); s.buffer = x; g.gain.value = .9; s.connect(g); g.connect(COMP); g.connect(SALLE); s.start(quand, p); const reste = L[i][1] + x.duration - (ac.currentTime - j.t0); if (!L[i + 1]) { j.t = setTimeout(() => { if (JOUE === j) taire(); }, reste * 1000 + 80); return; }
+      if (i && L[i - 1]) delete TAMP[L[i - 1][0]]; j.s = setTimeout(() => charger(L[i + 1][0]).then(y => { if (JOUE !== j) return; const h = j.t0 + L[i + 1][1], r = Math.max(0, ac.currentTime + .02 - h); partir(y, i + 1, h + r, r); }).catch(() => { if (JOUE === j) taire(); }), Math.max(0, reste - 20) * 1000); };
+    try { let x = await charger(L[k][0]), p = de - L[k][1]; if (p > x.duration - .05 && L[k + 1]) { x = await charger(L[++k][0]); de = L[k][1]; p = 0; } if (JOUE !== j) return; b.classList.remove("rr-attend"); b.classList.add("rr-on"); p = Math.max(0, p); j.t0 = ac.currentTime - de; partir(x, k, 0, p); if (parti) parti(); }
+    catch (_) { if (JOUE === j) { JOUE = null; j.fini(); dire("Le son n'arrive pas. Vérifie la connexion, puis recommence."); } }
+  }
+  /* la partition d'orchestre d'une œuvre (defile.js), avec son bouton */
+  function defiler() {
+    const bs = $$(".rr-ecran .rr-son")[0]; let DF = null; const ici = () => JOUE && JOUE.b === bs && JOUE.t0 !== undefined ? Math.max(0, audio().currentTime - JOUE.t0 - (audio().outputLatency || audio().baseLatency || 0)) : -1, montrer = () => { const h = document.querySelector(".rr-ecran"), r = el("df").getBoundingClientRect(); if (h && (r.bottom > innerHeight || r.top < 60)) h.scrollIntoView({ block: "start" }); }, part = (de, L) => { montrer(); jouerSuite(L || DF.sons, bs, () => DF && DF.fini(), de, () => DF && DF.lance()); };
+    DEFILE.monter({ base: B(), sons: `${D.sons_oeuvres || "faust/oeuvres/"}rentree/`, joue: part, temps: ici, taire }).then(d => { DF = d; if (d) bs.onclick = () => JOUE && JOUE.b === bs ? taire() : part(d.depart()); });
   }
   const dire = t => { const d = el("rr-dit"); if (d) d.textContent = t; };
   /* data-rson, jamais data-son : le gabarit écoute tous les [data-son] de la page et arrêtait aussitôt un extrait déjà chargé (« l'extrait mystère ne marche pas », 29/12/2026). */
@@ -62,12 +71,12 @@ function creer() {
     histoire: e => `<ol class="rr-ages">${e.ages.map(a => `<li><i style="${ph(a.photo)}" role="img" aria-label="${esc(a.leg)}"></i><div><b class="rr-nb">${a.n}<small>musiciens</small></b><h2>${a.t}</h2><p class="rr-dates1">${a.d}</p><p>${insec(a.qui)}</p><p>${insec(a.ou)}</p>${son(a.id, "Écouter", a.son, a.q)}<small class="rr-leg">${insec(`Interprètes : ${a.par}.`)}</small><small class="rr-leg">${insec(a.leg)}</small></div></li>`).join("")}</ol>
       <section class="rr-defi" id="rr-defi"></section><section class="rr-notion"><h2>${insec(e.classique[0])}</h2><p>${insec(e.classique[1])}</p><p>${insec(e.classique[2])}</p></section>${e.change ? mots(e.change, "Pourquoi l'orchestre change") : ""}${e.apres ? `<section class="rr-notion"><h2>${insec(e.apres[0])}</h2><p>${insec(e.apres[1])}</p><p>${insec(e.apres[2])}</p></section>` : ""}`,
     frise: () => `<p class="rr-dit" id="rr-dit" aria-live="polite"></p><ol class="rr-frise" id="rr-frise"></ol><div class="rr-pioche" id="rr-pioche"></div><section class="rr-ranger" id="rr-ranger"></section>`,
-    beethoven: e => `<div class="rr-ecran">${son("cinquieme", "Écouter le début", "Toute l'exposition : 1 min 40", "Beethoven Symphonie n° 5 premier mouvement")}</div>${DEFILE.vue()}
+    beethoven: e => `<div class="rr-ecran">${son("cinquieme", "Écouter la Cinquième", "Premier mouvement, en entier : 6 min 38", "Beethoven Symphonie n° 5 premier mouvement")}</div>${DEFILE.vue()}
       <details class="df-arret"><summary>Le début du thème, à l'arrêt, pour compter</summary><figure class="rr-portee"><img src="${B()}rentree-motif.png" alt="Le début de la Cinquième sur une portée : sous chaque note, le numéro qu'elle porte dans le motif de quatre notes." width="1851" height="1133" loading="lazy"><figcaption>${insec("Le thème, réduit à une portée. 1, 2, 3 : les brèves. 4 : la longue. Compte combien de fois le motif revient.")}</figcaption></figure></details>
       <p class="df-source">${insec("La photo est prise du fond de la scène : le chef est en face, et tout est retourné par rapport à ton plan. C'est un autre orchestre, plus grand que celui de Beethoven. Antoine Montulé, CC BY-SA 4.0, recolorée. Partition : OpenScore Orchestra, domaine public. Disque : enregistrement diffusé par Musopen.")}</p>
       <section class="rr-defi"><h2>Tape le motif</h2><p>${insec("Trois appuis courts, puis un long. Garde le doigt posé sur la quatrième note.")}</p><button type="button" class="rr-pad" id="rr-pad"><span></span><span></span><span></span><span></span><b>Appuie ici</b></button><p class="rr-dit" id="rr-dit" aria-live="polite">Court, court, court, long.</p></section>
       <section class="rr-notion"><h2>${insec(e.motif[0])}</h2><p>${insec(e.motif[1])}</p></section>${e.plus ? `<section class="rr-notion"><h2>${insec(e.plus[0])}</h2><p>${insec(e.plus[1])}</p></section>` : ""}${carte(e.carte)}`,
-    vivaldi: e => `<div class="rr-ecran">${son("hiver", "Écouter L'Hiver", "Le premier mouvement, en entier : 3 min 28", "Vivaldi L'Hiver premier mouvement")}</div>${DEFILE.vue("hiver")}
+    vivaldi: e => `<div class="rr-ecran">${son("hiver", "Écouter L'Hiver", "Premier mouvement, en entier : 3 min 28", "Vivaldi L'Hiver premier mouvement")}</div>${DEFILE.vue("hiver")}
       <p class="df-source">${insec("La violoniste est Lindsey Stirling (Ira Serkes, CC BY 2.0). À droite, le quatuor Flonzaley vers 1915, et un clavecin de Ruckers et Taskin (Gérard Janot, CC BY-SA 3.0). Photos recolorées : ce ne sont pas les musiciens du disque. Disque : John Harrison, violon, et les Wichita State University Chamber Players, CC BY-SA 3.0. Partition CC0, bibliothèque PDMX.")}</p>
       <section class="rr-defi" id="rr-defi"></section>${carte(e.carte)}${mots(e.mots, "Les mots du concerto")}
       <h2>Les quatre saisons</h2><ul class="rr-ecoutes rr-saisons">${e.saisons.map(([t, d, q], i) => `<li class="c-${["acide", "jaune", "rouge", "ciel"][i]}"><b>${insec(t)}</b><span>${insec(d)}</span>${ecoute("Écouter", q)}</li>`).join("")}</ul>`,
@@ -118,7 +127,7 @@ function creer() {
       el("rr-voir").onclick = () => { if (T.value.trim().length < 40) return dire2("Écris d'abord deux phrases à toi. L'exemple vient après."); const M = el("rr-modele"); M.hidden = false; M.scrollIntoView({ block: "start" }); };
       function dire2(t) { const v = el("rr-voir"); v.querySelector("small") || v.insertAdjacentHTML("beforeend", "<small></small>"); v.querySelector("small").textContent = t; T.focus(); }
     },
-    vivaldi() { defiler("hiver"); devine([["hiver-orchestre", "Tutti", "tout l'orchestre"], ["hiver-soliste", "Soliste", "le violon en avant"]], "Soliste ou tutti ?", "Un des deux passages, tiré au sort.", { "hiver-orchestre": "Les archets répètent des notes sèches, tous ensemble : tutti.", "hiver-soliste": "Le violon solo part seul, très vite, et l'orchestre se tait pour le laisser passer." }); },
+    vivaldi() { defiler(); devine([["hiver-orchestre", "Tutti", "tout l'orchestre"], ["hiver-soliste", "Soliste", "le violon en avant"]], "Soliste ou tutti ?", "Un des deux passages, tiré au sort.", { "hiver-orchestre": "Les archets répètent des notes sèches, tous ensemble : tutti.", "hiver-soliste": "Le violon solo part seul, très vite, et l'orchestre se tait pour le laisser passer." }); },
     frise() {
       const EP = etapeDe("frise"), X = EP.epoques, OE = EP.ranger.filter(x => pour(x[3])), NB = Math.min(EP.nb || 8, OE.length); let k = 0, L = hasard(X.map((_, i) => i)), G = hasard(OE.map((_, i) => i)), g = 0, ok = 0; if (L.every((x, i) => x === i)) L.reverse();
       const fr = el("rr-frise"), pi = el("rr-pioche"), ra = el("rr-ranger");
@@ -133,7 +142,7 @@ function creer() {
       dire("Quelle image est la plus ancienne ?"); montre();
     },
     beethoven() {
-      defiler("cinquieme");
+      defiler();
       const p = el("rr-pad"), S = $$("span", p); let T = [], d = 0, note = null, reprise = 0; const NOTES = ["violon", "alto", "violoncelle"], J = window.JOUEUR ? JOUEUR.creer({ audio, deverrouiller, sortie: () => MASTER, charger: L => chargerInstruments(L) }) : null;
       const prets = J ? new Promise(ok => { p.addEventListener("pointerdown", () => { J.table(); J.charger(NOTES).then(ok, ok); }, { once: true }); }) : null; if (prets) prets.then(() => p.dataset.pret = 1);
       const bas = ev => { if (ev && ev.cancelable) ev.preventDefault(); if (d) return; clearTimeout(reprise); if (T.length >= 4) { T = []; S.forEach(x => x.className = ""); } const ac = audio(); d = performance.now(); S[T.length].className = "on"; if (J && J.AC && p.dataset.pret) { const g = ac.createGain(), m = T.length === 3 ? 63 : 67; g.connect(J.bus); J.coup(ac, g, { i: "violon", v: .9 }, m, ac.currentTime, 6, 1); J.coup(ac, g, { i: "violoncelle", v: .9 }, m - 24, ac.currentTime, 6, 1); J.coup(ac, g, { i: "alto", v: .7 }, m - 12, ac.currentTime, 6, 1); note = g; } };
