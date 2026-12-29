@@ -49,14 +49,15 @@ window.ESPACE = (() => {
   function vueAujourdhui() {
     const k = classe(), n = D.niveaux[k], [e, i] = semaine(k), s = e.seq ? n.sequences[e.seq - 1] : null, c = e.seq ? n.contenus[e.seq - 1] : null;
     const lien = s ? "#" + seanceId(k, e) : e.type === "accueil" ? "#seance-accueil" : lienFete(e) || `#reviser-${k}`, titre = s ? s.seances[e.num - 1] : libelle(n, e);
-    const j = prochainJeu(k, e.seq, e.num), ev = prochaineEval(k, i), seq = e.seq || (n.calendrier.slice(0, i).reverse().find(x => x.seq) || { seq: 1 }).seq;
+    /* La semaine de l'évaluation : la photo de l'orchestre, un jeu sur les instruments, et les portes de la séance qui vient. */
+    const ex = e.type === "evaluation", suite = ex ? n.calendrier.slice(i).find(x => x.seq) || e : e, j = (ex && jeuxCatalogue(k).find(x => x.famille === "instruments" && x.moteur && jeuOuvert(x, k))) || prochainJeu(k, e.seq, e.num), ev = prochaineEval(k, i), seq = e.seq || (n.calendrier.slice(0, i).reverse().find(x => x.seq) || { seq: 1 }).seq;
     const B = bandes(titre);
-    let h = `<div class="ea-duo ea-une${B.length > 2 ? " trois" : ""}" style="--m:${Math.max(7, ...B.map(x => x.length))};--l:${B.length}"><section><div class="ea-heros" style="background-image:url(${img(`${k}-${seq}`)})"><h1 class="ea-t">${B.map(x => `<span>${insec(x)}</span>`).join(" ")}</h1></div>
-      <div class="ea-corps"><p>${insec(s ? s.question : "Une semaine pour réviser et pour rejouer.")}</p><a class="ea-gros" href="${lien}">${s ? "Commencer" : "Y aller"}</a></div></section><section>`;
+    let h = `<div class="ea-duo ea-une${B.length > 2 ? " trois" : ""}" style="--m:${Math.max(7, ...B.map(x => x.length))};--l:${B.length}"><section><div class="ea-heros" style="background-image:url(${img(ex ? "photos/orchestre" : `${k}-${seq}`)})"><h1 class="ea-t">${B.map(x => `<span>${insec(x)}</span>`).join(" ")}</h1></div>
+      <div class="ea-corps"><p>${insec(s ? s.question : e.type === "evaluation" ? "Tout ce qu'il faut réviser est au même endroit." : "Une semaine pour réviser et pour rejouer.")}</p><a class="ea-gros" href="${lien}">${s ? "Commencer" : ex ? "Réviser" : "Y aller"}</a></div></section><section>`;
     if (j) h += `<a class="ea-jeu" href="#ludo-${j.id}"><i style="background-image:url(${imgJeu(j)})"></i><span>Le jeu de la semaine<b class="ea-t">${insec(j.titre)}</b>${insec(j.consigne)}</span></a>`;
     if (c && c.devoirs) h += `<div class="ea-ligne"><b>Pour la prochaine fois</b><p>${insec(c.devoirs)}</p></div>`;
     if (ev) h += `<a class="ea-ligne" href="#reviser-${k}"><b>Prochaine évaluation, semaine du ${jourMois(n.calendrier.find(x => x.semaine === ev.semaine).date)}</b><p>Voir ce qu'il faut savoir</p></a>`;
-    return h + `</section></div>` + PORTES.duJour(e.seq, e.num) + `<p class="ea-pied"><a href="#explore">Explorer tout le site</a><a href="#semaine-${i}">Toutes les semaines</a></p>`;
+    return h + `</section></div>` + PORTES.duJour(suite.seq, suite.num) + `<p class="ea-pied"><a href="#explore">Explorer tout le site</a><a href="#semaine-${i}">Toutes les semaines</a></p>`;
   }
 
   /* ---------- Jouer : le mur des jeux. Tout est ouvert, tout est à un geste : le jeu de la semaine en grand, puis une photo par jeu ; les cinq familles servent de filtre. ---------- */
@@ -233,13 +234,13 @@ window.ESPACE = (() => {
 
   /* ---------- Le cadre : les cinq rubriques tout en haut, avec leurs icônes (28/12/2026), puis la ligne de l'élève ---------- */
   const VUES = { aujourdhui: vueAujourdhui, jouer: () => vueJouer(), chemin: vueChemin, orchestre: vueOrchestre, explore: vueExplorer, parcours: vueParcours2, escales: () => PORTES.vueToutes(), siecle: () => SIECLE.vue() };
-  const vue = v => VUES[v] || PAGES.vue(v) || (/^jeux-/.test(v) && AFFICHES.some(a => "jeux-" + a[0] === v) ? () => vueJouer(v.slice(5)) : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? () => PORTES.vueEscale(v.slice(7)) : v === "enseignant" && window.ESPACE_PROF ? () => ESPACE_PROF.vue() : null);
+  const vue = v => VUES[v] || RENTREE.vue(v) || PAGES.vue(v) || (/^jeux-/.test(v) && AFFICHES.some(a => "jeux-" + a[0] === v) ? () => vueJouer(v.slice(5)) : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? () => PORTES.vueEscale(v.slice(7)) : v === "enseignant" && window.ESPACE_PROF ? () => ESPACE_PROF.vue() : null);
   /* L'onglet allumé : la rubrique du site en ligne (navigation.py), pour que chaque page reste là où l'élève la connaît. */
-  const onglet = v => FIL.depuis() && !FIL.SEANCE.test(v) ? "cours" : /^(aujourdhui|semaine|fete|explore)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|classiques)/.test(v) ? "jouer" : PAGES.outilDe(v) || /^labo/.test(v) ? "labo" : /^(escale|siecle)/.test(v) ? "ecouter" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
-  const parentDe = (v, on) => { let m; return /^(ludo-|orchestre|chemin|parcours)/.test(v) ? "jouer" : /^fiche-/.test(v) ? "fiches" : /^theme-/.test(v) ? "themes" : /^fils-/.test(v) ? "fils" : /^resonancias-/.test(v) ? "resonancias" : (m = v.match(/^(?:seance|quiz)-([3-6]e)-(\d+)/)) ? `cours-${m[1]}-${m[2]}` : (m = v.match(/^pratiquer-([3-6]e)-(?!atelier)/)) ? "pratiquer-" + m[1] : on; };
+  const onglet = v => FIL.depuis() && !FIL.SEANCE.test(v) ? "cours" : /^(aujourdhui|semaine|fete|explore|revision)/.test(v) ? "aujourdhui" : /^(jouer|jeux-|ludo|orchestre|jeu-|chemin|parcours|classiques)/.test(v) ? "jouer" : PAGES.outilDe(v) || /^labo/.test(v) ? "labo" : /^(escale|siecle)/.test(v) ? "ecouter" : ({ semaine: "aujourdhui" })[rubriqueDe(v)] || rubriqueDe(v);
+  const parentDe = (v, on) => { let m; return /^revision-/.test(v) ? "revision" : /^(ludo-|orchestre|chemin|parcours)/.test(v) ? "jouer" : /^fiche-/.test(v) ? "fiches" : /^theme-/.test(v) ? "themes" : /^fils-/.test(v) ? "fils" : /^resonancias-/.test(v) ? "resonancias" : (m = v.match(/^(?:seance|quiz)-([3-6]e)-(\d+)/)) ? `cours-${m[1]}-${m[2]}` : (m = v.match(/^pratiquer-([3-6]e)-(?!atelier)/)) ? "pratiquer-" + m[1] : on; };
   const adresse = v => ({ semaine: "aujourdhui", galaxie: "jouer", plus: "explore" })[v] || PAGES.adresse(v);
   function brancher(v) {
-    PORTES.brancher(v); SIECLE.brancher(v); PAGES.brancher(v);
+    PORTES.brancher(v); RENTREE.brancher(v); SIECLE.brancher(v); PAGES.brancher(v);
     if (v === "orchestre") {
       const O = orchestre(), b = el("ea-joue"); if (b) b.onclick = () => CHEF ? arreter() : tutti();
       document.querySelectorAll(".ea-scene [data-m]").forEach(x => x.onclick = () => { const m = O[+x.dataset.m], o = jeuOuvert(m.j, classe()), f = !o && ouvertureDe(m.j, classe()); arreter();
@@ -260,7 +261,7 @@ window.ESPACE = (() => {
     document.body.dataset.ecran = vue(v) || /^ludo-/.test(v) ? "ea" : "site"; document.body.classList.toggle("ea-noir", ARCADE.est(v)); document.body.classList.toggle("ea-arc", ARCADE.est(v));
     let h = el("ea-haut"), n = el("ea-nav"), fa = el("ea-fil");
     if (!h) { h = document.createElement("header"); h.id = "ea-haut"; el("app").before(h); fa = document.createElement("nav"); fa.id = "ea-fil"; fa.setAttribute("aria-label", "Fil d'Ariane"); h.after(fa); n = document.createElement("nav"); n.id = "ea-nav"; n.setAttribute("aria-label", "Rubriques"); h.before(n); }
-    const k = classe(), racine = ["aujourdhui", "jouer", "cours", "ecouter", "labo"].includes(v) || /^labo-(?!code)/.test(v) || /^cours-[3-6]e$/.test(v) || /^jeux-/.test(v), O = orchestre(k), L = O.filter(m => m.la), on = onglet(v), [e] = semaine(k);
+    const k = classe(), racine = ["aujourdhui", "revision", "jouer", "cours", "ecouter", "labo"].includes(v) || /^labo-(?!code)/.test(v) || /^cours-[3-6]e$/.test(v) || /^jeux-/.test(v), O = orchestre(k), L = O.filter(m => m.la), on = onglet(v), [e] = semaine(k);
     const parent = parentDe(v, on);
     if (document.body.dataset.ecran === "site") PAGES.habiller(v); PAGES.credits(); FIL.ranger(v); FIL.revenir(v);
     fa.hidden = racine && !/^jeux-/.test(v); fa.innerHTML = fa.hidden ? "" : `<ol>${FIL.html(v, on, parent)}</ol>`;

@@ -10,8 +10,8 @@ window.FIL = (() => {
   function passer(v) { if (SEANCE.test(v)) D_ICI = v; else if (!SUITE.test(v)) D_ICI = ""; mem("fil-seance", D_ICI); }
   const depuis = () => { const m = SEANCE.exec(D_ICI); return m && D.niveaux[m[1]] && m[1] === (maClasse() || defautNiv()) ? m : null; };
   const seq = (k, a) => D.niveaux[k].sequences[a - 1], titreSeance = m => seq(m[1], m[2]).seances[m[3] - 1];
-  const NOMS = { aujourdhui: "Semaine", cours: "Cours", ecouter: "Écouter", jouer: "Jouer", labo: "Labo", fiches: "Les fiches", themes: "Les parcours", fils: "Les passerelles", resonancias: "Resonancias", siecle: "Le siècle", escales: "Se perdre" };
-  const ICI = { orchestre: "Mon orchestre", chemin: "Mon chemin", parcours: "Défis et badges", siecle: "Le siècle en trois chemins", explore: "Explorer" };
+  const NOMS = { aujourdhui: "Semaine", cours: "Cours", ecouter: "Écouter", jouer: "Jouer", labo: "Labo", fiches: "Les fiches", themes: "Les parcours", fils: "Les passerelles", resonancias: "Resonancias", siecle: "Le siècle", escales: "Se perdre", revision: "Je révise" };
+  const ICI = { orchestre: "Mon orchestre", chemin: "Mon chemin", parcours: "Défis et badges", siecle: "Le siècle en trois chemins", explore: "Explorer", revision: "Je révise" };
   const texte = h => { const c = h.cloneNode(true); c.querySelectorAll("br").forEach(b => b.replaceWith(" ")); return c.textContent.replace(/\s+/g, " ").trim(); };
   function etapes(v, on, parent) {
     const h1 = document.querySelector("#app h1"), jeuIci = /^ludo-/.test(v) && D.ludo.jeux.find(x => x.id === v.slice(5)), ici = ICI[v] || (jeuIci ? jeuIci.titre : /^escale-/.test(v) && PORTES.E[v.slice(7)] ? PORTES.nb(PORTES.E[v.slice(7)].t) : h1 ? texte(h1) : ""), L = [[NOMS[on] || "Semaine", on]]; let m = SEANCE.exec(v);

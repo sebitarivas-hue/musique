@@ -1028,6 +1028,31 @@ window.PHOTOS = {
 "Une guitare de bal, Pie Town, 1940.",
 "Russell Lee, Farm Security Administration, Library of Congress, domaine public",
 "https://www.loc.gov/pictures/item/2017786972/"
+],
+"rentree-lully": [
+"Alceste de Lully devant Louis XIV, cour de marbre de Versailles, 1674.",
+"Jean Le Pautre, domaine public",
+"https://commons.wikimedia.org/wiki/File:Repr%C3%A9sentation_d%27Alceste_de_Lully-Quinault,_Versailles,_f%C3%AAte_de_1674,_Le_Pautre_-_Gallica.jpg"
+],
+"rentree-mahler": [
+"Mille musiciens pour la 8e symphonie de Mahler, Philadelphie, 1916.",
+"auteur inconnu, domaine public",
+"https://commons.wikimedia.org/wiki/File:Philadelphia_Orchestra_at_American_premiere_of_Mahler%27s_8th_Symphony_(1916).jpg"
+],
+"rentree-vivaldi": [
+"Un violoniste, sans doute Antonio Vivaldi, vers 1723.",
+"Unidentified painter, domaine public",
+"https://commons.wikimedia.org/wiki/File:Vivaldi.jpg"
+],
+"rentree-herc": [
+"DJ Kool Herc aux platines, dans le Bronx.",
+"Bigtimepeace, domaine public",
+"https://commons.wikimedia.org/wiki/File:Herc_on_the_Wheels_of_Steel.JPG"
+],
+"rentree-griots": [
+"Le Trio Da Kali, des griots du Mali.",
+"Secretaría de Cultura CDMX, CC BY-SA 2.0",
+"https://commons.wikimedia.org/wiki/File:Malian_Griotte.jpg"
 ]
 };
 window.PHOTOS_SITE = {
