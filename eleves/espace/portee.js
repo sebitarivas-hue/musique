@@ -42,5 +42,7 @@ window.PORTEE = (() => {
     }
     return { html: out, geo: { gau, w, par, H, sp, y0: P[0].Y + P[0].y0, bas: P[0].bas } };
   }
-  return { defs, graver, nom, pas };
+  /* une seule note, sans portée : l durée en croches, sp un interligne */
+  const signe = (l, sp) => { const k = sp / 250, c = 1.18 * sp, H = 4.6 * sp, y = H - sp * .6, d = g => `transform="scale(${k} ${-k})" d="${G[g]}"`; return `<svg width="${f1(c * 2.2)}" height="${f1(H)}" viewBox="0 0 ${f1(c * 2.2)} ${f1(H)}" aria-hidden="true"><g transform="translate(0 ${f1(y)})"><path ${d(l >= 4 ? "E0A3" : "E0A4")}/></g><path d="M${f1(c - 1.5)} ${f1(sp * .3)}h1.6V${f1(y - sp * .1)}h-1.6z"/>${l < 2 ? `<g transform="translate(${f1(c - 1.5)} ${f1(sp * .3)})"><path ${d("E240")}/></g>` : ""}</svg>`; };
+  return { defs, graver, signe, nom, pas };
 })();
