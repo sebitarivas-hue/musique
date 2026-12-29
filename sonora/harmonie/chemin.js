@@ -1,7 +1,7 @@
 // Le chemin de l'harmonie, premier onglet : on avance étape par étape, sans verrou. Le contenu est dans etapes.js.
-import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=66fbf6f974";
-import { partitionSVG } from "./partition.js?v=66fbf6f974";
-import { gamme, TONIQUES } from "./theorie.js?v=66fbf6f974";
+import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=127af308bb";
+import { partitionSVG } from "./partition.js?v=127af308bb";
+import { gamme, TONIQUES } from "./theorie.js?v=127af308bb";
 
 const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#FF5638", "#11110F"], ["#FFC400", "#11110F"]];
 const NOIRES = [1, 3, 6, 8, 10], BLANCS = { 0: "do", 2: "ré", 4: "mi", 5: "fa", 7: "sol", 9: "la", 11: "si" };
@@ -67,17 +67,41 @@ export function monterChemin({ esc: echappe, etat, jouerPiano, jouerFichier, ess
     z.fermer = fermer; b.onclick = () => f ? fermer() : charger(0);
     M.forEach(m => m.onclick = () => { if (!f) charger(+m.dataset.vers); else { stop(); ordre("seekTo", [+m.dataset.vers, true]); ordre("playVideo"); } });
   }
-  // l'escalier des modes : six modes sur la même maison, une seule note bouge d'une marche à l'autre
-  const RE = TONIQUES.find(t => t.nom === "ré"), sur = id => gamme(RE, id);
-  const echelle = x => `<section class="ch-bloc ch-echelle"><h2>${esc(x.titre)}</h2><div><p>${esc(x.texte)}</p><div class="ch-marches" role="group" aria-label="Les six modes">${x.modes.map(([id, n], i) => `<button type="button" data-mode="${id}" aria-pressed="false" style="--i:${i}">${esc(n)}</button>`).join("")}</div><div class="ch-notes" aria-hidden="true"></div><p class="ch-dit" id="ch-ech" role="status" aria-live="polite"></p><div class="ch-choix"><button type="button" data-joue="phrase">Écouter la phrase</button><button type="button" data-joue="gamme">Écouter l'échelle</button><button type="button" data-joue="voisin">La note qui a bougé</button></div></div></section>`;
+  /* Un air, six couleurs (29/12/2026, Sébastien sur l'escalier de notes : « on comprend rien »). L'air que tout le monde connaît, une seule note de la gamme change à la fois.
+     Les syllabes sont posées à la hauteur où on les chante ; en rouge, celles qui viennent de bouger. Air de Mildred et Patty Hill, 1893, dans le domaine public. */
+  const RE = TONIQUES.find(t => t.nom === "ré"), sur = id => gamme(RE, id), ORD = ["première", "deuxième", "troisième", "quatrième", "cinquième", "sixième", "septième"];
+  const AIR = [["Joy-eux-an-ni-ver-saire", [-3, -3, -2, -3, 0, -1], [.75, .25, 1, 1, 1, 2]], ["Joy-eux-an-ni-ver-saire", [-3, -3, -2, -3, 1, 0], [.75, .25, 1, 1, 1, 2]], ["Joy-eux-an-ni-ver-sai-re", [-3, -3, 4, 2, 0, -1, -2], [.75, .25, 1, 1, 1, 1, 1.5]], ["Joy-eux-an-ni-ver-saire", [3, 3, 2, 0, 1, 0], [.75, .25, 1, 1, 1, 3]]];
+  const NOIRE = .52, degre = i => ((i % 7) + 7) % 7, haut = (N, i) => N[degre(i)] + 12 * Math.floor(i / 7);
+  const echelle = x => `<section class="ch-bloc ch-echelle"><h2>${esc(x.titre)}</h2><div><p>${esc(x.texte)}</p><div class="ch-marches" role="group" aria-label="Les six couleurs, de la plus claire à la plus sombre">${x.modes.map(([id, n, d]) => `<button type="button" data-mode="${id}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join("")}</div>
+      <div class="ch-air" aria-hidden="true">${AIR.map(([m, D], l) => `<p>${m.split("-").map((y, j) => `<span data-d="${degre(D[j])}" data-l="${l}"><b>${y}</b><em></em></span>`).join("")}</p>`).join("")}</div>
+      <p class="ch-dit" id="ch-ech" role="status" aria-live="polite"></p><div class="ch-choix"><button type="button" data-joue="air">Écouter l'air</button><button type="button" data-joue="compare"></button><button type="button" data-joue="gamme">Écouter la gamme</button></div><p class="ch-noms" aria-label="Les sept notes de la gamme"></p><p class="ch-leg">Air de Mildred et Patty Hill, 1893. Clarinette et guitare.</p></div></section>`;
   function brancherEchelle(e) {
-    const z = zone.querySelector(".ch-echelle"), L = e.echelle.modes; let i = 1;
-    const joue = quoi => { const N = sur(L[i][0]).map(n => n.midi), bas = N[0] - 12; if (quoi === "voisin") { const V = sur(L[i ? i - 1 : 1][0]).map(n => n.midi), k = N.findIndex((n, j) => n !== V[j]); essai.jouer([{ t: 0, duree: 4.4, notes: [bas, bas + 7] }, { t: 0.4, duree: 1.7, notes: [V[k]] }, { t: 2.3, duree: 1.9, notes: [N[k]] }]); return; }
-      const m = e.manip.find(m => m[0] === (quoi === "phrase" ? L[i][1] : "")); essai.jouer(m ? m[1] : [{ t: 0, duree: 3.4, notes: [bas] }, ...[...N, N[0] + 12].map((n, j) => ({ t: j * .38, duree: .37, notes: [n] }))]); };
-    const peindre = () => { const N = sur(L[i][0]), V = sur(L[i ? i - 1 : 1][0]), k = N.findIndex((n, j) => n.midi !== V[j].midi); z.querySelectorAll("[data-mode]").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-      z.querySelector(".ch-notes").innerHTML = N.map((n, j) => { const [a, ...q] = n.nom.split(/(?=♯|♭)| /); return `<span class="${j === k ? "bouge" : ""}${j ? "" : " maison"}" style="--h:${n.midi - N[0].midi}"><small>${j + 1}</small><b>${esc(a)}</b><em>${esc(q.join(" "))}</em></span>`; }).join("");
-      z.querySelector("#ch-ech").textContent = L[i][2]; z.querySelector('[data-joue="voisin"]').textContent = i ? `Avant : ${V[k].nom}, maintenant : ${N[k].nom}` : `${N[k].nom}, puis ${V[k].nom} en majeur`; };
-    z.querySelectorAll("[data-mode]").forEach((b, j) => b.onclick = () => { i = j; peindre(); joue("phrase"); }); z.querySelectorAll("[data-joue]").forEach(b => b.onclick = () => joue(b.dataset.joue)); peindre();
+    const z = zone.querySelector(".ch-echelle"), L = e.echelle.modes, SY = [...z.querySelectorAll(".ch-air span")]; let i = 1, img = 0;
+    const midi = k => sur(L[k][0]).map(n => n.midi), voisin = () => i < 1 ? 1 : i - 1, change = () => { if (i === 1) return -1; const V = midi(voisin()); return midi(i).findIndex((n, j) => n !== V[j]); };
+    /* une ligne de l'air, à partir du temps t ; chaque note garde le numéro de sa syllabe */
+    const ligne = (N, l, t) => { const [, D, R] = AIR[l], a = AIR.slice(0, l).reduce((s, x) => s + x[1].length, 0); return D.map((d, j) => { const o = { t, duree: R[j] * NOIRE * .97, notes: [haut(N, d)], s: a + j }; t += R[j] * NOIRE; return o; }); }, fin = E => E[E.length - 1].t + E[E.length - 1].duree;
+    const valse = (de, a) => { const o = []; for (let t = de, k = 0; t < a - .1; t += NOIRE, k++) o.push({ t, duree: k % 3 ? NOIRE * 1.6 : NOIRE * 2.8, notes: k % 3 === 0 ? [38] : k % 3 === 1 ? [57, 62] : [57], vitesse: k % 3 ? .5 : .75 }); return o; };   // ré et la, toujours : l'accompagnement ne dit jamais la couleur à la place de l'air
+    async function joue(quoi) {
+      const N = midi(i), V = midi(voisin()); let M = [], F = [], qui = null;
+      if (quoi === "gamme") { M = [...N, N[0] + 12].map((n, j) => ({ t: j * .45, duree: .43, notes: [n], s: -1 })); F = [{ t: 0, duree: 4, notes: [50, 57], vitesse: .6 }]; }
+      else if (quoi === "compare") { const c = change(), l = AIR.findIndex(x => x[1].some(d => degre(d) === c)), a = ligne(V, l, 0), b = ligne(N, l, fin(a) + .7); M = [...a, ...b]; F = [...valse(NOIRE, fin(a)), ...valse(b[0].t + NOIRE, fin(b))]; qui = b[0].t; }
+      else { let t = 0; AIR.forEach((x, l) => { const g = ligne(N, l, t); M.push(...g); t += x[2].reduce((s, d) => s + d, 0) * NOIRE; }); F = valse(NOIRE, fin(M)); }
+      const r = await essai.air(M, F); cancelAnimationFrame(img); if (!r) return; const b = z.querySelector('[data-joue="compare"]');
+      const pas = () => { const t = etat.ctx.currentTime - r.t0, on = etat.lecture && etat.source === r.source && z.isConnected, x = on ? M.find(n => t >= n.t && t < n.t + n.duree) : null; if (qui !== null) hauteurs(on && t < qui - .3 ? voisin() : i, on ? t < qui - .3 ? "Avant" : "Après" : ""); SY.forEach((y, j) => y.classList.toggle("chante", !!x && x.s === j)); if (on) img = requestAnimationFrame(pas); };
+      pas();
+    }
+    let montre = -1; const mot = z.querySelector(".ch-air");
+    function hauteurs(k, m = "") {   // chaque syllabe monte ou descend jusqu'à sa note
+      if (mot.dataset.mot !== m) mot.dataset.mot = m; if (montre === k + m) return; montre = k + m; const N = midi(k), G = sur(L[k][0]), c = change(); let n = 0;
+      AIR.forEach(x => x[1].forEach(d => { const y = SY[n++], g = degre(d); y.style.setProperty("--h", haut(N, d) - 57); y.classList.toggle("bouge", g === c); y.lastChild.textContent = g === c ? G[g].nom.replace(/ .*/, "") : ""; }));
+    }
+    function peindre() {
+      const c = change(), G = sur(L[i][0]), V = sur(L[voisin()][0]); montre = -1; hauteurs(i); z.querySelectorAll("[data-mode]").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      z.querySelector(".ch-noms").innerHTML = G.map((n, j) => `<span class="${j === c ? "bouge" : ""}">${esc(n.nom)}</span>`).join("");
+      z.querySelector("#ch-ech").textContent = (c < 0 ? "" : `La ${ORD[c]} note ${i ? "descend" : "monte"} d'un demi-ton : ${V[c].nom} devient ${G[c].nom}. `) + L[i][3];
+      const b = z.querySelector('[data-joue="compare"]'); b.hidden = c < 0; b.textContent = `${L[voisin()][1]}, puis ${L[i][1]} : le passage qui change`;
+    }
+    z.querySelectorAll("[data-mode]").forEach((b, j) => b.onclick = () => { i = j; peindre(); joue("air"); }); z.querySelectorAll("[data-joue]").forEach(b => b.onclick = () => joue(b.dataset.joue)); peindre();
   }
   const versLien = ([h, t]) => { const [d, x] = h.split(/:(.+)/); return d === "eleves" ? `<a href="${racine()}index.html#${x}">${esc(t)}</a>` : d === "atlas" ? `<a href="../../atlas/index.html#e/${x}">${esc(t)}</a>` : `<a href="${h}" target="_blank" rel="noopener">${esc(t)}</a>`; };
   const station = (s, i) => `<section class="ch-station"><header>${photo(s.photo, "ch-photo")}<div><p>${esc(s.date)}</p><h2>${esc(s.nom)}</h2><strong>${esc(s.idee)}</strong></div></header><div class="ch-station-c">${s.son ? ecoute(s.son) : ""}${s.video ? video(s.video) : ""}${s.son2 ? ecoute(s.son2) : ""}<div class="ch-texte">${s.texte.map(x => `<p>${esc(x)}</p>`).join("")}<p class="ch-vers-atlas"><a href="../../atlas/index.html#e/${s.atlas[0]}">Dans l'Atlas : ${esc(s.atlas[1])}</a>${[...(s.lien ? [s.lien] : []), ...(s.liens || [])].map(versLien).join("")}</p></div></div></section>`;

@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=66fbf6f974";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=66fbf6f974";
-import { BANQUE, preparer } from "./echantillons.js?v=66fbf6f974";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=66fbf6f974";
-import { chargerKit } from "./batterie.js?v=66fbf6f974";
-import { heros, etatBouton } from "../studio/heros.js?v=66fbf6f974";
-import { encoderWAV } from "../studio/wav.js?v=66fbf6f974";
-import { dessinerOscillo } from "../studio/visuels.js?v=66fbf6f974";
-import * as P from "../pistes/projet.js?v=66fbf6f974";
-import { Stockage } from "../pistes/stockage.js?v=66fbf6f974";
-import * as A from "./accords.js?v=66fbf6f974";
-import * as V from "./voicings.js?v=66fbf6f974";
-import * as G from "./grille.js?v=66fbf6f974";
-import { partitionSVG } from "./partition.js?v=66fbf6f974";
-import { monterNotions } from "../pistes/notions.js?v=66fbf6f974";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=66fbf6f974";
-import { monterChemin } from "./chemin.js?v=66fbf6f974";
+import * as H from "./theorie.js?v=127af308bb";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=127af308bb";
+import { BANQUE, preparer } from "./echantillons.js?v=127af308bb";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=127af308bb";
+import { chargerKit } from "./batterie.js?v=127af308bb";
+import { heros, etatBouton } from "../studio/heros.js?v=127af308bb";
+import { encoderWAV } from "../studio/wav.js?v=127af308bb";
+import { dessinerOscillo } from "../studio/visuels.js?v=127af308bb";
+import * as P from "../pistes/projet.js?v=127af308bb";
+import { Stockage } from "../pistes/stockage.js?v=127af308bb";
+import * as A from "./accords.js?v=127af308bb";
+import * as V from "./voicings.js?v=127af308bb";
+import * as G from "./grille.js?v=127af308bb";
+import { partitionSVG } from "./partition.js?v=127af308bb";
+import { monterNotions } from "../pistes/notions.js?v=127af308bb";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=127af308bb";
+import { monterChemin } from "./chemin.js?v=127af308bb";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -341,9 +341,13 @@ async function jouerFichier(cle, bouton, depart = 0) {
 }
 function jouerPiano(ev, bouton = null) { etat.attente = null; jouerCanaux(rendreSuite(ev, { instrument: "piano" }), { evenements: ev, bouton }); return etat.finSon; }
 // « Essaie » : de vraies voix par défaut (demande de Sébastien, 28/12/2026), ou n'importe quel son du menu. On attend l'enregistrement : jamais un son de secours à la place d'un chœur.
+const AIR_NIV = [1.4, .6];
 let sonEssai = TOUS.includes(lire("essai", "voix")) ? lire("essai", "voix") : "voix";
 const essai = {
   options: () => optionsInstr(sonEssai), choisir: v => { sonEssai = v; garder("essai", v); },
+  /* une mélodie à la clarinette, un accompagnement à la guitare : deux vrais instruments, sans vibrato, pour que rien ne brouille la note qui change */
+  async air(chant, fond) { stop(); contexte(); const mien = etat.attente = {}; await chargerInstr("anche"); await chargerInstr("guitareFolk"); if (etat.attente !== mien) return null; etat.attente = null; const d = Math.max(...[...chant, ...fond].map(e => e.t + e.duree)) + 1.4, A = rendreSuite(chant, { instrument: "anche", duree: d }), B = rendreSuite(fond, { instrument: "guitareFolk", duree: d });
+    const C = A.map((x, k) => { const y = B[k] || B[0], o = new Float32Array(x.length); for (let i = 0; i < o.length; i++) o[i] = x[i] * AIR_NIV[0] + (y[i] || 0) * AIR_NIV[1]; return o; }); jouerCanaux(C, { evenements: [...chant, ...fond] }); return { t0: etat.finSon - C[0].length / SR, source: etat.source }; },
   async jouer(ev) { stop(); contexte(); const cle = sonEssai, mien = etat.attente = {}; await chargerInstr(cle); if (etat.attente !== mien) return; etat.attente = null; etat.sonEssai = cle; jouerCanaux(rendreSuite(ev, { instrument: cle }), { evenements: ev }); },
 };
 const CH = monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller: h => aller(h), zone: $("v-chemin") });

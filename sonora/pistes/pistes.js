@@ -1,39 +1,39 @@
 // SONORA Pistes : séquenceur audio. Les sons sont importés (glisser-déposer, sélecteur de fichiers), enregistrés au micro, ou rendus depuis la Library.
 // La lecture et l'export WAV construisent le même graphe Web Audio (construire) : ce que l'on entend est ce que l'on exporte.
-import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=66fbf6f974";
-import * as Ed from "./editions.js?v=66fbf6f974";
-import * as P from "./projet.js?v=66fbf6f974";
-import * as TR from "./transport.js?v=66fbf6f974";
-import { Stockage } from "./stockage.js?v=66fbf6f974";
-import { creerBouton } from "./bouton.js?v=66fbf6f974";
-import * as MI from "./midi.js?v=66fbf6f974";
-import * as N from "./notes.js?v=66fbf6f974";
-import { Rouleau } from "./rouleau.js?v=66fbf6f974";
-import { PanneauPartition } from "./partition/panneau.js?v=66fbf6f974";
-import { separer, NOMS_PARTIES } from "./separation.js?v=66fbf6f974";
-import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=66fbf6f974";
-import * as BM from "./batterie_midi.js?v=66fbf6f974";
-import { detecterTempo, etirerCanaux } from "./tempo.js?v=66fbf6f974";
-import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=66fbf6f974";
-import * as INS from "./instruments.js?v=66fbf6f974";
-import { lirePartition, depuisMusicXml } from "./musicxml.js?v=66fbf6f974";
-import * as OMR from "./omr.js?v=66fbf6f974";
-import { creerConsole } from "./console.js?v=66fbf6f974";
-import { creerVueBlocs } from "./blocs-ui.js?v=66fbf6f974";
-import { monterDepart } from "./depart.js?v=66fbf6f974";
-import { monterBureau } from "./bureau.js?v=66fbf6f974";
-import { creerMaster } from "./master.js?v=66fbf6f974";
-import { rendreSuiteEch } from "../harmonie/echantillons.js?v=66fbf6f974";
-import * as MO from "./moteurs.js?v=66fbf6f974";
-import { monterPanneaux } from "./panneaux.js?v=66fbf6f974";
-import { monterNotions } from "./notions.js?v=66fbf6f974";
-import { DEMOS } from "./demos.js?v=66fbf6f974";
-import * as B from "./bibliotheque.js?v=66fbf6f974";
-import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=66fbf6f974";
-import { encoderWAV } from "../studio/wav.js?v=66fbf6f974";
-import { ENTREES } from "../library/catalogue.js?v=66fbf6f974";
-import { compiler } from "../src/index.js?v=66fbf6f974";
-import { rendre } from "../src/rendu.js?v=66fbf6f974";
+import { COMMANDES, MENUS, commandePour, affichage } from "./commandes.js?v=127af308bb";
+import * as Ed from "./editions.js?v=127af308bb";
+import * as P from "./projet.js?v=127af308bb";
+import * as TR from "./transport.js?v=127af308bb";
+import { Stockage } from "./stockage.js?v=127af308bb";
+import { creerBouton } from "./bouton.js?v=127af308bb";
+import * as MI from "./midi.js?v=127af308bb";
+import * as N from "./notes.js?v=127af308bb";
+import { Rouleau } from "./rouleau.js?v=127af308bb";
+import { PanneauPartition } from "./partition/panneau.js?v=127af308bb";
+import { separer, NOMS_PARTIES } from "./separation.js?v=127af308bb";
+import { separerStems, creerMoteurORT, modelesEnCache, NOMS_STEMS, STEMS, TAILLE_MODELES_MO, DUREE_MAX as DUREE_MAX_STEMS } from "./stems.js?v=127af308bb";
+import * as BM from "./batterie_midi.js?v=127af308bb";
+import { detecterTempo, etirerCanaux } from "./tempo.js?v=127af308bb";
+import { Clavier, brancher as brancherMidi } from "../studio/midi.js?v=127af308bb";
+import * as INS from "./instruments.js?v=127af308bb";
+import { lirePartition, depuisMusicXml } from "./musicxml.js?v=127af308bb";
+import * as OMR from "./omr.js?v=127af308bb";
+import { creerConsole } from "./console.js?v=127af308bb";
+import { creerVueBlocs } from "./blocs-ui.js?v=127af308bb";
+import { monterDepart } from "./depart.js?v=127af308bb";
+import { monterBureau } from "./bureau.js?v=127af308bb";
+import { creerMaster } from "./master.js?v=127af308bb";
+import { rendreSuiteEch } from "../harmonie/echantillons.js?v=127af308bb";
+import * as MO from "./moteurs.js?v=127af308bb";
+import { monterPanneaux } from "./panneaux.js?v=127af308bb";
+import { monterNotions } from "./notions.js?v=127af308bb";
+import { DEMOS } from "./demos.js?v=127af308bb";
+import * as B from "./bibliotheque.js?v=127af308bb";
+import { optionsBanque, estBanque } from "../harmonie/menu_sons.js?v=127af308bb";
+import { encoderWAV } from "../studio/wav.js?v=127af308bb";
+import { ENTREES } from "../library/catalogue.js?v=127af308bb";
+import { compiler } from "../src/index.js?v=127af308bb";
+import { rendre } from "../src/rendu.js?v=127af308bb";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -76,7 +76,7 @@ function reponseSalle(ctx, duree) {
 let FAUST = null, NREV = 0;
 async function usineReverb() {
   if (!FAUST) FAUST = (async () => {
-    const fw = await import("./faust/faustwasm.js?v=66fbf6f974"), base = new URL("./faust/reverb/", import.meta.url);
+    const fw = await import("./faust/faustwasm.js?v=127af308bb"), base = new URL("./faust/reverb/", import.meta.url);
     const json = await (await fetch(new URL("dsp-meta.json", base))).text(), module = await WebAssembly.compile(await (await fetch(new URL("dsp-module.wasm", base))).arrayBuffer());
     const adresses = {}; (function w(l) { for (const i of l) i.items ? w(i.items) : (adresses[i.shortname || i.label] = i.address); })(JSON.parse(json).ui);
     return { fw, fac: { module, json, soundfiles: {} }, adresses };

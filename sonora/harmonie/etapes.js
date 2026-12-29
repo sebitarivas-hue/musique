@@ -1,6 +1,6 @@
 // Le chemin de l'harmonie : douze étapes, de deux notes à la musique d'aujourd'hui. Données seulement (textes, sons, questions) : testé dans Node.
 // Chaque étape : une idée, un enregistrement réel, un essai au clavier, une histoire datée, trois questions d'oreille, des liens.
-import * as H from "./theorie.js?v=66fbf6f974";
+import * as H from "./theorie.js?v=127af308bb";
 
 // ---- petites phrases musicales : { t, duree, notes } en secondes
 const suite = (notes, d = 0.42) => notes.map((n, i) => ({ t: i * d, duree: d * 0.96, notes: [].concat(n) }));
@@ -158,8 +158,8 @@ export const ETAPES = [
     idee: "Pendant près de trois siècles, la musique savante d'Europe a presque tout écrit en majeur et en mineur. Puis d'autres échelles sont revenues, et elles sont partout aujourd'hui.",
     ecoute: [],
     guide: "Un mode se reconnaît à une seule note. Apprends d'abord à l'entendre bouger, puis va la chercher dans de vraies musiques.",
-    echelle: { titre: "Une note descend", texte: "Six modes sur la même note maison, ré, du plus clair au plus sombre. À chaque marche, une seule note descend d'un demi-ton. Écoute deux voisins, et chante la note qui a bougé.",
-      modes: [["lydien", "Lydien", "Le plus clair. La quatrième note est haute : la musique flotte."], ["ionien", "Majeur", "La quatrième descend. C'est la gamme que tu connais le mieux, et sa septième tire vers la maison."], ["mixolydien", "Mixolydien", "La septième descend : elle ne tire plus. Le rock et la cornemuse aiment ce mode."], ["dorien", "Dorien", "La tierce descend : on passe en mineur. Mais la sixième reste haute et garde de la lumière."], ["eolien", "Mineur naturel", "La sixième descend à son tour. Le ciel se couvre."], ["phrygien", "Phrygien", "La deuxième descend, tout contre la maison. C'est la couleur du flamenco."]] },
+    echelle: { titre: "Un air, six couleurs", texte: "Tu connais cet air par cœur. Le rythme et les paroles ne bougent pas. On change seulement une note de la gamme à la fois, et toute la couleur change. Pars de Majeur, puis va vers Phrygien : la musique s'assombrit. Lydien, de l'autre côté, est encore plus clair que Majeur.",
+      modes: [["lydien", "Lydien", "la 4e note monte", "L'air flotte, il n'est plus tout à fait posé. C'est la couleur de Beethoven et de Chopin, plus bas."], ["ionien", "Majeur", "l'air que tu connais", "C'est le point de départ. Chante-le une fois en entier, puis choisis une autre couleur."], ["mixolydien", "Mixolydien", "la 7e note descend", "Elle n'appelle plus la fin. Le rock et la cornemuse aiment cette couleur."], ["dorien", "Dorien", "la 3e descend aussi", "Avec la tierce, on passe en mineur. Mais la sixième note reste haute et garde de la lumière."], ["eolien", "Mineur naturel", "la 6e descend aussi", "Le ciel se couvre pour de bon."], ["phrygien", "Phrygien", "la 2e descend aussi", "Elle vient se coller à la note maison. On pense au flamenco."]] },
     stations: [
       { nom: "Beethoven, Chopin", date: "1825, 1830", photo: "photos/beethoven", idee: "Lydien : la quatrième note monte", atlas: ["beethoven", "Beethoven"], liens: [["atlas:chopin", "Dans l'Atlas : Chopin"]],
         son: ["mode-fa", "Quatuor n° 15, opus 132, troisième mouvement : le chant d'un convalescent", "Quatuor Pascal, disque de 1953", [[0, "Les voix entrent", "Une par une, chacune reprend l'idée de l'autre. Rien ne presse."], [13, "Le choral", "Des notes longues, ensemble, comme un cantique. On est en fa, et pourtant tu n'entendras pas un seul si bémol. Le si reste haut."]]],
