@@ -1,12 +1,12 @@
 // Le son du jeu d'harmonie : les accords sont joués par des instruments écrits en SONORA, rendus hors ligne (timing exact, boucle sans couture).
 // Sans DOM : testé dans Node (on vérifie les hauteurs entendues par analyse du spectre).
-import { compiler } from "../src/index.js?v=579f530343";
-import { rendre } from "../src/rendu.js?v=579f530343";
-import { BANQUE, rendreSuiteEch } from "./echantillons.js?v=579f530343";
-import { INSTRUMENTS_ECH, FAMILLES_ECH } from "./instruments_banque.js?v=579f530343";
-import { octaves } from "./menu_sons.js?v=579f530343";
-import { SONS_SYNTHESE } from "./sons_synthese.js?v=579f530343";
-import { SONS_PERCUSSION } from "./sons_percussion.js?v=579f530343";
+import { compiler } from "../src/index.js?v=66fbf6f974";
+import { rendre } from "../src/rendu.js?v=66fbf6f974";
+import { BANQUE, rendreSuiteEch } from "./echantillons.js?v=66fbf6f974";
+import { INSTRUMENTS_ECH, FAMILLES_ECH } from "./instruments_banque.js?v=66fbf6f974";
+import { octaves } from "./menu_sons.js?v=66fbf6f974";
+import { SONS_SYNTHESE } from "./sons_synthese.js?v=66fbf6f974";
+import { SONS_PERCUSSION } from "./sons_percussion.js?v=66fbf6f974";
 
 export const INSTRUMENTS = {
   piano: { nom: "Piano doux", code: `instrument PianoDoux {

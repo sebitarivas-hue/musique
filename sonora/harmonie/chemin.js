@@ -1,6 +1,7 @@
 // Le chemin de l'harmonie, premier onglet : on avance étape par étape, sans verrou. Le contenu est dans etapes.js.
-import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=579f530343";
-import { partitionSVG } from "./partition.js?v=579f530343";
+import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=66fbf6f974";
+import { partitionSVG } from "./partition.js?v=66fbf6f974";
+import { gamme, TONIQUES } from "./theorie.js?v=66fbf6f974";
 
 const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#FF5638", "#11110F"], ["#FFC400", "#11110F"]];
 const NOIRES = [1, 3, 6, 8, 10], BLANCS = { 0: "do", 2: "ré", 4: "mi", 5: "fa", 7: "sol", 9: "la", 11: "si" };
@@ -8,9 +9,10 @@ const racine = () => document.documentElement.dataset.racine || "../../eleves/";
 const credit = f => { const [a, b] = f.split("/"); return ((a === "photos" ? window.PHOTOS : window.IMAGES_JEUX) || {})[b]; };
 const photo = (f, cl) => `<i class="${cl}" data-p="${f}" aria-hidden="true"${document.documentElement.dataset.racine ? ` style="background-image:url('${racine()}espace/${f}.jpg')"` : ""}></i>`;   // sans le site construit (source seule), pas de photos
 
-export function monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller, zone }) {
+export function monterChemin({ esc: echappe, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller, zone }) {
   let cours = null, quiz = null;   // étape ouverte, partie de trois questions
   const faites = () => lire("chemin", {}) || {};
+  const esc = s => echappe(s).replace(/« /g, "«\u00a0").replace(/ ([»:;?!])/g, "\u00a0$1");   // jamais un signe seul en début de ligne
   const legende = f => { const c = credit(f); return c ? `<p class="ch-leg">${esc(c[0])} <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a></p>` : ""; };
   const suivanteAFaire = () => { const d = faites(); return ETAPES.find(e => !d[e.id]) || null; };
 
@@ -54,7 +56,31 @@ export function monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop,
       M.forEach((m, i) => { if (i === ici) m.setAttribute("aria-current", "true"); else m.removeAttribute("aria-current"); }); if (barre) barre.style.width = joue ? Math.min(100, 100 * s / r.duree) + "%" : "0"; if (joue) boucleSuivi = requestAnimationFrame(pas); };
     pas();
   }
-  const station = (s, i) => `<section class="ch-station"><header>${photo(s.photo, "ch-photo")}<div><p>${esc(s.date)}</p><h2>${esc(s.nom)}</h2><strong>${esc(s.idee)}</strong></div></header><div class="ch-station-c">${ecoute(s.son)}${s.son2 ? ecoute(s.son2) : ""}<div class="ch-texte">${s.texte.map(x => `<p>${esc(x)}</p>`).join("")}<p class="ch-vers-atlas"><a href="../../atlas/index.html#e/${s.atlas[0]}">Dans l'Atlas : ${esc(s.atlas[1])}</a>${s.lien ? `<a href="${s.lien[0]}" target="_blank" rel="noopener">${esc(s.lien[1])}</a>` : ""}</p></div></div></section>`;
+  // un disque protégé : le lecteur officiel, chargé seulement au clic. Les moments minutés mènent au bon endroit ; sinon, trois choses à chercher.
+  const video = v => `<div class="ch-video" data-yt="${v.yt}"><div class="ch-son"><button type="button" class="ch-gros" data-ouvre>Ouvrir le lecteur</button><p><b>${esc(v.titre)}</b><span>${esc(v.qui)}</span></p></div><div class="ch-cadre" hidden></div><p class="ch-src">Le disque est protégé : il se joue dans le lecteur de l'éditeur, sur YouTube. ${v.rel ? esc(v.rel) + " " : ""}<a href="https://www.youtube.com/watch?v=${v.yt}" target="_blank" rel="noopener">Ouvrir dans YouTube</a></p>${v.moments ? `<ol class="ch-moments">${v.moments.map(([s, n, d]) => `<li><button type="button" data-vers="${s}" aria-label="Aller à ${mmss(s)} : ${esc(n)}"><small>${mmss(s)}</small><b>${esc(n)}</b><span>${esc(d)}</span></button></li>`).join("")}</ol>` : `<ol class="ch-chercher">${v.ecoute.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`}</div>`;
+  function brancherVideo(z) {
+    const cadre = z.querySelector(".ch-cadre"), b = z.querySelector("[data-ouvre]"), M = [...z.querySelectorAll("[data-vers]")]; let f = null, h = 0;
+    const ordre = (o, a) => f && f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: "command", func: o, args: a || [] }), "*");
+    const message = ev => { if (!f || ev.source !== f.contentWindow) return; let d; try { d = JSON.parse(ev.data); } catch (_) { return; } if (d.info && typeof d.info.currentTime === "number") { let ici = -1; M.forEach((m, i) => { if (d.info.currentTime >= +m.dataset.vers - .3) ici = i; }); M.forEach((m, i) => { if (i === ici) m.setAttribute("aria-current", "true"); else m.removeAttribute("aria-current"); }); } };
+    const fermer = () => { clearInterval(h); removeEventListener("message", message); cadre.innerHTML = ""; cadre.hidden = true; f = null; b.textContent = "Ouvrir le lecteur"; M.forEach(m => m.removeAttribute("aria-current")); };
+    const charger = t => { stop(); zone.querySelectorAll(".ch-video").forEach(x => x !== z && x.fermer && x.fermer()); f = document.createElement("iframe"); f.title = "Lecteur YouTube"; f.allow = "autoplay; fullscreen; encrypted-media"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; f.src = `https://www.youtube-nocookie.com/embed/${z.dataset.yt}?enablejsapi=1&rel=0&playsinline=1&autoplay=1&start=${t}&origin=${encodeURIComponent(location.origin)}`; cadre.innerHTML = ""; cadre.append(f); cadre.hidden = false; b.textContent = "Fermer le lecteur"; addEventListener("message", message); clearInterval(h); h = setInterval(() => { if (!document.body.contains(z)) return fermer(); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); }, 400); };
+    z.fermer = fermer; b.onclick = () => f ? fermer() : charger(0);
+    M.forEach(m => m.onclick = () => { if (!f) charger(+m.dataset.vers); else { stop(); ordre("seekTo", [+m.dataset.vers, true]); ordre("playVideo"); } });
+  }
+  // l'escalier des modes : six modes sur la même maison, une seule note bouge d'une marche à l'autre
+  const RE = TONIQUES.find(t => t.nom === "ré"), sur = id => gamme(RE, id);
+  const echelle = x => `<section class="ch-bloc ch-echelle"><h2>${esc(x.titre)}</h2><div><p>${esc(x.texte)}</p><div class="ch-marches" role="group" aria-label="Les six modes">${x.modes.map(([id, n], i) => `<button type="button" data-mode="${id}" aria-pressed="false" style="--i:${i}">${esc(n)}</button>`).join("")}</div><div class="ch-notes" aria-hidden="true"></div><p class="ch-dit" id="ch-ech" role="status" aria-live="polite"></p><div class="ch-choix"><button type="button" data-joue="phrase">Écouter la phrase</button><button type="button" data-joue="gamme">Écouter l'échelle</button><button type="button" data-joue="voisin">La note qui a bougé</button></div></div></section>`;
+  function brancherEchelle(e) {
+    const z = zone.querySelector(".ch-echelle"), L = e.echelle.modes; let i = 1;
+    const joue = quoi => { const N = sur(L[i][0]).map(n => n.midi), bas = N[0] - 12; if (quoi === "voisin") { const V = sur(L[i ? i - 1 : 1][0]).map(n => n.midi), k = N.findIndex((n, j) => n !== V[j]); essai.jouer([{ t: 0, duree: 4.4, notes: [bas, bas + 7] }, { t: 0.4, duree: 1.7, notes: [V[k]] }, { t: 2.3, duree: 1.9, notes: [N[k]] }]); return; }
+      const m = e.manip.find(m => m[0] === (quoi === "phrase" ? L[i][1] : "")); essai.jouer(m ? m[1] : [{ t: 0, duree: 3.4, notes: [bas] }, ...[...N, N[0] + 12].map((n, j) => ({ t: j * .38, duree: .37, notes: [n] }))]); };
+    const peindre = () => { const N = sur(L[i][0]), V = sur(L[i ? i - 1 : 1][0]), k = N.findIndex((n, j) => n.midi !== V[j].midi); z.querySelectorAll("[data-mode]").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+      z.querySelector(".ch-notes").innerHTML = N.map((n, j) => { const [a, ...q] = n.nom.split(/(?=♯|♭)| /); return `<span class="${j === k ? "bouge" : ""}${j ? "" : " maison"}" style="--h:${n.midi - N[0].midi}"><small>${j + 1}</small><b>${esc(a)}</b><em>${esc(q.join(" "))}</em></span>`; }).join("");
+      z.querySelector("#ch-ech").textContent = L[i][2]; z.querySelector('[data-joue="voisin"]').textContent = i ? `Avant : ${V[k].nom}, maintenant : ${N[k].nom}` : `${N[k].nom}, puis ${V[k].nom} en majeur`; };
+    z.querySelectorAll("[data-mode]").forEach((b, j) => b.onclick = () => { i = j; peindre(); joue("phrase"); }); z.querySelectorAll("[data-joue]").forEach(b => b.onclick = () => joue(b.dataset.joue)); peindre();
+  }
+  const versLien = ([h, t]) => { const [d, x] = h.split(/:(.+)/); return d === "eleves" ? `<a href="${racine()}index.html#${x}">${esc(t)}</a>` : d === "atlas" ? `<a href="../../atlas/index.html#e/${x}">${esc(t)}</a>` : `<a href="${h}" target="_blank" rel="noopener">${esc(t)}</a>`; };
+  const station = (s, i) => `<section class="ch-station"><header>${photo(s.photo, "ch-photo")}<div><p>${esc(s.date)}</p><h2>${esc(s.nom)}</h2><strong>${esc(s.idee)}</strong></div></header><div class="ch-station-c">${s.son ? ecoute(s.son) : ""}${s.video ? video(s.video) : ""}${s.son2 ? ecoute(s.son2) : ""}<div class="ch-texte">${s.texte.map(x => `<p>${esc(x)}</p>`).join("")}<p class="ch-vers-atlas"><a href="../../atlas/index.html#e/${s.atlas[0]}">Dans l'Atlas : ${esc(s.atlas[1])}</a>${[...(s.lien ? [s.lien] : []), ...(s.liens || [])].map(versLien).join("")}</p></div></div></section>`;
   function essais(e) {
     const b = (m, k) => `<button type="button" data-manip="${k}" aria-pressed="false">${esc(m[0])}</button>`; if (!e.groupes) return `<div class="ch-choix">${e.manip.map(b).join("")}</div>`;
     let k = 0; return `<div class="ch-groupes">${e.groupes.map(([n, c]) => `<div><h3>${esc(n)}</h3><div class="ch-choix">${e.manip.slice(k, k + c).map((m, i) => b(m, k + i)).join("")}</div>${(k += c, "")}</div>`).join("")}</div>`;
@@ -67,6 +93,7 @@ export function monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop,
     <article class="ch-etape" style="--c:${c[0]};--k:${c[1]}">
       <header>${photo(e.photo, "ch-photo")}<div class="ch-tete"><p>Étape ${i + 1} sur ${ETAPES.length}, ${esc(CHAPITRES[e.ch].titre)}</p><h1>${esc(e.titre)}</h1><p class="ch-idee">${esc(e.idee)}</p></div></header>${legende(e.photo)}
       ${e.ecoute.length ? `<section class="ch-bloc ch-ecoute"><h2>Écoute</h2><div><p class="ch-guide">${esc(e.guide)}</p>${e.ecoute.map(ecoute).join("")}</div></section>` : `<p class="ch-guide ch-consigne">${esc(e.guide)}</p>`}
+      ${e.echelle ? echelle(e.echelle) : ""}
       ${(e.stations || []).map(station).join("")}
       <section class="ch-bloc"><h2>Comprendre</h2><div>${e.comprendre.map(p => `<p>${esc(p)}</p>`).join("")}</div></section>
       ${e.mots ? `<section class="ch-bloc ch-mots"><h2>Les mots</h2><dl>${e.mots.map(([m, d]) => `<div><dt>${esc(m)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl></section>` : ""}
@@ -86,6 +113,7 @@ export function monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop,
     zone.querySelectorAll("[data-manip]").forEach(b => b.onclick = () => { const m = e.manip[+b.dataset.manip]; zone.querySelectorAll("[data-manip]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); zone.querySelector("#ch-dit").textContent = m[2]; portee(m); essai.jouer(m[1]); });
     zone.querySelector("#ch-qui").onchange = ev => { essai.choisir(ev.target.value); const b = zone.querySelector('[data-manip][aria-pressed="true"]'); if (b) essai.jouer(e.manip[+b.dataset.manip][1]); };
     zone.querySelector("#ch-quiz-go").onclick = () => { quiz = { n: 0, score: 0, vus: [], entendues: true }; question(); };
+    zone.querySelectorAll(".ch-video").forEach(brancherVideo); if (e.echelle) brancherEchelle(e);
     portee(e.manip[0]);
     garder("chemin-ou", e.id); history.replaceState(null, "", "#chemin?etape=" + e.id);
     zone.querySelectorAll(".ch-fil [aria-current]").forEach(x => x.scrollIntoView({ block: "nearest", inline: "center" }));

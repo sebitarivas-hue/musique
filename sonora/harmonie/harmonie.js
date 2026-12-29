@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=579f530343";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=579f530343";
-import { BANQUE, preparer } from "./echantillons.js?v=579f530343";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=579f530343";
-import { chargerKit } from "./batterie.js?v=579f530343";
-import { heros, etatBouton } from "../studio/heros.js?v=579f530343";
-import { encoderWAV } from "../studio/wav.js?v=579f530343";
-import { dessinerOscillo } from "../studio/visuels.js?v=579f530343";
-import * as P from "../pistes/projet.js?v=579f530343";
-import { Stockage } from "../pistes/stockage.js?v=579f530343";
-import * as A from "./accords.js?v=579f530343";
-import * as V from "./voicings.js?v=579f530343";
-import * as G from "./grille.js?v=579f530343";
-import { partitionSVG } from "./partition.js?v=579f530343";
-import { monterNotions } from "../pistes/notions.js?v=579f530343";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=579f530343";
-import { monterChemin } from "./chemin.js?v=579f530343";
+import * as H from "./theorie.js?v=66fbf6f974";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=66fbf6f974";
+import { BANQUE, preparer } from "./echantillons.js?v=66fbf6f974";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=66fbf6f974";
+import { chargerKit } from "./batterie.js?v=66fbf6f974";
+import { heros, etatBouton } from "../studio/heros.js?v=66fbf6f974";
+import { encoderWAV } from "../studio/wav.js?v=66fbf6f974";
+import { dessinerOscillo } from "../studio/visuels.js?v=66fbf6f974";
+import * as P from "../pistes/projet.js?v=66fbf6f974";
+import { Stockage } from "../pistes/stockage.js?v=66fbf6f974";
+import * as A from "./accords.js?v=66fbf6f974";
+import * as V from "./voicings.js?v=66fbf6f974";
+import * as G from "./grille.js?v=66fbf6f974";
+import { partitionSVG } from "./partition.js?v=66fbf6f974";
+import { monterNotions } from "../pistes/notions.js?v=66fbf6f974";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=66fbf6f974";
+import { monterChemin } from "./chemin.js?v=66fbf6f974";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -328,7 +328,7 @@ document.addEventListener("keydown", e => { if (etat.vue !== "composer" || !(e.c
 // Le chemin (premier onglet) joue toujours au piano, quel que soit l'instrument choisi ailleurs ; les enregistrements viennent de la sonothèque du cours.
 const tamponsSons = {};
 // Les extraits sous licence « sans modification » ne sont jamais retouchés : leur volume et leur fondu de fin se règlent ici, à la lecture (valeurs : outils/enregistrements.json, « niveau »).
-const NIVEAUX = { "basse-obstinee": 1.202, "autre-planete": 1.778, webern: 1.012 };
+const NIVEAUX = { "basse-obstinee": 1.202, "autre-planete": 1.778, webern: 1.012, pan: 1.738 };
 async function jouerFichier(cle, bouton, depart = 0) {
   stop(); contexte(); const libelle = bouton.dataset.libelle; bouton.textContent = "Un instant…"; const mien = etat.attente = {};
   try {
