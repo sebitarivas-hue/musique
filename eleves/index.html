@@ -2729,14 +2729,15 @@ function coursEcrit(vues) {
     ${v.paroles ? parolesHtml(v.paroles) : ""}${v.grille ? grilleHtml(v.grille) : ""}${v.partition ? partitionHtml(v.partition) : ""}${sonsHtml(v.son)}${v.img ? galerieHtml(v.img) : ""}${v.web ? liensHtml(v.web) : ""}${v.yt ? `<div class="listens">${v.yt.map(([lib, q]) => ecoute(lib, q)).join("")}</div>` : ""}</div>`).join("");
 }
 // Les feuilles à coller dans le cahier (PDF, outils/feuilles_6e.py) : une feuille A4 par notion, avec ses schémas, son « Je retiens » et un quiz.
-const FEUILLES = { "6e": { 1: [["Feuille_6e_01_parametres_du_son.pdf", "Feuille à coller : les 4 paramètres du son"], ["Feuille_6e_02_instruments_et_familles.pdf", "Feuille à coller : des instruments et leurs familles"]], 5: [["Feuille_6e_02_instruments_et_familles.pdf", "Feuille à coller : des instruments et leurs familles"]] } };
+const FEUILLES = { "6e": { 1: [["Feuille_6e_01_parametres_du_son.pdf", "Feuille à coller : les 4 paramètres du son"], ["Feuille_6e_02_instruments_et_familles.pdf", "Feuille à coller : des instruments et leurs familles"]], 5: [["Feuille_6e_02_instruments_et_familles.pdf", "Feuille à coller : des instruments et leurs familles"], ["Page_6e_orchestre.pdf", "Page à coller : l'orchestre symphonique"]], 3: [["Page_6e_neume_portee.pdf", "Page à coller : du neume à la portée"]] },
+  "5e": { 1: [["Page_5e_gregorien_organum.pdf", "Page à coller : du chant grégorien à l'organum"]], 2: [["Page_5e_troubadours.pdf", "Page à coller : troubadours et trouvères"]], 3: [["Page_5e_canon.pdf", "Page à coller : canon et imitation"]] } };
 function feuillesAColler(k, seq) {
   const l = (FEUILLES[k] && FEUILLES[k][seq]) || []; if (!l.length) return "";
   const nb = f => f.replace(".pdf", "_nb.pdf");
-  return `<div class="dl">${l.map(([f, lib]) => pdf(f, lib) + pdf(nb(f), lib + " (noir et blanc)")).join("")}${D.eleves ? "" : pdf("Feuilles_6e_corrige.pdf", "Corrigé des feuilles à coller") + pdf("Feuilles_6e_corrige_nb.pdf", "Corrigé des feuilles à coller (noir et blanc)")}</div>`;
+  return `<div class="dl">${l.map(([f, lib]) => pdf(f, lib) + (/^Feuille_/.test(f) ? pdf(nb(f), lib + " (noir et blanc)") : "")).join("")}${D.eleves ? "" : (l.some(x => /^Feuille_/.test(x[0])) ? pdf("Feuilles_6e_corrige.pdf", "Corrigé des feuilles à coller") + pdf("Feuilles_6e_corrige_nb.pdf", "Corrigé des feuilles à coller (noir et blanc)") : "") + (l.some(x => /^Page_/.test(x[0])) ? pdf(`Pages_${k}_corrige.pdf`, "Corrigé des pages à coller") : "")}</div>`;
 }
 function ressources(k, fiches, seq) {
-  return `<section class="card"><h2 class="blk-t">Ressources</h2>${feuillesAColler(k, seq)}<div class="dl" style="margin-top:0">${D.eleves ? "" : pdf(`Cours_${k}_detaille.pdf`, `Le cours détaillé de ${k}`) + pdf(`Evaluations_${k}.pdf`, "Fiches d'évaluation")}${pdf(`Plan_${k}_eleves_parents.pdf`, "Plan de l'année")}</div>
+  return `<section class="card"><h2 class="blk-t">Ressources</h2>${feuillesAColler(k, seq)}<div class="dl" style="margin-top:8px">${D.eleves ? "" : pdf(`Cours_${k}_detaille.pdf`, `Le cours détaillé de ${k}`) + pdf(`Evaluations_${k}.pdf`, "Fiches d'évaluation")}${pdf(`Plan_${k}_eleves_parents.pdf`, "Plan de l'année")}</div>
     ${fiches.length ? `<div class="dl">${fiches.map(f => pdf(`fiche_${f}.pdf`, "Fiche " + D.fiches[f].titre)).join("")}</div>` : ""}
     <div class="chips" style="margin-top:10px">${fiches.map(f => `<a class="chip" href="#fiche-${f}">Lire : ${esc(D.fiches[f].titre)}</a>`).join("")}${seq ? `<a class="chip" href="#quiz-${k}-${seq}">Quiz d'entraînement</a>` : ""}<a class="chip" href="#pratiquer-${k}">Atelier sonore</a></div></section>`;
 }
