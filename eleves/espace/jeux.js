@@ -378,5 +378,20 @@ window.IMAGES_JEUX = {
 "Les tuyaux d'un orgue, à Sofia, en Bulgarie.",
 "Vassil Makarinov, CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Schuke-sofia-principal.JPG"
+],
+"oeuvres": [
+"Mélancolie III, gravure sur bois d'Edvard Munch, 1902.",
+"Edvard Munch, domaine public, Art Institute of Chicago",
+"https://www.artic.edu/artworks/111369"
+],
+"ensembles": [
+"Des trombones de big band, à New York, en 1947.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023868888/"
+],
+"choeur": [
+"La notation du Sacred Harp : la forme de la note, triangle, rond, carré ou losange, dit son nom.",
+"Jchthys, domaine public",
+"https://commons.wikimedia.org/wiki/File:Windham.PNG"
 ]
 };
