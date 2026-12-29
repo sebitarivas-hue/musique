@@ -9,7 +9,7 @@ window.BUREAU = (() => {
     if (on === "cours") return prof ? niv("cours").concat([["#lycee", "Lycée"], ["#programme", "Programme"], ["#fiches", "Fiches de notions"], ["#fils", "Les fils"], ["#projets", "Projets"], ["#vocabulaire", "Vocabulaire"]]) : (N ? [[`#cours-${k}`, "L'année"], ...N.sequences.map((s, i) => [`#cours-${k}-${i + 1}`, s.titre.split(",")[0]])] : []).concat([["#fiches", "Fiches"], [`#reviser-${k}`, "Réviser"]]);
     if (on === "ecouter") return car("ecouter");
     if (on === "jouer") return prof ? car("jouer") : [["#jouer", "Mes jeux"], ["#jeux-instruments", "Qui joue ?"], ["#jeux-oreille", "Tends l'oreille"], ["#jeux-monde", "Le tour du monde"], ["#jeux-son", "Fabrique un son"], ["#jeux-rythme", "Tape le rythme"], ["#orchestre", "Mon orchestre"], ["#parcours", "Ma progression"], ["#galaxie", "Ma galaxie"]];
-    if (on === "labo") return [["#labo-jouer", "Jouer"], ["#labo-dessiner", "Dessiner"], ["#labo-composer", "Composer"], ["#labo-fabriquer", "Fabriquer"], ["#labo-explorer", "Explorer"]];
+    if (on === "labo") return [["#labo-explorer", "Explorer"], ["#labo-jouer", "Jouer"], ["#labo-dessiner", "Dessiner"], ["#labo-composer", "Composer"], ["#labo-fabriquer", "Fabriquer"]];
     if (on === "eval") return niv("eval"); if (on === "projeter") return [];
     return prof ? [["#semaine", "Cette semaine"], ["#guide", "Le guide"], ["#tutos", "Les tutoriels"]] : [["#aujourdhui", "Cette semaine"], ["#explore", "Explorer"], ["#escales", "Se perdre"], ["#guide", "Le guide"]];
   }
