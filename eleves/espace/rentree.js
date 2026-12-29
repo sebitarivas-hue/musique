@@ -62,7 +62,8 @@ function creer() {
   const I = R.instruments, F = R.familles, photoI = i => ph("instruments/" + I[i][3]);
   const VUES = {
     familles: e => `<div class="rr-scene"><div class="rr-plan" id="rr-plan"></div>
-        <div class="rr-cote"><div class="rr-fam" role="group" aria-label="Les quatre familles">${Object.entries(F).map(([k, f]) => `<button type="button" data-f="${k}" aria-pressed="false"><b>${f[0]}</b><small>${insec(f[1])}</small></button>`).join("")}</div><p class="rr-dit" id="rr-dit" aria-live="polite">${insec(e.accueil)}</p><button type="button" class="rr-place" id="rr-place">Remplir le plan</button></div></div>
+        <div class="rr-cote"><div class="rr-fam" role="group" aria-label="Les quatre familles">${Object.entries(F).map(([k, f]) => `<button type="button" data-f="${k}" aria-pressed="false"><b>${f[0]}</b><small>${insec(f[1])}</small></button>`).join("")}</div><div class="rr-empile"><button type="button" id="rr-tutti" aria-pressed="false">Tout l'orchestre</button><button type="button" id="rr-silence" disabled>Silence</button></div><p class="rr-dit" id="rr-dit" aria-live="polite">${insec(e.accueil)}</p><button type="button" class="rr-place" id="rr-place">Remplir le plan</button></div></div>
+      <p class="df-source">${insec("Tu entends Tchaïkovski, Roméo et Juliette, la bataille : trente secondes en boucle, chaque musicien enregistré séparément. Vert vif : il joue. Vert sombre : il compte ses mesures. Colibrì Ensemble, The Spheres Dataset, CC BY-SA 4.0.")}</p>
       <section class="rr-regles"><h2>Pourquoi cette place ?</h2><ol>${e.regles.map(([a, b]) => `<li><b>${insec(a)}</b><span>${insec(b)}</span></li>`).join("")}</ol><p class="rr-p">${insec(e.nuance)}</p></section>
       <h2>Vingt instruments</h2><p class="rr-p">Touche une photo pour entendre l'instrument seul, joué par un musicien d'orchestre.</p>
       ${Object.entries(F).map(([k, f]) => `<section class="rr-groupe g-${k}"><h3>${f[0]}</h3><div>${Object.keys(I).filter(i => I[i][2] === k).map(i => `<button type="button" class="rr-inst" data-rson="${i}-a" data-i="${i}" aria-pressed="false"><i style="background-image:url(${B()}figures/inst-${i}.png)" aria-hidden="true"></i><b>${insec(I[i][0])}</b><span>${insec(I[i][4])} <u>${insec(I[i][5])}</u></span></button>`).join("")}</div><p class="rr-info" aria-live="polite"><b>${f[0]}</b> ${insec(f[2])}</p></section>`).join("")}
@@ -91,17 +92,55 @@ function creer() {
   };
   function etape(c) {
     const E = etapes(), i = E.findIndex(e => e.cle === c), e = E[i] || etapeDe(c), s = i >= 0 ? E[i + 1] : null;
-    return `<div class="rr rr-etape rr-e-${c}${/^(beethoven|vivaldi)$/.test(c) ? " rr-defile" : ""}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
+    return `<div class="rr rr-etape rr-e-${c}${/^(beethoven|vivaldi|familles)$/.test(c) ? " rr-defile" : ""}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
       <nav class="rr-suite" aria-label="La suite de la révision">${s ? `<a class="rr-gros c-${AF(s.cle)[1]}" data-fait="${c}" href="#revision-${s.cle}">${fig(AF(s.cle)[0])}<b>Étape suivante</b><small>${insec(s.titre)}</small></a>` : ""}<a class="rr-tout" href="#revision"${c === "test" ? "" : ` data-fait="${c}"`}>Toutes les étapes</a><ol class="rr-fil">${E.map((x, k) => `<li><a class="c-${AF(x.cle)[1]}" href="#revision-${x.cle}"${x.cle === c ? ' aria-current="page"' : c === "test" ? "" : ` data-fait="${c}"`}><b>${k + 1}</b>${fig(AF(x.cle)[0])}<span>${insec(x.titre)}</span>${fait(x.cle) && x.cle !== c ? "<em>Fait</em>" : ""}</a></li>`).join("")}</ol></nav></div>`;
   }
 
   /* ---------- Les gestes ---------- */
   const JOUER = {
+    /* On empile les musiciens (« il faut pouvoir accumuler les instruments en cliquant comme dans l'orchestre ») : un passage en boucle, une piste par pupitre (outils/banque_rentree.py plan) ; on touche, il entre ou il se tait, la musique ne s'arrête pas. */
     familles() {
-      const bt = el("rr-place"); let plein = 0;
-      const P = PLANO.monter(el("rr-plan"), { base: B(), taire, dit: dire, info: i => I[i][5], joue: (n, fini) => jouer(n, el("rr-plan"), fini), etat: (on, fort) => { plein = fort ? 1 : on ? plein : 0; bt.textContent = on ? "Arrêter" : fort ? "Remplir tout le plan" : "Remplir le plan"; bt.dataset.on = on ? 1 : ""; } });
-      bt.onclick = () => { if (bt.dataset.on) { P.arreter(); return dire("Le plan est complet. Touche une famille ou un instrument."); } P.jouer(plein); const r = el("rr-plan").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) el("rr-plan").scrollIntoView({ block: "start" }); };
-      $$(".rr-fam button").forEach(b => b.onclick = () => { if (P.enJeu()) P.arreter(); const f = b.dataset.f, on = JOUE && JOUE.b === b; if (on) { taire(); return P.montre(); } jouer("famille-" + f, b, () => { if (!JOUE) P.montre(); }); P.montre(f); dire(`${F[f][0]}. ${F[f][2]}`); });
+      const z = el("rr-plan"), bt = el("rr-place"), fb = $$(".rr-fam button"), SONS = {}, ON = new Set(), adr = `${D.sons_oeuvres || "faust/oeuvres/"}rentree/plan`; let plein = 0, J = null, E = null, seul = null, der = "";
+      const P = PLANO.monter(z, { base: B(), haut: () => Math.max(500, innerHeight - 236), taire, dit: dire, info: i => I[i][5], toucher, etat: (on, fort) => { plein = fort ? 1 : on ? plein : 0; bt.textContent = on ? "Arrêter" : fort ? "Remplir tout le plan" : "Remplir le plan"; bt.dataset.on = on ? 1 : ""; } }), cle = c => c.id === "violon" ? /^Premiers/.test(c.nom) ? "violon-1" : "violon-2" : c.id, la = c => J && J.s[cle(c)];
+      const PJ = fetch(adr + ".json").then(r => r.ok ? r.json() : Promise.reject(new Error("plan"))).then(j => { J = j; maj(); }); PJ.catch(() => {});
+      bt.onclick = () => { if (bt.dataset.on) { P.arreter(); return dire("Le plan est complet. Touche un instrument."); } P.jouer(plein); const r = z.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) z.scrollIntoView({ block: "start" }); };
+      const dec = (() => { try { return new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, innerWidth < 700 ? 24000 : 32000); } catch (_) { return null; } })();
+      const piste = k => SONS[k] = SONS[k] || fetch(`${adr}-${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(k))).then(o => new Promise((ok, non) => { const q = (dec || audio()).decodeAudioData(o, ok, non); if (q && q.catch) q.catch(non); })).catch(x => { delete SONS[k]; throw x; });
+      const position = () => { const t = E && E.t0 !== null ? E.ac.currentTime - E.t0 : -1; return t < 0 ? -1 : t % J.d; }, sonne = i => { const p = position(), v = J.s[cle(P.C[i])].v, k = Math.floor(p * 10); return p >= 0 && (v[k] === "1" || v[k - 1] === "1" || v[k - 2] === "1"); };
+      function ouvrir() {   /* une seule source de son sur la page : taire() arrête tout, y compris ceci */
+        taire(); const ac = audio(); if (!ac) return; const bus = ac.createGain(), j = JOUE = { b: z, n: "plan", fini() { clearInterval(e.h); E = null; seul = null; ON.clear(); if (z.isConnected) maj(); else Object.keys(SONS).forEach(k => delete SONS[k]); } }, e = E = { j, ac, bus, t0: null, V: {}, deb: 0 }; bus.gain.value = 0; bus.connect(COMP); bus.connect(SALLE); e.h = setInterval(() => { if (!z.isConnected) return JOUE === j && taire(); maj(1); }, 100);
+      }
+      /* peu de musiciens : l'ensemble monte ; tous : le niveau du tutti ; un instrument joue à part : l'orchestre baisse */
+      function niveau() { if (!E || !ON.size) return; let e = 0; ON.forEach(i => { e += Math.pow(10, J.s[cle(P.C[i])].l / 10); }); const vise = -21 + 4.5 * ON.size / Object.keys(J.s).length, g = Math.min(9, Math.max(1, Math.pow(10, (vise - 10 * Math.log10(e)) / 20))); E.bus.gain.setTargetAtTime(g * (seul === null ? .9 : .05), E.ac.currentTime, .1); }
+      function entrer(i, devant) {   /* devant : celui qui entre passe devant deux secondes, puis prend sa place : on l'entend arriver */
+        const e = E, k = cle(P.C[i]); ON.add(i); piste(k).then(x => { if (E !== e || !ON.has(i) || e.V[i]) return; const ac = e.ac, s = suivre(ac.createBufferSource()), g = ac.createGain(); if (e.t0 === null) e.t0 = ac.currentTime + .05 - e.deb; const q = Math.max(ac.currentTime + .03, e.t0 + e.deb);
+          s.buffer = x; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(J.d, x.duration); g.gain.setValueAtTime(0, q); g.gain.linearRampToValueAtTime(devant ? 2 : 1, q + .05); if (devant) g.gain.setTargetAtTime(1, q + 2, .5); s.connect(g); if (ac.createStereoPanner) { const w = ac.createStereoPanner(), c = P.C[i]; w.pan.value = ((c.k + .5) / c.n - .5) * 1.1; g.connect(w); w.connect(e.bus); } else g.connect(e.bus); s.start(q, (q - e.t0) % J.d); e.V[i] = { s, g }; niveau(); })
+          .catch(() => { if (E !== e) return; ON.delete(i); if (!ON.size) taire(); maj(); dire("Le son n'arrive pas. Vérifie la connexion, puis recommence."); });
+      }
+      function sortir(i) { ON.delete(i); const v = E && E.V[i]; if (v) { const t = E.ac.currentTime; delete E.V[i]; v.g.gain.cancelScheduledValues(t); v.g.gain.setTargetAtTime(0, t, .05); try { v.s.stop(t + .4); } catch (_) {} } if (!ON.size && seul === null) taire(); }
+      /* ce que Tchaïkovski ne fait pas jouer dans ce passage : l'instrument seul, l'orchestre baisse puis revient */
+      function aPart(c) {
+        if (seul === c.i) return finSeul(); finSeul(); if (!E) ouvrir(); if (!E) return; const e = E; seul = c.i; niveau(); maj(); dire(`${c.nom}. ${I[c.id][5]} Dans ce passage, l'orchestre joue sans : écoute à part.`);
+        charger(c.id + "-a").then(x => { if (E !== e || seul !== c.i) return; const s = suivre(e.ac.createBufferSource()), g = e.ac.createGain(); s.buffer = x; g.gain.value = .9; s.connect(g); g.connect(COMP); g.connect(SALLE); s.start(); e.S = s; s.onended = () => { if (E === e && e.S === s) finSeul(); }; }).catch(() => { if (E === e) { finSeul(); dire("Le son n'arrive pas. Vérifie la connexion, puis recommence."); } });
+      }
+      function finSeul() { if (seul === null || !E) return; const s = E.S; E.S = null; seul = null; if (s) try { s.stop(); } catch (_) {} if (ON.size) niveau(); else taire(); maj(); }
+      const compte = () => { const n = ON.size; return n > 1 ? ` ${n} pupitres ensemble.` : ""; };
+      function pret(f) { deverrouiller(); if (P.enJeu()) P.arreter(); if (J) return f(); PJ.then(f).catch(() => dire("Le son n'arrive pas. Vérifie la connexion, puis recommence.")); }
+      function toucher(c) {
+        pret(() => {
+          if (!la(c)) return aPart(c); if (seul !== null) finSeul(); if (ON.has(c.i)) { sortir(c.i); maj(); return dire(ON.size ? `${c.nom} : silence. Écoute ce qui manque.` : "Silence. Touche un instrument : la musique repart."); }
+          if (!E) { ouvrir(); if (!E) return; E.deb = Math.max(0, J.s[cle(c)].p - .1); } entrer(c.i, ON.size > 0); niveau(); maj(); const f = P.C.filter(x => x.f === c.f && la(x)); dire(`${c.nom}. ${I[c.id][5]}${f.every(x => ON.has(x.i)) ? ` La famille des ${F[c.f][0].toLowerCase()} est au complet.` : compte()}`);
+        });
+      }
+      function ensemble(L) { if (seul !== null) finSeul(); if (!E) ouvrir(); if (!E) return; L.forEach(c => { if (!ON.has(c.i)) entrer(c.i); }); niveau(); maj(); }
+      fb.forEach(b => b.onclick = () => pret(() => { const f = b.dataset.f, L = P.C.filter(c => c.f === f && la(c)); if (L.every(c => ON.has(c.i))) { L.forEach(c => sortir(c.i)); maj(); return dire(ON.size ? `${F[f][0]} : silence. Écoute ce qui manque.` : "Silence. Touche une famille ou un instrument."); } ensemble(L); dire(`${F[f][0]}. ${F[f][2]}`); }));
+      el("rr-tutti").onclick = () => pret(() => { ensemble(P.C.filter(la)); dire("Tutti : tout l'orchestre joue. Retire une famille, puis une autre : qu'est-ce qui disparaît ?"); });
+      el("rr-silence").onclick = () => { if (JOUE && JOUE.b === z) taire(); dire("Silence. Touche un instrument : la musique repart."); };
+      function maj(vite) {
+        if (P.enJeu()) return; const S = new Set([...ON].filter(sonne)), n = [...ON].join() + "/" + [...S].join() + "/" + seul; if (vite && n === der) return; der = n; P.allume(new Set(ON), S, seul); el("rr-silence").disabled = !E; el("rr-tutti").setAttribute("aria-pressed", !!J && P.C.filter(la).every(c => ON.has(c.i)));
+        fb.forEach(b => { const L = P.C.filter(c => c.f === b.dataset.f && la(c)), k = L.filter(c => ON.has(c.i)).length; b.setAttribute("aria-pressed", k > 0 && k === L.length); b.querySelector("small").textContent = k ? `${k} sur ${L.length}` : F[b.dataset.f][1]; });
+      }
+      maj();
     },
     timbres() {
       const JEU = etapeDe("timbres").jeu; let mode = 0, L = [], n = 0, bon = 0, der = 0; const box = el("rr-jeu");
