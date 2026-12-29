@@ -11,7 +11,7 @@ window.BUREAU = (() => {
     if (on === "jouer") return prof ? car("jouer") : [["#jouer", "Mes jeux"], ["#jeux-instruments", "Qui joue ?"], ["#jeux-oreille", "Tends l'oreille"], ["#jeux-monde", "Le tour du monde"], ["#jeux-son", "Fabrique un son"], ["#jeux-rythme", "Tape le rythme"], ["#orchestre", "Mon orchestre"], ["#parcours", "Ma progression"], ["#galaxie", "Ma galaxie"]];
     if (on === "labo") return [["#labo-jouer", "Jouer"], ["#labo-dessiner", "Dessiner"], ["#labo-composer", "Composer"], ["#labo-fabriquer", "Fabriquer"], ["#labo-explorer", "Explorer"]];
     if (on === "eval") return niv("eval"); if (on === "projeter") return [];
-    return prof ? [["#semaine", "Cette semaine"], ["#guide", "Le guide"], ["#tutos", "Les tutoriels"]] : [["#aujourdhui", "Cette semaine"], ["#explore", "Explorer"], ["#escales", "Se perdre"], ["#parcours", "Ma progression"], ["#guide", "Le guide"]];
+    return prof ? [["#semaine", "Cette semaine"], ["#guide", "Le guide"], ["#tutos", "Les tutoriels"]] : [["#aujourdhui", "Cette semaine"], ["#explore", "Explorer"], ["#escales", "Se perdre"], ["#guide", "Le guide"]];
   }
   function sous(v, on, k, prof, apres) {
     let n = document.getElementById("ea-sous"); if (!n) { n = document.createElement("nav"); n.id = "ea-sous"; n.setAttribute("aria-label", "Pages de la rubrique"); apres.after(n); }

@@ -1,5 +1,6 @@
 /* Sonora et l'Atlas avec les vraies photos du nouvel espace (27/12/2026). Chargé après la page : rien n'est retiré, les mêmes liens et les mêmes boutons prennent une autre allure. */
 (() => {
+  if (!document.documentElement.dataset.outil) return;   // la salle de jeux des 6e et des 5e garde son allure (integrer.py, SALLE_DE_JEUX)
   const H = document.documentElement, O = H.dataset.outil, R = H.dataset.racine, P = n => "photos/" + n, J = n => "jeux/" + n, $ = s => document.querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#0b6d5a", "#fff"], ["#FFC400", "#11110F"], ["#FF5638", "#11110F"]], url = f => `url("${R}espace/${f}.jpg")`, utilisees = new Set();
   const image = (f, cl) => { const i = document.createElement("i"); i.className = cl; i.setAttribute("aria-hidden", "true"); i.style.background = url(f) + " center 22%/cover no-repeat"; i.dataset.p = f; return i; };

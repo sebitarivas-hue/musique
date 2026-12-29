@@ -138,7 +138,8 @@ window.PAGES = (() => {
   function credits() {
     const app = document.getElementById("app"), vus = new Map();
     app.querySelectorAll('[style*="espace/"]').forEach(i => { const m = i.style.backgroundImage.match(/espace\/(?:(photos|jeux)\/)?([\w-]+)\.jpg/), c = m && ((m[1] === "photos" ? window.PHOTOS : m[1] ? window.IMAGES_JEUX : window.PHOTOS_SITE) || {})[m[2]]; if (c) vus.set(c[2], c); });
-    if (vus.size) app.insertAdjacentHTML("beforeend", `<details class="ea-credits"><summary>Les photos de cette page</summary><ul>${[...vus.values()].map(c => `<li>${insec(c[0])} <a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a></li>`).join("")}</ul></details>`);
+    if (window.RENTREE && app.querySelector(".rr")) RENTREE.credits().forEach(c => vus.set(c[0], c));
+    if (vus.size) app.insertAdjacentHTML("beforeend", `<details class="ea-credits"><summary>Les photos de cette page</summary><ul>${[...vus.values()].map(c => `<li>${insec(c[0])} ${c[2] ? `<a href="${esc(c[2])}" target="_blank" rel="noopener">${esc(c[1])}</a>` : esc(c[1])}</li>`).join("")}</ul></details>`);
   }
   return { outilDe, laboProf, vue, adresse, brancher, habiller, credits, photoDe, FICHES, LABO, ECOUTER };
 })();
