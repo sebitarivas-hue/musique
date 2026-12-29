@@ -78,7 +78,7 @@ window.PORTES = (() => {
     const apres = `${e.defi ? `<div class="ea-defis"><h2>Essaie aussi</h2><ul>${e.defi.map(x => `<li>${nb(x)}</li>`).join("")}</ul></div>` : ""}${e.r ? `<details class="ea-rep2"><summary>${e.r[0]}</summary><p>${nb(e.r[1])}</p></details>` : ""}${e.atlas ? `<a class="ea-lien" href="${esc(lienMonde(e.atlas))}">Voir l'endroit dans l'Atlas</a>` : ""}${versCours(id)}`;
     /* Les toiles (29/12/2026, « le titre prend inutilement trop de place ») : une ligne de titre, l'outil tout de suite, la photo et les textes dessous. */
     if (e.outil === "dessin") return `<article class="ea-escale a-outil a-toile" style="--c:${c};--k:${k}"><header><h1 class="ea-t">${nb(e.t)}</h1><p>${nb(e.q)}</p></header><div id="ea-outil" class="ea-outil"></div>${photo}<div class="ea-corps"><p>${nb(e.x)}</p>${apres}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
-    return `<article class="ea-escale${e.outil ? " a-outil" : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${photo}
+    return `<article class="ea-escale${e.outil ? " a-outil a-" + e.outil : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${photo}
       <div class="ea-corps"><p class="ea-grande">${nb(e.q)}</p><p>${nb(e.x)}</p>${e.e ? `<div class="ea-ecoute">${ecoute(e.e[0], e.e[1])}</div>` : ""}${e.outil ? `<div id="ea-outil" class="ea-outil"></div>` : ""}
       ${apres}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
   }
