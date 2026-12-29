@@ -55,7 +55,7 @@ window.ARRANGE = (() => {
     go.onclick = () => joue || go.textContent === "Arrêter" ? (arreter(), dit.textContent = G.aide) : partir(0);
     $("#ea-vide").onclick = () => { S.g = S.g.map(l => l.map(() => 0)); garder(); cases(); if (joue) for (const c in GA) regler(+c, AC.currentTime); dit.textContent = G.vide + ". " + G.aide; };
     if (window.ResizeObserver) new ResizeObserver(() => document.body.contains(cv) && taille()).observe(cv); K.quitter(arreter); cases(); taille(); requestAnimationFrame(taille);
-    machineFichier(`faust/banque/ensembles/${G.groupe}.json`).then(r => r.json()).then(j => { E = j; if (document.body.contains(cv)) peindre(); }).catch(() => {});
+    machineFichier(`${RSONS}faust/banque/ensembles/${G.groupe}.json`).then(r => r.json()).then(j => { E = j; if (document.body.contains(cv)) peindre(); }).catch(() => {});
   }
   return { monter };
 })();

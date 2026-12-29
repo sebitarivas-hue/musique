@@ -4,7 +4,7 @@
 window.EMPORTER = (() => {
   const wav = (C, sr) => { const n = C[0].length, b = new ArrayBuffer(44 + n * 4), v = new DataView(b), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); }; w(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 4, true); for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) v.setInt16(44 + i * 4 + k * 2, Math.max(-1, Math.min(1, C[k][i])) * 32767, true); return new Blob([b], { type: "audio/wav" }); };
   const decoder = (A, b) => new Promise((ok, ko) => { const p = A.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); });
-  let salle = null; const laSalle = A => salle || (salle = fetch("faust/banque/reverb.mp3").then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(b => decoder(A, b)).catch(() => { salle = null; return null; }));
+  let salle = null; const laSalle = A => salle || (salle = fetch(RSONS + "faust/banque/reverb.mp3").then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(b => decoder(A, b)).catch(() => { salle = null; return null; }));
   async function rendre(o, AC, boucle) {
     const SR = 44100, D = o.duree(), X = window.OfflineAudioContext || window.webkitOfflineAudioContext, A = new X(2, Math.ceil((boucle ? 2 * D : 2 * D + 2.5) * SR), SR), g = A.createGain(), rv = await laSalle(AC); g.gain.value = .7; g.connect(A.destination);
     if (rv) { const c = A.createConvolver(), m = A.createGain(); c.buffer = rv; m.gain.value = .28; g.connect(c); c.connect(m); m.connect(A.destination); }

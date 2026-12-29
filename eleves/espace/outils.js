@@ -47,7 +47,7 @@
   const PORTES = [["#monde", "La carte du monde", "monde"], ["#parcours", "Les trajets guidés", "parcours"], ["#genealogies", "Les généalogies", "genealogies"], ["#frise", "La frise", "frise"], ["#ecoute", "La bibliothèque d'écoute", "ecoute"], ["#techniques", "Les techniques", "techniques"], ["#arbre", "L'arbre", "arbre"], ["#graphe/detroit-techno", "Le graphe", "graphe"], ["#passerelles", "Les passerelles", "passerelles"], ["#tout", "Tout, de A à Z", "tout"]];
   const famDe = id => { try { return FAM[E[id].family]; } catch (_) { return ""; } };
   /* Une fiche dont l'instrument se joue ici : il prend la place de la photo du haut. */
-  const INSTRUMENTS = { theremin: h => THEREMINE.monter(h, { banque: R + "faust/banque/", photo: R + "espace/photos/theremin-entiere.jpg", liens: [[R + "#seance-3e-3-2", "Le cours de 3e : thérémine et musique concrète"], [R + "#fiche-physique", "La notion : hauteur et fréquence"], ["#e/moog-modulaire", "La suite : le synthétiseur modulaire"]] }) };
+  const INSTRUMENTS = { theremin: h => THEREMINE.monter(h, { banque: R + "../faust/banque/", photo: R + "espace/photos/theremin-entiere.jpg", liens: [[R + "#seance-3e-3-2", "Le cours de 3e : thérémine et musique concrète"], [R + "#fiche-physique", "La notion : hauteur et fréquence"], ["#e/moog-modulaire", "La suite : le synthétiseur modulaire"]] }) };
   function photoVue(r, a) {
     if (r === "e" || r === "graphe" && a) return famDe(a) || P("orchestre"); if (r === "f") return FAM[a] || P("orchestre");
     if (r === "p") { try { return famDe(D.parcours.find(p => p.id === a).etapes[0].id) || VUE.parcours; } catch (_) { return VUE.parcours; } }

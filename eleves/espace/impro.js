@@ -11,8 +11,8 @@ window.IMPRO = (() => {
   };
   const TIRE = x => x !== "clavier", GARDE = 0;
   let INFO = null; const CLIPS = {};
-  const clip = (K, f) => CLIPS[f] || (CLIPS[f] = machineFichier("faust/banque/blues/" + f + ".mp3").then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => { const p = K.audio().decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); })).catch(e => { delete CLIPS[f]; throw e; }));
-  const info = () => INFO || (INFO = machineFichier("faust/banque/blues/blues.json").then(r => r.json()).catch(e => { INFO = null; throw e; }));
+  const clip = (K, f) => CLIPS[f] || (CLIPS[f] = machineFichier(RSONS + "faust/banque/blues/" + f + ".mp3").then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => { const p = K.audio().decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); })).catch(e => { delete CLIPS[f]; throw e; }));
+  const info = () => INFO || (INFO = machineFichier(RSONS + "faust/banque/blues/blues.json").then(r => r.json()).catch(e => { INFO = null; throw e; }));
 
   function monter(z, K, id, sorte, o) {
     const G = P[sorte], NC = G.mesures / 2, NR = G.rangs.length, NG = G.gamme.length, tactile = matchMedia("(pointer: coarse)").matches; o = { liens: [], ...o };

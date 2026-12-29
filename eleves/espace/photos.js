@@ -694,6 +694,11 @@ window.PHOTOS = {
 "Yerpo, CC BY-SA 3.0",
 "https://commons.wikimedia.org/wiki/File:Skatalites-njoki-horn_section.jpg"
 ],
+"ellington": [
+"Duke Ellington au piano, New York, 1943.",
+"auteur inconnu, domaine public",
+"https://commons.wikimedia.org/wiki/File:Duke_Ellington_at_the_Hurricane_Club_1943.jpg"
+],
 "bigband": [
 "Des trombones de big band, à New York, en 1947.",
 "William P. Gottlieb, Library of Congress, domaine public",

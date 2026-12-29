@@ -13,7 +13,7 @@ window.THEREMINE = (() => {
   const MOTS = [["tenue", "Note tenue", "La main ne bouge plus : la hauteur reste la même. C'est le plus difficile."], ["glissando", "Glissando", "Le son passe par toutes les hauteurs, sans marche d'escalier. Un piano ne peut pas le faire."], ["vibrato", "Vibrato", "La main tremble un peu : la hauteur ondule autour de la note, comme une voix."], ["crescendo", "Crescendo", "Le son grandit peu à peu. Seule la nuance change, pas la note."]];
 
   function monter(hote, o) {
-    o = { banque: "faust/banque/", photo: "", liens: [], ...o };
+    o = { banque: (typeof RSONS === "string" ? RSONS : "") + "faust/banque/", photo: "", liens: [], ...o };
     const tactile = matchMedia("(pointer: coarse)").matches, bouge = tactile && "DeviceOrientationEvent" in window;
     hote.innerHTML = `<div class="th"><div class="th-scene"><i class="th-photo" data-p="photos/theremin" hidden></i>
       <div class="th-champ" tabindex="0" role="application" aria-label="Le champ du thérémine. À droite plus aigu, en haut plus fort. Au clavier : les flèches."><canvas aria-hidden="true"></canvas><b class="th-nom" aria-hidden="true"></b><span class="th-hz" aria-hidden="true"></span><p class="th-dit" aria-live="polite"></p><span class="th-axe th-h">Fort</span><span class="th-axe th-d">Aigu</span><span class="th-axe th-g">Grave</span></div></div>
