@@ -963,6 +963,71 @@ window.PHOTOS = {
 "Un café flamenco à Séville, vers 1885.",
 "Emilio Beauchy, copie de Carlos Teixidor Cadenas, CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:EMILIO_BEAUCHY,_Caf%C3%A9_cantante,_hacia_1885,_copia_a_la_alb%C3%BAmina.jpg"
+],
+"m-nance": [
+"Ray Nance et sa sourdine, New York, 1946.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023868110/"
+],
+"m-hodges": [
+"Johnny Hodges au saxophone alto, New York, 1946.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023867852/"
+],
+"m-brown": [
+"Lawrence Brown au trombone, Washington, vers 1940.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023867854/"
+],
+"m-greer": [
+"Sonny Greer à la batterie, New York, 1946.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023867779/"
+],
+"m-raglin": [
+"Junior Raglin à la contrebasse, New York, 1946.",
+"William P. Gottlieb, Library of Congress, domaine public",
+"https://www.loc.gov/item/2023868192/"
+],
+"m-piano": [
+"Un piano à queue, couvercle ouvert.",
+"Gryffindor, CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:Steinway_Vienna_002.JPG"
+],
+"m-guitare": [
+"Une guitare à cordes de nylon.",
+"User:Martin Möller, CC BY-SA 2.0 de",
+"https://commons.wikimedia.org/wiki/File:Classical_Guitar_two_views2.png"
+],
+"m-paco": [
+"Paco de Lucía.",
+"Cornel Putan, CC BY 2.0",
+"https://commons.wikimedia.org/wiki/File:Paco_de_Luc%C3%ADa_4.jpg"
+],
+"m-banjo": [
+"Un banjo à cinq cordes : la cinquième s'arrête à mi-manche.",
+"The Metropolitan Museum of Art, CC0",
+"https://www.metmuseum.org/art/collection/search/505170"
+],
+"m-mandoline": [
+"Une petite mandoline italienne, 1796.",
+"The Metropolitan Museum of Art, CC0",
+"https://www.metmuseum.org/art/collection/search/503849"
+],
+"m-pandeiro": [
+"Un pandeiro du début du XIXe siècle, sans sa peau : on voit les cymbalettes.",
+"The Metropolitan Museum of Art, CC0",
+"https://www.metmuseum.org/art/collection/search/501457"
+],
+"m-violoneux": [
+"Un violoneux de Pie Town, Nouveau-Mexique, 1940.",
+"Russell Lee, Farm Security Administration, Library of Congress, domaine public",
+"https://www.loc.gov/pictures/item/2017786972/"
+],
+"m-folk": [
+"Une guitare de bal, Pie Town, 1940.",
+"Russell Lee, Farm Security Administration, Library of Congress, domaine public",
+"https://www.loc.gov/pictures/item/2017786972/"
 ]
 };
 window.PHOTOS_SITE = {
