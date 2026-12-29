@@ -74,9 +74,13 @@ window.PORTES = (() => {
   function vueEscale(id) {
     const e = { ...E[id] }, [v, c, k] = GENRES[e.g], ph = phDe(id);
     if (e.lieu) { const l = lieuMonde(e.lieu); e.q = l.question; e.x = l.texte; e.e = l.ecoutes[0]; e.atlas = e.lieu; }
-    return `<article class="ea-escale${e.outil ? " a-outil" : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${e.seul ? "" : PH[ph] ? `<figure class="ea-photo"><img src="espace/photos/${ph}.jpg" alt="${esc(e.leg || PH[ph][0])}" width="760" height="600"><figcaption>${nb(e.leg || PH[ph][0])} <a href="${esc(PH[ph][2])}" target="_blank" rel="noopener">Image\u00a0: ${esc(PH[ph][1])}, recolorée</a></figcaption></figure>` : e.img ? `<div class="ea-vue${/^instr/.test(e.img) ? " entier" : ""}" style="background-image:url(espace/${e.img}.jpg)"></div>` : ""}
+    const photo = e.seul ? "" : PH[ph] ? `<figure class="ea-photo"><img src="espace/photos/${ph}.jpg" alt="${esc(e.leg || PH[ph][0])}" width="760" height="600"><figcaption>${nb(e.leg || PH[ph][0])} <a href="${esc(PH[ph][2])}" target="_blank" rel="noopener">Image\u00a0: ${esc(PH[ph][1])}, recolorée</a></figcaption></figure>` : e.img ? `<div class="ea-vue${/^instr/.test(e.img) ? " entier" : ""}" style="background-image:url(espace/${e.img}.jpg)"></div>` : "";
+    const apres = `${e.defi ? `<div class="ea-defis"><h2>Essaie aussi</h2><ul>${e.defi.map(x => `<li>${nb(x)}</li>`).join("")}</ul></div>` : ""}${e.r ? `<details class="ea-rep2"><summary>${e.r[0]}</summary><p>${nb(e.r[1])}</p></details>` : ""}${e.atlas ? `<a class="ea-lien" href="${esc(lienMonde(e.atlas))}">Voir l'endroit dans l'Atlas</a>` : ""}${versCours(id)}`;
+    /* Les toiles (29/12/2026, « le titre prend inutilement trop de place ») : une ligne de titre, l'outil tout de suite, la photo et les textes dessous. */
+    if (e.outil === "dessin") return `<article class="ea-escale a-outil a-toile" style="--c:${c};--k:${k}"><header><h1 class="ea-t">${nb(e.t)}</h1><p>${nb(e.q)}</p></header><div id="ea-outil" class="ea-outil"></div>${photo}<div class="ea-corps"><p>${nb(e.x)}</p>${apres}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
+    return `<article class="ea-escale${e.outil ? " a-outil" : ""}" style="--c:${c};--k:${k}"><header><small>${v}</small><h1 class="ea-t">${nb(e.t)}</h1></header>${photo}
       <div class="ea-corps"><p class="ea-grande">${nb(e.q)}</p><p>${nb(e.x)}</p>${e.e ? `<div class="ea-ecoute">${ecoute(e.e[0], e.e[1])}</div>` : ""}${e.outil ? `<div id="ea-outil" class="ea-outil"></div>` : ""}
-      ${e.defi ? `<div class="ea-defis"><h2>Essaie aussi</h2><ul>${e.defi.map(x => `<li>${nb(x)}</li>`).join("")}</ul></div>` : ""}${e.r ? `<details class="ea-rep2"><summary>${e.r[0]}</summary><p>${nb(e.r[1])}</p></details>` : ""}${e.atlas ? `<a class="ea-lien" href="${esc(lienMonde(e.atlas))}">Voir l'endroit dans l'Atlas</a>` : ""}${versCours(id)}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
+      ${apres}</div></article>${bloc("Et maintenant\u00a0?", e.s, hasard)}`;
   }
   function vueToutes() {
     const G = ["cree", "ecoute", "monde", "comprends", "debat"], C = deClasse();
