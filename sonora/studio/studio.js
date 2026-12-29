@@ -1,16 +1,16 @@
 // SONORA Studio : l'interface de programmation. Elle ne calcule aucun son : elle compile (Worker), envoie au moteur (AudioWorklet),
 // et affiche ce que le moteur renvoie.
-import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=d024f82452";
-import { compiler, MODULES, MATHS } from "../src/index.js?v=d024f82452";
-import { MOTS } from "../src/lexeur.js?v=d024f82452";
-import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=d024f82452";
-import { Editeur, inserer } from "./editeur.js?v=d024f82452";
-import { formater, vers, depuis } from "./reglages-commun.js?v=d024f82452";
-import { EXEMPLES } from "./exemples.js?v=d024f82452";
-import { Projets } from "./projets.js?v=d024f82452";
-import { installerCreation } from "./creation.js?v=d024f82452";
-import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=d024f82452";
-import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=d024f82452";
+import { Moteur, ErreurMoteur, compilerDansWorker } from "../src/moteur.js?v=5931c6bfd3";
+import { compiler, MODULES, MATHS } from "../src/index.js?v=5931c6bfd3";
+import { MOTS } from "../src/lexeur.js?v=5931c6bfd3";
+import { optionsBanque, estBanque, melodieBanque } from "../harmonie/menu_sons.js?v=5931c6bfd3";
+import { Editeur, inserer } from "./editeur.js?v=5931c6bfd3";
+import { formater, vers, depuis } from "./reglages-commun.js?v=5931c6bfd3";
+import { EXEMPLES } from "./exemples.js?v=5931c6bfd3";
+import { Projets } from "./projets.js?v=5931c6bfd3";
+import { installerCreation } from "./creation.js?v=5931c6bfd3";
+import { dessinerOscillo, dessinerSpectre, picHz } from "./visuels.js?v=5931c6bfd3";
+import { construireGraphe, dessinerGraphe } from "./graphe-visuel.js?v=5931c6bfd3";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

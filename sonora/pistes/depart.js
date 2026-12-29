@@ -3,9 +3,9 @@
 // ② Le guide « À toi » dit ce qu'on entend et propose cinq gestes, chacun fait au bon endroit : couper, changer, réécrire, ajouter, chanter.
 // ③ Les boucles : chaque ligne de chaque style, à écouter puis à poser sur une nouvelle piste. Elles suivent le tempo et la tonalité du projet.
 // Rien n'est retiré : les huit entrées d'avant (« partir de zéro »), les menus et tous les panneaux restent.
-import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=d024f82452";
-import * as B from "./blocs.js?v=d024f82452";
-import { pictoDe } from "./blocs-ui.js?v=d024f82452";
+import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=5931c6bfd3";
+import * as B from "./blocs.js?v=5931c6bfd3";
+import { pictoDe } from "./blocs-ui.js?v=5931c6bfd3";
 
 export function monterDepart(d) {
   const { $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle } = d;
