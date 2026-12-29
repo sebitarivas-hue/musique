@@ -1371,8 +1371,12 @@ window.addEventListener("blur",panic);
 /* ---------- Analyse ---------- */
 const scopeC=$("#scope"),specC=$("#spectrum"),sg=scopeC.getContext("2d"),pg=specC.getContext("2d"),tbuf=new Uint8Array(2048),fbuf=new Uint8Array(1024);
 function fitCanvas(c){const r=window.devicePixelRatio||1,w=Math.round(c.clientWidth*r),h=Math.round(c.clientHeight*r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return [c.width,c.height]}
-function frame(){
+let vuA=0,muet=0;   /* 30 images par seconde suffisent à l'œil ; sans aucun son depuis une seconde, les écrans ne se redessinent plus */
+function frame(t){
   requestAnimationFrame(frame);
+  if(t-vuA<30)return;vuA=t||0;
+  if(analyser){analyser.getByteTimeDomainData(tbuf);muet=tbuf.some(v=>v!==128)?0:muet+1}else muet++;
+  if(muet>30&&muet%30)return;
   let [w,h]=fitCanvas(scopeC);sg.fillStyle="#0c0e13";sg.fillRect(0,0,w,h);
   sg.strokeStyle="#2a303d";sg.lineWidth=1;sg.beginPath();sg.moveTo(0,h/2);sg.lineTo(w,h/2);sg.stroke();
   let [w2,h2]=fitCanvas(specC);pg.fillStyle="#0c0e13";pg.fillRect(0,0,w2,h2);
@@ -1394,10 +1398,10 @@ buildCatalog();renderSteps();frame();
   applyPanneaux();
 }
 </script>
-<script src="../barre-cours.js?v=127af308bb"></script>
+<script src="../barre-cours.js?v=d024f82452"></script>
 <script src="../../eleves/espace/photos.js?v=b4eff205"></script>
 <script src="../../eleves/espace/jeux.js?v=97268ce9"></script>
 <script src="../../eleves/espace/outils.js?v=17666582"></script>
-<script defer src="../../neige.js?v=9ce12435a6"></script>
+<script defer src="../../neige.js?v=a62a6eb839"></script>
 </body>
 </html>

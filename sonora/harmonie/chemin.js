@@ -1,7 +1,7 @@
 // Le chemin de l'harmonie, premier onglet : on avance étape par étape, sans verrou. Le contenu est dans etapes.js.
-import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=127af308bb";
-import { partitionSVG } from "./partition.js?v=127af308bb";
-import { gamme, TONIQUES } from "./theorie.js?v=127af308bb";
+import { ETAPES, CHAPITRES, HISTOIRES_MODES, HISTOIRES_PROGRESSIONS } from "./etapes.js?v=d024f82452";
+import { partitionSVG } from "./partition.js?v=d024f82452";
+import { gamme, TONIQUES } from "./theorie.js?v=d024f82452";
 
 const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#FF5638", "#11110F"], ["#FFC400", "#11110F"]];
 const NOIRES = [1, 3, 6, 8, 10], BLANCS = { 0: "do", 2: "ré", 4: "mi", 5: "fa", 7: "sol", 9: "la", 11: "si" };

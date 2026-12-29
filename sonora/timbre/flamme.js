@@ -1,6 +1,7 @@
 // La flamme de la série, en 3D : trois flammes vernies emboîtées (vert, jaune, cœur blanc) qui vacillent, des étincelles qui montent, et une lueur.
 // Grise et immobile tant qu'on n'a pas joué aujourd'hui. Sert de héros à la page Jouer du site. Three.js (licence MIT) est dans vendor/.
-import * as T from "./vendor/three.module.min.js?v=127af308bb";
+import * as T from "./vendor/three.module.min.js?v=d024f82452";
+import { allure } from "./allure.js?v=d024f82452";
 
 // Un profil de goutte effilée (rayon selon la hauteur), tourné autour de l'axe : une flamme.
 function profil(h, r) { const p = []; for (let i = 0; i <= 32; i++) { const t = i / 32, y = t * h, rr = r * Math.pow(Math.sin(Math.PI * Math.min(1, Math.pow(t, .5) * .98)), .9) * Math.pow(1 - t, .35); p.push(new T.Vector2(Math.max(.001, rr), y)); } return p; }
@@ -21,7 +22,8 @@ export function monterFlamme(canvas, { allumee = true } = {}) {
   const pg = new T.BufferGeometry(); pg.setAttribute("position", new T.BufferAttribute(pos, 3));
   const etincelles = new T.Points(pg, new T.PointsMaterial({ color: 0xc8ff3d, size: .09, transparent: true, opacity: .9, blending: T.AdditiveBlending, depthWrite: false })); scene.add(etincelles);
   const GRIS = new T.Color(0x5a5f55), GRIS_E = new T.Color(0x111310); let on = allumee, t0 = performance.now(), raf = 0, dernier = t0;
-  function taille() { const w = canvas.clientWidth || 260, h = canvas.clientHeight || 260; rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  const A = allure(() => taille());
+  function taille() { const w = canvas.clientWidth || 260, h = canvas.clientHeight || 260; rendu.setPixelRatio(A.finesse(2)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   taille(); addEventListener("resize", taille);
   function image(t) {
     const s = (t - t0) / 1000, dt = Math.min(.05, (t - dernier) / 1000); dernier = t; const vif = on ? 1 : 0;
@@ -34,7 +36,7 @@ export function monterFlamme(canvas, { allumee = true } = {}) {
     contre.intensity = on ? 26 + Math.sin(s * 7) * 6 : 0; scene.rotation.y = Math.sin(s * .6) * .25; scene.position.y = Math.sin(s * 1.4) * .08;
     rendu.render(scene, cam);
   }
-  function boucle(t) { raf = 0; if (!document.body.contains(canvas)) return arreter(); if (!document.hidden) image(t); if (!reduit) raf = requestAnimationFrame(boucle); }
+  function boucle(t) { raf = 0; if (!document.body.contains(canvas)) return arreter(); if (!document.hidden && A.passer(t)) image(t); if (!reduit) raf = requestAnimationFrame(boucle); }
   function arreter() { cancelAnimationFrame(raf); removeEventListener("resize", taille); rendu.dispose(); }
   raf = requestAnimationFrame(boucle); if (reduit) image(performance.now());
   return { allumer(v) { on = !!v; if (reduit) image(performance.now()); }, arreter };

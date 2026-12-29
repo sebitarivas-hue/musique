@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=127af308bb";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=127af308bb";
-import { BANQUE, preparer } from "./echantillons.js?v=127af308bb";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=127af308bb";
-import { chargerKit } from "./batterie.js?v=127af308bb";
-import { heros, etatBouton } from "../studio/heros.js?v=127af308bb";
-import { encoderWAV } from "../studio/wav.js?v=127af308bb";
-import { dessinerOscillo } from "../studio/visuels.js?v=127af308bb";
-import * as P from "../pistes/projet.js?v=127af308bb";
-import { Stockage } from "../pistes/stockage.js?v=127af308bb";
-import * as A from "./accords.js?v=127af308bb";
-import * as V from "./voicings.js?v=127af308bb";
-import * as G from "./grille.js?v=127af308bb";
-import { partitionSVG } from "./partition.js?v=127af308bb";
-import { monterNotions } from "../pistes/notions.js?v=127af308bb";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=127af308bb";
-import { monterChemin } from "./chemin.js?v=127af308bb";
+import * as H from "./theorie.js?v=d024f82452";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=d024f82452";
+import { BANQUE, preparer } from "./echantillons.js?v=d024f82452";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=d024f82452";
+import { chargerKit } from "./batterie.js?v=d024f82452";
+import { heros, etatBouton } from "../studio/heros.js?v=d024f82452";
+import { encoderWAV } from "../studio/wav.js?v=d024f82452";
+import { dessinerOscillo } from "../studio/visuels.js?v=d024f82452";
+import * as P from "../pistes/projet.js?v=d024f82452";
+import { Stockage } from "../pistes/stockage.js?v=d024f82452";
+import * as A from "./accords.js?v=d024f82452";
+import * as V from "./voicings.js?v=d024f82452";
+import * as G from "./grille.js?v=d024f82452";
+import { partitionSVG } from "./partition.js?v=d024f82452";
+import { monterNotions } from "../pistes/notions.js?v=d024f82452";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=d024f82452";
+import { monterChemin } from "./chemin.js?v=d024f82452";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -79,7 +79,7 @@ function notesAu(t) { const v = etat.vivant, out = new Set(); for (const e of v.
 const montrerFond = colonnes => { etat.fond = colonnes ? { colonnes } : null; etat.cleVivant = null; majVivant([], -1); };
 function boucle() {
   requestAnimationFrame(boucle);
-  const cv = document.querySelector(".vue-h:not([hidden]) .scene-onde"); if (cv) { let x = null; if (etat.lecture && etat.analyseur) { x = new Float32Array(etat.analyseur.fftSize); etat.analyseur.getFloatTimeDomainData(x); } dessinerOscillo(cv, x); }
+  const cv = document.querySelector(".vue-h:not([hidden]) .scene-onde"); if (cv && (etat.lecture || cv._plat !== cv.clientWidth)) { cv._plat = etat.lecture ? -1 : cv.clientWidth; let x = null; if (etat.lecture && etat.analyseur) { x = new Float32Array(etat.analyseur.fftSize); etat.analyseur.getFloatTimeDomainData(x); } dessinerOscillo(cv, x); }
   if (etat.vivant && etat.ctx) { const v = etat.vivant; let t = etat.ctx.currentTime - v.t0; if (t >= 0) { if (v.boucle) t %= v.duree; const notes = notesAu(t); let c = -1; if (etat.fond) c = etat.fond.colonnes.findIndex(k => t >= k.de && t < k.a); const cle = notes.join(",") + "|" + c; if (cle !== v.cle) { v.cle = cle; majVivant(notes, c); } } }
   if (etat.suivi && etat.ctx) { const t = (etat.ctx.currentTime - etat.suivi.t0) % etat.suivi.duree, i = Math.max(0, Math.floor(t / etat.suivi.mesure)); if (i !== etat.suivi.i) { etat.suivi.i = i; document.querySelectorAll(etat.suivi.selecteur).forEach((c, k) => c.classList.toggle("actif", k === i)); etat.accordCourant = i; } }
 }

@@ -4,7 +4,8 @@
 // inclinaison d'axe et leur propre orbite elliptique inclinée autour du soleil (excentricité et inclinaison d'après les vraies, les distances sont resserrées).
 // Le soleil remplace la flamme : éteint tant qu'on n'a pas joué aujourd'hui, de plus en plus brillant au fil des parties, remis à zéro à minuit (donnees.soleil.eclat, de 0 à 1).
 // La caméra vole, plonge vers la planète touchée ; les étiquettes sont de vrais boutons HTML (clavier, lecteur d'écran). Three.js (licence MIT) est dans vendor/.
-import * as T from "./vendor/three.module.min.js?v=127af308bb";
+import * as T from "./vendor/three.module.min.js?v=d024f82452";
+import { allure } from "./allure.js?v=d024f82452";
 
 const alea = graine => { let s = graine >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; };
 const bornes = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -235,7 +236,8 @@ export function monterGalaxie(canvas, conteneur, donnees, { onChoix = () => {}, 
   const vu = new T.Vector3(), cibleT = new T.Vector3(); let decal = 0, focus = null, pauseJusqua = 0, raf = 0, glisse = null, depart = null, D0 = 6 + .9 * aph;
   const etat = { yaw: .3, pitch: .62, dist: D0 * 2.4, tx: 0, ty: 0, tz: 0 }, but = { yaw: .3, pitch: .62, dist: D0, tx: 0, ty: 0, tz: 0, zoom: 1 }, para = { x: 0, y: 0 };
   let t0 = performance.now(), dernier = t0; if (reduit) Object.assign(etat, but);
-  function taille() { const w = canvas.clientWidth || 320, h = canvas.clientHeight || 320; rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  const A = allure(() => taille());
+  function taille() { const w = canvas.clientWidth || 320, h = canvas.clientHeight || 320; rendu.setPixelRatio(A.finesse(2)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
     D0 = Math.max(6 + .9 * aph, aph * .68 / (Math.tan(26 * RAD) * Math.min(1, cam.aspect))); if (!focus) but.dist = D0 / but.zoom; if (reduit) image(performance.now()); }  // tout le système tient dans l'écran, même en portrait
   taille(); addEventListener("resize", taille); const suivi = typeof ResizeObserver === "function" ? new ResizeObserver(taille) : null; if (suivi) suivi.observe(canvas);
   const pause = () => { pauseJusqua = performance.now() + 2500; };
@@ -274,7 +276,7 @@ export function monterGalaxie(canvas, conteneur, donnees, { onChoix = () => {}, 
     couchesEtoiles.forEach((e, q) => { e.rotation.y = s * .002 * (q + 1); }); rendu.render(scene, cam);
   }
   let fini = false;
-  function boucle(tm) { raf = 0; if (!document.body.contains(canvas)) return arreter(); if (!document.hidden) image(tm); if (!reduit) raf = requestAnimationFrame(boucle); }
+  function boucle(tm) { raf = 0; if (!document.body.contains(canvas)) return arreter(); if (!document.hidden && A.passer(tm)) image(tm); if (!reduit) raf = requestAnimationFrame(boucle); }
   function arreter() { fini = true; cancelAnimationFrame(raf); removeEventListener("resize", taille); if (suivi) suivi.disconnect(); rendu.dispose(); }
   raf = requestAnimationFrame(boucle); if (reduit) image(performance.now());
   return { choisir, retour, arreter, eclat: v => { regler(v); if (reduit) image(performance.now()); } };

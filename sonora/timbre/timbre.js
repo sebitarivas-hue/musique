@@ -1,11 +1,12 @@
 // TIMBRE : la salle de jeux de l'oreille. Sept jeux (le septième, Le mot juste, sur le lexique de l'Atlas), de vrais enregistrements de la banque du site, des questions tirées au hasard à chaque partie
 // (deux élèves côte à côte n'ont jamais la même série). La logique pure est dans jeu_logique.js, testée dans Node.
-import { UNIVERS, TOUS, parUnivers } from "./univers.js?v=127af308bb";
-import { NIVEAUX, MANCHES, creerQuestions, points, etoilesDe, niveauOuvert, creerIntrus, creerHautBas, ajouterMemoire, creerPaires, survieParams, niveauJoueur, titreJoueur } from "./jeu_logique.js?v=127af308bb";
-import { preparer, mixer } from "../harmonie/echantillons.js?v=127af308bb";
+import { UNIVERS, TOUS, parUnivers } from "./univers.js?v=d024f82452";
+import { NIVEAUX, MANCHES, creerQuestions, points, etoilesDe, niveauOuvert, creerIntrus, creerHautBas, ajouterMemoire, creerPaires, survieParams, niveauJoueur, titreJoueur } from "./jeu_logique.js?v=d024f82452";
+import { preparer, mixer } from "../harmonie/echantillons.js?v=d024f82452";
 import { monter } from "./scene.js?v=20261117c";
-import { questionsMots } from "./quiz_logique.js?v=127af308bb";
-import { dessin } from "../orchestre/icones.js?v=127af308bb";
+import { lent } from "./allure.js?v=d024f82452";
+import { questionsMots } from "./quiz_logique.js?v=d024f82452";
+import { dessin } from "../orchestre/icones.js?v=d024f82452";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -98,10 +99,10 @@ function troisD(defs, avecSource = false) {
 // Pose chaque bouton sur son objet, à chaque image. Les objets ne bougent plus une fois la caméra arrivée : les boutons restent immobiles.
 function ancrer() {
   cancelAnimationFrame(App.raf3d); if (!TROISD) return;
-  const tic = () => { if (App.ecran !== "partie") return; const A = Monde.ancres();
-    document.querySelectorAll("[data-ancre]").forEach(el => { const a = A[el.dataset.ancre]; if (!a) { el.style.visibility = "hidden"; return; } const t = Math.round(Math.max(64, Math.min(220, a.s))), x = Math.round(a.x - t / 2), y = Math.round(a.y - t / 2);
+  let pose = 0; const tic = tm => { if (App.ecran !== "partie") return; if (tm - pose < 120) { App.raf3d = requestAnimationFrame(tic); return; } const A = Monde.ancres(); let tous = true;   // une fois tous les boutons posés, une vérification toutes les 120 ms suffit (la page peut changer de taille)
+    document.querySelectorAll("[data-ancre]").forEach(el => { const a = A[el.dataset.ancre]; if (!a) { tous = false; el.style.visibility = "hidden"; return; } const t = Math.round(Math.max(64, Math.min(220, a.s))), x = Math.round(a.x - t / 2), y = Math.round(a.y - t / 2);
       if (el._x !== x || el._y !== y || el._t !== t) { el._x = x; el._y = y; el._t = t; el.style.left = x + "px"; el.style.top = y + "px"; el.style.width = el.style.height = t + "px"; } el.style.visibility = ""; });
-    App.raf3d = requestAnimationFrame(tic); };
+    pose = tous ? tm || 0 : 0; App.raf3d = requestAnimationFrame(tic); };
   tic();
 }
 const couleurDe = id => parUnivers(TOUS.find(t => t.id === id).univers).couleurs[0];
@@ -404,14 +405,15 @@ function collection() {
 
 /* ---------- L'orbe : le son dessiné en cercle, à partir de ce qui sort vraiment du haut-parleur ---------- */
 (function orbe() {
-  const N = 56, lisse = new Float32Array(N), reduit = matchMedia("(prefers-reduced-motion: reduce)").matches; let t = 0;
-  (function dessiner() {
-    requestAnimationFrame(dessiner); const cv = document.getElementById("orbe-cv"); if (!cv || App.ecran !== "partie") return; const g = cv.getContext("2d"), W = cv.width, R = W * .27, C = W / 2; g.clearRect(0, 0, W, W); t += .02;
+  const N = 56, lisse = new Float32Array(N), reduit = matchMedia("(prefers-reduced-motion: reduce)").matches; let t = 0, avant = 0;
+  (function dessiner(tm) {
+    requestAnimationFrame(dessiner); if (tm - avant < 30) return; avant = tm || 0; const cv = document.getElementById("orbe-cv"); if (!cv || App.ecran !== "partie") return; const g = cv.getContext("2d"), W = cv.width, R = W * .27, C = W / 2; g.clearRect(0, 0, W, W); t += .04;
     let data = null; if (analyseur && source) { data = new Uint8Array(analyseur.frequencyBinCount); analyseur.getByteFrequencyData(data); }
     const col = getComputedStyle(document.documentElement).getPropertyValue("--c").trim() || "#7c5cff"; let moy = 0;
-    for (let i = 0; i < N; i++) { const k = i < N / 2 ? i : N - 1 - i, cible = data ? data[Math.min(data.length - 1, Math.floor(Math.pow(k / (N / 2), 1.4) * data.length * .7))] / 255 : (reduit ? .1 : .1 + .06 * Math.sin(t * 2 + i * .45)); lisse[i] += (cible - lisse[i]) * .3; moy += lisse[i]; }
-    moy /= N; if (data) Monde.son(moy * 1.6); const rc = R * (.86 + moy * .5), gr = g.createRadialGradient(C, C - rc * .3, rc * .1, C, C, rc); gr.addColorStop(0, "#fff"); gr.addColorStop(.25, col); gr.addColorStop(1, "rgba(0,0,0,.55)");
-    g.shadowColor = col; g.shadowBlur = 40 + moy * 120; g.fillStyle = gr; g.beginPath(); g.arc(C, C, rc, 0, 6.3); g.fill(); g.shadowBlur = 0; g.lineCap = "round"; g.lineWidth = W * .016;
+    for (let i = 0; i < N; i++) { const k = i < N / 2 ? i : N - 1 - i, cible = data ? data[Math.min(data.length - 1, Math.floor(Math.pow(k / (N / 2), 1.4) * data.length * .7))] / 255 : (reduit ? .1 : .1 + .06 * Math.sin(t * 2 + i * .45)); lisse[i] += (cible - lisse[i]) * .45; moy += lisse[i]; }
+    moy /= N; if (data) Monde.son(moy * 1.6); if (TROISD) return;   // en 3D, l'orbe à plat est cachée : on mesure le son pour le décor, on ne dessine rien
+    const rc = R * (.86 + moy * .5), gr = g.createRadialGradient(C, C - rc * .3, rc * .1, C, C, rc); gr.addColorStop(0, "#fff"); gr.addColorStop(.25, col); gr.addColorStop(1, "rgba(0,0,0,.55)");
+    g.shadowColor = col; g.shadowBlur = lent() ? 0 : 40 + moy * 120; g.fillStyle = gr; g.beginPath(); g.arc(C, C, rc, 0, 6.3); g.fill(); g.shadowBlur = 0; g.lineCap = "round"; g.lineWidth = W * .016;
     for (let i = 0; i < N; i++) { const a = i / N * 6.283 - 1.571, r0 = R * 1.22, r1 = r0 + 6 + lisse[i] * W * .2; g.strokeStyle = i % 2 ? col : "#fff"; g.globalAlpha = .35 + lisse[i] * .65; g.beginPath(); g.moveTo(C + Math.cos(a) * r0, C + Math.sin(a) * r0); g.lineTo(C + Math.cos(a) * r1, C + Math.sin(a) * r1); g.stroke(); }
     g.globalAlpha = 1;
   })();

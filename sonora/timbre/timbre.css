@@ -137,3 +137,5 @@ main { width: min(1080px, 100%); margin: 0 auto; padding: 0 16px 28px; } main:fo
   font: 700 normal clamp(1.05rem, 3.8vw, 1.4rem)/1.35 var(--f-texte, system-ui); text-transform: none; text-wrap: pretty; }
 .consigne.mot-def small { display: block; margin-bottom: 6px; font: 900 italic .9rem var(--f-titre); letter-spacing: .06em; text-transform: uppercase; color: var(--k, #ffd23f); }
 .mots-retenir { display: grid; gap: 6px; margin-top: 10px; text-align: left; font-size: .92rem; color: var(--txt2); } .mots-retenir b { color: var(--txt); }
+/* Appareil modeste (allure.js) : pas de flou derrière les panneaux, il oblige à recalculer tout l'écran à chaque image. Le verre devient un bleu nuit plein. */
+.allure-legere :is(.panneau, .niveau, .rep, .pad, .verdict, .fin-niveau, .retenir, .fiche, .onglets, .joueur, .haut .retour, .rond) { -webkit-backdrop-filter: none; backdrop-filter: none; }

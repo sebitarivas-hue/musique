@@ -1,7 +1,8 @@
 // Le monde de TIMBRE : un petit décor en 3D, la nuit. Une île avec une place de pierre, des falaises, des montagnes au loin, de l'eau, des maisons éclairées,
 // et de grandes lanternes qui flottent : une par jeu. Le décor vit (lanternes qui montent, lucioles, étoiles), suit le doigt ou la souris, et réagit au son.
 // Tout est fabriqué ici en formes simples (aucune image, aucun modèle à télécharger). Three.js (licence MIT) est dans vendor/.
-import * as T from "./vendor/three.module.min.js?v=127af308bb";
+import * as T from "./vendor/three.module.min.js?v=d024f82452";
+import { allure } from "./allure.js?v=d024f82452";
 
 const alea = g => () => { g |= 0; g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -76,7 +77,8 @@ export function monter(canvas, { couleurs = ["#7c5cff", "#ff3d7f", "#0ea5e9", "#
 
   // La caméra : elle regarde la place, se balance doucement, suit le doigt, et se tourne vers la lanterne choisie.
   const etat = { cx: 0, cy: 0, vx: 0, vy: 0, lacet: 0, cibleLacet: 0, niveau: 0, sombre: 0, fete: 0, large: 1 };
-  function taille() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; rendu.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5)); rendu.setSize(w, h, false); cam.aspect = w / h; etat.large = w / h; cam.fov = w / h < .8 ? 72 : 52; cam.updateProjectionMatrix(); }
+  const A = allure(() => taille());
+  function taille() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; rendu.setPixelRatio(A.finesse(1.5)); rendu.setSize(w, h, false); cam.aspect = w / h; etat.large = w / h; cam.fov = w / h < .8 ? 72 : 52; cam.updateProjectionMatrix(); }
   taille(); addEventListener("resize", taille);
   const bouge = (x, y) => { etat.cx = (x / innerWidth - .5) * 2; etat.cy = (y / innerHeight - .5) * 2; };
   addEventListener("pointermove", e => bouge(e.clientX, e.clientY), { passive: true });
@@ -197,8 +199,8 @@ export function monter(canvas, { couleurs = ["#7c5cff", "#ff3d7f", "#0ea5e9", "#
     feu.intensity = (240 + Math.sin(s * 7) * 16) * (1 - .65 * J.k) + etat.niveau * 500; cristaux.forEach((c, i) => c.material.opacity = .4 + Math.sin(s * 1.5 + i) * .15 + etat.niveau * .4); anneau.rotation.z = s * .05;
     rendu.render(scene, cam);
   }
-  function boucle(t) { raf = 0; if (!actif || document.hidden) return; image(t); if ((!reduit && !calme) || J.eclats.length || (J.k > 0 && J.k < 1)) raf = requestAnimationFrame(boucle); }
-  const relance = () => { if (!raf) raf = requestAnimationFrame(boucle); }; document.addEventListener("visibilitychange", relance); relance();
+  function boucle(t) { raf = 0; if (!actif || document.hidden) return; if (A.passer(t)) image(t); if ((!reduit && !calme && (!A.fige() || t < eveil)) || J.eclats.length || (J.k > 0 && J.k < 1)) raf = requestAnimationFrame(boucle); }
+  let eveil = 0; const relance = () => { eveil = performance.now() + 1200; if (!raf) raf = requestAnimationFrame(boucle); }; document.addEventListener("visibilitychange", relance); relance();
   return {
     choisir(i) { lanternes.forEach((g, k) => g.userData.cible = i == null ? 1 : k === i ? 1.45 : .78); etat.cibleLacet = i == null ? 0 : -(i - (lanternes.length - 1) / 2) * .11; relance(); },
     son(n) { etat.niveau = Math.max(etat.niveau, Math.min(1, n)); }, fete() { etat.fete = 1; relance(); }, redessiner: relance,

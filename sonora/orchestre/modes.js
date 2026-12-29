@@ -1,8 +1,8 @@
 // SONORA Orchestre, espace 01 : les modes de jeu, propres à chaque instrument (28/12/2026, Sébastien : « des menus plus adaptés à chaque instrument, les roulements pour les percus,
 // les voyelles pour le chœur, et une interface plus immédiate pour les modes de jeux sans prendre trop de place »). Sans DOM, testé dans Node.
 // Un mode choisi reste actif : le clavier, les registres et la gamme jouent avec lui. `imite` : pas d'enregistrement de cette technique, l'écran le dit.
-import { PIZZICATO, TREMOLO, COL_LEGNO, STACCATO, MARCATO, HARMONIQUES, ROULEMENTS, ROULEMENTS_RECONSTITUES, jouables, gamme } from "./donnees.js?v=127af308bb";
-import { roulement, frappeFinale } from "./boucle.js?v=127af308bb";
+import { PIZZICATO, TREMOLO, COL_LEGNO, STACCATO, MARCATO, HARMONIQUES, ROULEMENTS, ROULEMENTS_RECONSTITUES, jouables, gamme } from "./donnees.js?v=d024f82452";
+import { roulement, frappeFinale } from "./boucle.js?v=d024f82452";
 
 export const VOYELLES = [["a", "A"], ["e", "É"], ["i", "I"], ["o", "O"], ["u", "OU"]];
 export const banqueVoyelle = (banque, v) => banque + (v === "a" ? "" : "-" + v);

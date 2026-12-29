@@ -1,5 +1,5 @@
 /* La neige de Noël (demande de Sébastien, 24/12/2026) : des flocons sur toutes les pages, et un peu de neige posée sur les deux portes de l'accueil.
-   Elle s'arrête d'elle-même le 4 janvier 2027 (rentrée). Elle ne bloque aucun clic, se met en pause quand la page est cachée, ne s'imprime pas,
+   Elle s'arrête d'elle-même le 4 janvier 2027 (rentrée). Elle ne bloque aucun clic, ne tombe que trente secondes sur les pages de travail (l'accueil des deux portes la garde), s'efface sur un appareil qui peine, se met en pause quand la page est cachée, ne s'imprime pas,
    ne tombe pas si l'appareil demande moins d'animations, et un bouton au bas de la page l'arrête (le choix est gardé). */
 (function () {
   "use strict";
@@ -55,11 +55,15 @@
     var pres = Math.random(), t = 8 + pres * pres * (portes.length ? 24 : 16);
     return { x: hasard(0, L), y: partout ? hasard(-H * .2, H) : -30, t: t, v: 14 + t * 1.8, o: hasard(0, 6.3), a: hasard(8, 26), r: hasard(0, 6.3), vr: hasard(-.5, .5), g: t < 11 ? 0 : Math.random() < .5 ? 1 : 2 };
   }
+  var faible = (navigator.hardwareConcurrency || 8) <= 2 || (navigator.deviceMemory || 8) <= 2, debut = 0, lentes = 0, vues = 0;
+  function fondre() { toile.style.transition = "opacity 2s"; toile.style.opacity = "0"; setTimeout(function () { active = false; arreter(); }, 2100); fondre = function () {}; }
   function tomber(t) {
     image = 0;
     if (!toile.isConnected || !active) return;
     image = requestAnimationFrame(tomber);
     if (t - avant < 30) return;   /* 30 images par seconde suffisent, et laissent la machine au son */
+    debut = debut || t; vues++; if (t - avant > 70) lentes++;
+    if ((!portes.length && t - debut > 30000) || (vues > 40 && lentes > vues / 2)) fondre();
     var dt = Math.min(.1, (t - avant) / 1000); avant = t;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height);
     for (var i = 0; i < flocons.length; i++) {
@@ -69,7 +73,7 @@
       ctx.setTransform(c, s, -s, c, x * D, f.y * D); ctx.globalAlpha = .55 + f.t / 50; ctx.drawImage(modeles[f.g], -f.t / 2, -f.t / 2, f.t, f.t);
     }
   }
-  function marcher() { if (active && !calme && !document.hidden && !image) { avant = performance.now(); image = requestAnimationFrame(tomber); } }
+  function marcher() { if (active && !calme && !faible && !document.hidden && !image) { avant = performance.now(); image = requestAnimationFrame(tomber); } }
   function arreter() { if (image) cancelAnimationFrame(image); image = 0; if (ctx) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, toile.width, toile.height); } }
 
   if (!calme) {
@@ -82,7 +86,7 @@
   if (pied) {
     var b = document.createElement("button"); b.type = "button"; b.className = "neige-b";
     var dire = function () { b.textContent = active ? "Arrêter la neige" : "Remettre la neige"; document.documentElement.classList.toggle("neige-off", !active); };
-    b.addEventListener("click", function () { active = !active; try { localStorage.setItem("neige", active ? "oui" : "non"); } catch (e) { /* navigation privée */ } dire(); if (active) marcher(); else arreter(); });
+    b.addEventListener("click", function () { active = !active; if (active && toile) { toile.style.transition = "none"; toile.style.opacity = "1"; debut = vues = lentes = 0; } try { localStorage.setItem("neige", active ? "oui" : "non"); } catch (e) { /* navigation privée */ } dire(); if (active) marcher(); else arreter(); });
     dire(); if (!calme || portes.length) pied.appendChild(b);
   } else document.documentElement.classList.toggle("neige-off", !active);
   marcher();

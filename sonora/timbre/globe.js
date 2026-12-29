@@ -2,7 +2,8 @@
 // d'une question à l'autre, un truc super chiadé »). Une Terre de nuit en 3D ; après chaque réponse, un petit avion vole en arc jusqu'au lieu de la musique,
 // la caméra le suit, l'escale s'allume. On part d'Ablon-sur-Seine, la ville du collège.
 // Les continents viennent de terres.json (Natural Earth, domaine public ; outils/monde/terres_globe.py). Three.js (licence MIT) est dans vendor/.
-import * as T from "./vendor/three.module.min.js?v=127af308bb";
+import * as T from "./vendor/three.module.min.js?v=d024f82452";
+import { allure } from "./allure.js?v=d024f82452";
 
 const R = 10, DEG = Math.PI / 180, ABLON = [2.42, 48.72];
 const vers = (lon, lat, r = R) => new T.Vector3(r * Math.cos(lat * DEG) * Math.sin(lon * DEG), r * Math.sin(lat * DEG), r * Math.cos(lat * DEG) * Math.cos(lon * DEG));
@@ -119,14 +120,15 @@ export function monterGlobe(canvas, terres, lumieres, { frontieres = [], pays = 
   const camPos = new T.Vector3(), camVise = new T.Vector3(), tmp = new T.Vector3();
   camPos.copy(vers(ABLON[0] - 25, ABLON[1] - 18, R * 3.2)); camVise.set(0, 0, 0);
   let vue = "survol";   // « survol » au-dessus de l'escale, « vol » derrière l'avion, « tout » le voyage entier
+  const A = allure(() => taille());
   function taille() {
-    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; rendu.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rendu.setSize(w, h, false);
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; rendu.setPixelRatio(A.finesse(2)); rendu.setSize(w, h, false);
     cam.aspect = w / h; if (w > 900) cam.setViewOffset(w, h, -w * .2, 0, w, h); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix();
   }
   addEventListener("resize", taille); taille();
   let arret = false, dernier = performance.now();
   function image(now) {
-    if (arret) return; requestAnimationFrame(image); const dt = Math.min(.05, (now - dernier) / 1000); dernier = now;
+    if (arret) return; requestAnimationFrame(image); if (!A.passer(now)) return; const dt = Math.min(.05, (now - dernier) / 1000); dernier = now;
     const v = ICI.vol; let ici, devant;
     if (v) {
       const t = Math.min(1, (now - v.t0) / v.duree), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
