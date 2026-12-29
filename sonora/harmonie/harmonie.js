@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=5931c6bfd3";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=5931c6bfd3";
-import { BANQUE, preparer } from "./echantillons.js?v=5931c6bfd3";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=5931c6bfd3";
-import { chargerKit } from "./batterie.js?v=5931c6bfd3";
-import { heros, etatBouton } from "../studio/heros.js?v=5931c6bfd3";
-import { encoderWAV } from "../studio/wav.js?v=5931c6bfd3";
-import { dessinerOscillo } from "../studio/visuels.js?v=5931c6bfd3";
-import * as P from "../pistes/projet.js?v=5931c6bfd3";
-import { Stockage } from "../pistes/stockage.js?v=5931c6bfd3";
-import * as A from "./accords.js?v=5931c6bfd3";
-import * as V from "./voicings.js?v=5931c6bfd3";
-import * as G from "./grille.js?v=5931c6bfd3";
-import { partitionSVG } from "./partition.js?v=5931c6bfd3";
-import { monterNotions } from "../pistes/notions.js?v=5931c6bfd3";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=5931c6bfd3";
-import { monterChemin } from "./chemin.js?v=5931c6bfd3";
+import * as H from "./theorie.js?v=4afdd0c6e5";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=4afdd0c6e5";
+import { BANQUE, preparer } from "./echantillons.js?v=4afdd0c6e5";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=4afdd0c6e5";
+import { chargerKit } from "./batterie.js?v=4afdd0c6e5";
+import { heros, etatBouton } from "../studio/heros.js?v=4afdd0c6e5";
+import { encoderWAV } from "../studio/wav.js?v=4afdd0c6e5";
+import { dessinerOscillo } from "../studio/visuels.js?v=4afdd0c6e5";
+import * as P from "../pistes/projet.js?v=4afdd0c6e5";
+import { Stockage } from "../pistes/stockage.js?v=4afdd0c6e5";
+import * as A from "./accords.js?v=4afdd0c6e5";
+import * as V from "./voicings.js?v=4afdd0c6e5";
+import * as G from "./grille.js?v=4afdd0c6e5";
+import { partitionSVG } from "./partition.js?v=4afdd0c6e5";
+import { monterNotions } from "../pistes/notions.js?v=4afdd0c6e5";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=4afdd0c6e5";
+import { monterChemin } from "./chemin.js?v=4afdd0c6e5";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -353,7 +353,9 @@ const essai = {
 const CH = monterChemin({ esc, etat, jouerPiano, jouerFichier, essai, stop, lire, garder, points, aller: h => aller(h), zone: $("v-chemin") });
 const vueChemin = () => { chargerInstr("piano").then(() => chargerInstr(sonEssai)); etat.etape ? CH.vue(etat.etape) : CH.accueil(); etat.etape = null; };
 const VUES = { chemin: vueChemin, explorer: vueExplorer, progressions: vueProgressions, jeu: vueJeu, composer: vueComposer };
-function vue(v) { stop(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
+// La vraie batterie et la vraie basse (3 Mo) ne se téléchargent que dans les vues qui ont un accompagnement (29/12/2026, machines et connexions modestes) ; en attendant, la batterie calculée joue.
+function groupeReel() { if (groupeReel.fait) return; groupeReel.fait = 1; chargerKit(); preparer("basse", new OfflineAudioContext(1, 1, SR)).then(L => { if (L) mettreReel("basse", L); }).catch(() => {}); }
+function vue(v) { stop(); if (v !== "chemin" && v !== "explorer") groupeReel(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
 document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => vue(b.dataset.v));
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 etat.tonique = lire("tonique", 0); etat.mode = H.MODES[lire("mode", "ionien")] ? lire("mode", "ionien") : "ionien"; etat.instrument = TOUS.includes(lire("instrument", "piano")) ? lire("instrument", "piano") : "piano"; etat.compo = (lire("compo", []) || []).filter(d => Number.isInteger(d) && d >= 0 && d < 7).slice(0, 16);
@@ -389,10 +391,9 @@ const barreH = document.createElement("div"); barreH.className = "barre-h"; barr
 const reel = id => id === "#jouer" ? barreH : id === "+" ? ($("b-ajouter-gamme") && !$("b-ajouter-gamme").disabled ? $("b-ajouter-gamme") : $("b-ajouter")) : $(id);
 barreH.onclick = e => { const b = e.target.closest("button[data-r]"); if (!b) return; if (b.dataset.r === "#jouer") { document.body.classList.toggle("jouer-ouvert"); return; } const r = reel(b.dataset.r); if (r && !r.disabled) r.click(); };
 function majBarreH() {
-  const liste = matchMedia("(max-width: 700px)").matches ? BARRE[etat.vue] : null; barreH.hidden = !liste; document.body.classList.toggle("avec-barre-h", !!liste); if (!liste) return;
+  const liste = matchMedia("(max-width: 700px)").matches ? BARRE[etat.vue] : null; if (barreH.hidden === !!liste) barreH.hidden = !liste; document.body.classList.toggle("avec-barre-h", !!liste); if (!liste) return;
   if (barreH.dataset.vue !== etat.vue) { barreH.dataset.vue = etat.vue; barreH.innerHTML = liste.map(([id, lib]) => `<button type="button" data-r="${id}"${id === liste[0][0] || id === "+" ? ' class="principal"' : ""}></button>`).join(""); }
   liste.forEach(([id, lib], i) => { const b = barreH.children[i], r = reel(id); if (!b) return; const lit = r && id !== "#jouer" && /Arrêter/.test(r.textContent) && i === 0; const t = lit ? "Arrêter" : (id === "+" && r && r.id === "b-ajouter-gamme" ? "Ajouter cet accord" : lib); if (b.textContent !== t) b.textContent = t; b.disabled = !r || r.disabled; b.setAttribute("aria-pressed", id === "#jouer" ? String(document.body.classList.contains("jouer-ouvert")) : i === 0 ? String(!!lit) : "false"); });
 }
 setInterval(majBarreH, 250); addEventListener("resize", majBarreH);
-chargerKit(); preparer("basse", new OfflineAudioContext(1, 1, SR)).then(L => { if (L) mettreReel("basse", L); }).catch(() => {});   // la vraie batterie (enregistrée) se charge en arrière-plan ; en attendant, la batterie calculée joue
 window.HARMONIE_PRET = true;

@@ -4,14 +4,18 @@
 //              joués à deux mesures, au tempo du projet ;
 //   Sons       les neuf sons de synthèse d'Harmonie (basse 808, sous-basse, lead, nappe, piano électrique, pincé, orgue rock, cloches, stab) sur la note et la durée de son choix.
 // Tout est fabriqué à la demande, sans fichier ni réseau, et reproductible. Sans DOM : testé dans Node.
-import { son as pieceBatterie, rendreBatterie, SONS_BATTERIE, KITS, GROUPES_KITS, chargerKit, chargerTousLesKits, assurerKit } from "../harmonie/batterie.js?v=5931c6bfd3";
+import { son as pieceBatterie, rendreBatterie, SONS_BATTERIE, KITS, GROUPES_KITS, chargerKit, assurerKit } from "../harmonie/batterie.js?v=4afdd0c6e5";
 export { KITS, GROUPES_KITS, assurerKit };   // le séquenceur à pas (panneaux.js) liste les kits et charge celui qu'on choisit
-export const preparerBatterie = (ctx, base) => chargerKit(ctx, base, "reel").then(() => chargerTousLesKits(ctx, base));   // la vraie batterie d'abord, puis les autres kits enregistrés, en arrière-plan au démarrage de Pistes
-import { GENRES } from "../harmonie/genres.js?v=5931c6bfd3";
-import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=5931c6bfd3";
-import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=5931c6bfd3";
-import { rendreSuite } from "../harmonie/son.js?v=5931c6bfd3";
-import { rendreSuiteEch, preparer } from "../harmonie/echantillons.js?v=5931c6bfd3";
+// Seule la vraie batterie est demandée d'avance, au premier geste ; les autres kits arrivent quand on les choisit (29/12/2026 : l'ouverture de Pistes téléchargeait près de 6 Mo de sons).
+export const preparerBatterie = (ctx, base) => chargerKit(ctx, base, "reel");
+// Le kit que joue un élément de la bibliothèque : le sien, celui de son rythme du monde, ou celui de son genre. À charger avant de fabriquer le son.
+export const kitDeElement = el => el.kit || (el.monde && (RYTHMES_MONDE.find(r => r.id === el.monde) || {}).kit) || (el.genre && (GENRES[el.genre] || {}).kit) || null;
+export const assurerElement = el => { const k = kitDeElement(el); return k ? assurerKit(k) : Promise.resolve(true); };
+import { GENRES } from "../harmonie/genres.js?v=4afdd0c6e5";
+import { SONS_SYNTHESE } from "../harmonie/sons_synthese.js?v=4afdd0c6e5";
+import { SONS_PERCUSSION } from "../harmonie/sons_percussion.js?v=4afdd0c6e5";
+import { rendreSuite } from "../harmonie/son.js?v=4afdd0c6e5";
+import { rendreSuiteEch, preparer } from "../harmonie/echantillons.js?v=4afdd0c6e5";
 
 export const NOMS_PIECES = { kick: "Grosse caisse", snare: "Caisse claire", clap: "Clap", hatc: "Charleston fermé", hato: "Charleston ouvert", rim: "Rimshot", tom: "Tom", cow: "Cloche", shaker: "Shaker", ride: "Cymbale ride", crash: "Cymbale crash" };
 // Des rythmes du monde, sur seize pas (huit, neuf ou douze quand le rythme l'exige). Les mêmes que ceux de l'atelier sonore du cours.
@@ -28,8 +32,8 @@ export const RYTHMES_MONDE = [
 ];
 // Les instruments enregistrés de la banque du site (VS Chamber Orchestra, Community Edition et VCSL, domaine public CC0, voir outils/banque_vsco.py) : de vraies notes, transposées à la hauteur demandée.
 // [nom dans la banque, nom affiché, famille, note de départ (dans l'étendue enregistrée)]
-export { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=5931c6bfd3";   // une seule liste pour tous les menus du site
-import { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=5931c6bfd3";
+export { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=4afdd0c6e5";   // une seule liste pour tous les menus du site
+import { INSTRUMENTS_ECH } from "../harmonie/instruments_banque.js?v=4afdd0c6e5";
 export const CATEGORIES = [["batterie", "Batterie"], ["rythmes", "Rythmes"], ["instruments", "Instruments"], ["percussions", "Percussions du monde"], ["effets", "Effets sonores"], ["sons", "Sons de synthèse"]];
 export const NOTES = Array.from({ length: 49 }, (_, i) => 24 + i);   // do1 à do5
 export const NOM_NOTE = m => ["do", "do♯", "ré", "ré♯", "mi", "fa", "fa♯", "sol", "sol♯", "la", "la♯", "si"][m % 12] + (Math.floor(m / 12) - 1);

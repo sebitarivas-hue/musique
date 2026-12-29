@@ -3,7 +3,9 @@
   if (!document.documentElement.dataset.outil) return;   // la salle de jeux des 6e et des 5e garde son allure (integrer.py, SALLE_DE_JEUX)
   const H = document.documentElement, O = H.dataset.outil, R = H.dataset.racine, P = n => "photos/" + n, J = n => "jeux/" + n, $ = s => document.querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
   const COUL = [["#4658FF", "#fff"], ["#D6FF00", "#11110F"], ["#0b6d5a", "#fff"], ["#FFC400", "#11110F"], ["#FF5638", "#11110F"]], url = f => `url("${R}espace/${f}.jpg")`, utilisees = new Set();
-  const image = (f, cl) => { const i = document.createElement("i"); i.className = cl; i.setAttribute("aria-hidden", "true"); i.style.background = url(f) + " center 22%/cover no-repeat"; i.dataset.p = f; return i; };
+  /* Une photo se télécharge quand on s'en approche (29/12/2026, ordinateurs et connexions modestes). */
+  const veille = window.IntersectionObserver ? new IntersectionObserver(L => L.forEach(x => { if (x.isIntersecting) { x.target.style.backgroundImage = url(x.target.dataset.p); veille.unobserve(x.target); } }), { rootMargin: "60% 25%" }) : null;
+  const image = (f, cl) => { const i = document.createElement("i"); i.className = cl; i.setAttribute("aria-hidden", "true"); i.style.background = "center 22%/cover no-repeat"; i.dataset.p = f; if (veille) veille.observe(i); else i.style.backgroundImage = url(f); return i; };
   const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstElementChild; };
   /* Les crédits des photos de la page, repliés tout en bas. */
   function credits(ou) {

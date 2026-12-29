@@ -1,5 +1,5 @@
 // Worker de compilation : le compilateur tourne hors du fil de l'interface et hors du fil audio.
-import { compiler } from "./index.js?v=5931c6bfd3";
+import { compiler } from "./index.js?v=4afdd0c6e5";
 self.onmessage = e => {
   const { id, source, options } = e.data;
   try {

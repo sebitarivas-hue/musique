@@ -1,6 +1,6 @@
 // Le chemin de l'harmonie : douze étapes, de deux notes à la musique d'aujourd'hui. Données seulement (textes, sons, questions) : testé dans Node.
 // Chaque étape : une idée, un enregistrement réel, un essai au clavier, une histoire datée, trois questions d'oreille, des liens.
-import * as H from "./theorie.js?v=5931c6bfd3";
+import * as H from "./theorie.js?v=4afdd0c6e5";
 
 // ---- petites phrases musicales : { t, duree, notes } en secondes
 const suite = (notes, d = 0.42) => notes.map((n, i) => ({ t: i * d, duree: d * 0.96, notes: [].concat(n) }));

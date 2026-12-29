@@ -207,7 +207,7 @@ window.TOILE = (() => {
       TR.set(t, o); return o;
     }
     const encre = (y, t, coul, k) => { const o = trace(t); y.globalAlpha = S.muet.has(t.k) ? .15 : k ? 1 : o.al; y.strokeStyle = y.fillStyle = coul; y.lineWidth = o.lw * (k || 1); y.lineJoin = "round"; y.lineCap = t.f === "c" ? "butt" : "round"; y.stroke(o.A); y.fill(o.B); if (k) { y.lineWidth = o.lw * .8; y.stroke(o.B); } y.globalAlpha = 1; };
-    const FOND = document.createElement("canvas"); let perime = true;
+    const FOND = document.createElement("canvas"); let perime = true, vuTete = -1;
     const minute = v => v < 60 ? v + " s" : Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0");
     function tirer() {
       perime = false; const d = c.width / LV; FOND.width = c.width; FOND.height = c.height; const y = FOND.getContext("2d"); y.setTransform(d, 0, 0, d, 0, 0); y.fillStyle = "#11110F"; y.fillRect(0, 0, LV, H); y.translate(-OX, 0); const vu = visible(), pas = vu <= 6 ? 1 : vu <= 12 ? 2 : vu <= 30 ? 5 : 10; y.font = '600 13px "Instrument Sans", Arial, sans-serif'; y.textBaseline = "bottom";
@@ -218,10 +218,11 @@ window.TOILE = (() => {
     }
     function peindre() {
       const u = S.joue && t0 && AC.currentTime >= t0 ? ((AC.currentTime - t0) % P) / S.d : -1; if (u >= 0 && L > LV && !trait && !pris && !tenue && (u * L < OX || u * L > OX + LV - 6)) { OX = borne(u * L - LV * .06, 0, L - LV); perime = true; }
-      if (perime) tirer(); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(FOND, 0, 0); x.restore(); x.save(); x.translate(-OX, 0); if (trait) encre(x, trait, C[trait.k][2]); if (u < 0) { VOIX.textContent = ""; return x.restore(); }
+      /* Ordinateurs lents (29/12/2026) : quand seule la tête avance, on ne repeint que la bande qu'elle vient de quitter. */
+      const net = perime || trait || u < 0 || vuTete < 0; if (perime) tirer(); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); if (net) x.drawImage(FOND, 0, 0); else { const d = c.width / LV, g = Math.max(0, Math.floor((vuTete * L - OX - LV * .02 - 14) * d)), l = Math.min(c.width - g, Math.ceil((LV * .02 + 28) * d)); if (l > 0) x.drawImage(FOND, g, 0, l, c.height, g, 0, l, c.height); } x.restore(); vuTete = trait ? -1 : u; x.save(); x.translate(-OX, 0); if (trait) encre(x, trait, C[trait.k][2]); if (u < 0) { VOIX.textContent = ""; return x.restore(); }
       /* Ce qui sonne s'éclaire, là où passe la tête de lecture. */
       const T1 = S.T.filter(t => { const [a, b] = etendue(t); return u >= a && u <= b + .02 && !S.muet.has(t.k); }); if (T1.length) { x.save(); x.beginPath(); x.rect(u * L - LV * .02, 0, LV * .02, H); x.clip(); T1.forEach(t => encre(x, t, "#F5F5E9", MA ? 1.8 : 1.2)); x.restore(); }
-      x.fillStyle = "#F5F5E9"; x.fillRect(u * L - 1.5, 0, 3, H); x.restore(); const n = nbVoix(u); VOIX.textContent = n ? (n > 999 ? Math.floor(n / 1000) + "\u00a0" + String(n % 1000).padStart(3, "0") : n) + " voix" : "";
+      x.fillStyle = "#F5F5E9"; x.fillRect(u * L - 1.5, 0, 3, H); x.restore(); const n = nbVoix(u), mot = n ? (n > 999 ? Math.floor(n / 1000) + "\u00a0" + String(n % 1000).padStart(3, "0") : n) + " voix" : ""; if (VOIX.textContent !== mot) VOIX.textContent = mot;
     }
     function boucle() { img = 0; if (!c.isConnected) return S.joue ? arreter() : void 0; peindre(); if (S.joue) img = requestAnimationFrame(boucle); } const relancer = () => { if (!img) img = requestAnimationFrame(boucle); };
     const maj = () => { perime = true; if (!pris && !trait) { const p1 = tour1(); if (p1 !== P) caler(() => { P = p1; }); choixDurees(); } $('[data-fait="loupe"]').hidden = S.d <= (LV < 560 ? 10 : LV < 900 ? 16 : 24); $('[data-fait="lent"]').disabled = S.d >= 120; $('[data-fait="vite"]').disabled = S.d <= 5; $(".to-vide").hidden = !!(S.T.length || trait); const Q1 = [...new Set(S.T.map(t => t.k))].sort((a, b) => a - b), m = $(".to-muets"); m.innerHTML = Q1.length ? `<span>Qui joue ?</span>` + Q1.map(k => `<button type="button" data-muet="${k}" aria-pressed="${!S.muet.has(k)}" style="--c:${C[k][2]}">${C[k][MA ? 0 : 1]} <b>${S.T.filter(t => t.k === k).length}</b></button>`).join("") : ""; m.querySelectorAll("[data-muet]").forEach(b => b.onclick = () => { const k = +b.dataset.muet; S.muet.has(k) ? S.muet.delete(k) : S.muet.add(k); equilibrer(); maj(); }); $('[data-fait="annuler"]').disabled = !S.T.length && !HIST.length; relancer(); };
