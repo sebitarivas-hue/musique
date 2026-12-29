@@ -1,9 +1,9 @@
 // Toute la banque de sons dans les menus de l'Orchestre (comparer deux timbres, variations, fugue). Demande de Sébastien (28/12/2026) : « il n'y a pas tous les sons dans le menu ».
 // L'orchestre du plan reste en tête, par familles ; le reste de la banque suit, rangé comme dans tous les autres menus du site. Le test à l'aveugle garde l'orchestre seul.
-import { FAMILLES, ORDRE_FAMILLES, SUPPLEMENT } from "./donnees.js?v=f2069a78af";
-import { POOL, etiquette } from "./timbres_logique.js?v=f2069a78af";
-import { INSTRUMENTS_ECH, FAMILLES_ECH } from "../harmonie/instruments_banque.js?v=f2069a78af";
-import { catalogue } from "../harmonie/echantillons.js?v=f2069a78af";
+import { FAMILLES, ORDRE_FAMILLES, SUPPLEMENT } from "./donnees.js?v=579f530343";
+import { POOL, etiquette } from "./timbres_logique.js?v=579f530343";
+import { INSTRUMENTS_ECH, FAMILLES_ECH } from "../harmonie/instruments_banque.js?v=579f530343";
+import { catalogue } from "../harmonie/echantillons.js?v=579f530343";
 
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const BOIS = /^(souffle|hautbois|anche|basson|sax|piccolo|cor-anglais|clarinette)/, CUIVRES = /^(cor|cors-|trompette|trombone|tuba)/;

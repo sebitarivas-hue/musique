@@ -1,10 +1,10 @@
 // Point d'entrée du compilateur SONORA. Aucune dépendance, aucune référence à l'interface : tourne dans un Worker, dans Node ou sur le fil principal.
-import { Diagnostics, rendre as rendreDiagnostic } from "./diagnostics.js?v=f2069a78af";
-import { analyser } from "./analyseur.js?v=f2069a78af";
-import { analyserSemantique } from "./sema.js?v=f2069a78af";
-import { optimiser } from "./optimise.js?v=f2069a78af";
-import { verifierGenerable, genererNoyau } from "./gen_js.js?v=f2069a78af";
-import { MODULES, MATHS } from "./bibliotheque.js?v=f2069a78af";
+import { Diagnostics, rendre as rendreDiagnostic } from "./diagnostics.js?v=579f530343";
+import { analyser } from "./analyseur.js?v=579f530343";
+import { analyserSemantique } from "./sema.js?v=579f530343";
+import { optimiser } from "./optimise.js?v=579f530343";
+import { verifierGenerable, genererNoyau } from "./gen_js.js?v=579f530343";
+import { MODULES, MATHS } from "./bibliotheque.js?v=579f530343";
 
 export { rendreDiagnostic, MODULES, MATHS };
 

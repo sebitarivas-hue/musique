@@ -113,3 +113,22 @@
   .dock { max-height: 48vh; } body:has(#dock:not([hidden])) .bl-haut, body:has(#dock:not([hidden])) #pistes-app .guide-toi { display: none; } body:has(#dock:not([hidden])) #pistes-app { grid-template-rows: auto auto auto minmax(150px, 1fr) auto auto; }
   .st-grille { gap: 6px; } .styles h2 { font-size: 1.7rem; } #pistes-app .st small { display: none; } #pistes-app .st b { padding-bottom: 7px; } }
 @media (min-width: 1360px) and (min-height: 600px) { .bl-ligne { grid-template-columns: var(--bl-pastille) repeat(8, minmax(0, 1fr)); } }
+/* 29/12/2026, tablette tenue au doigt : dans le cadre, l'en-tête de piste reprend ses cibles de 44 px (enregistrer, muet, solo, volume qui se glisse). Le panoramique est dans la console. */
+@media (min-width: 1001px) and (min-height: 600px) and (pointer: coarse) {
+  #pistes-app .ligne { --h-piste: 140px; }
+  #pistes-app .entete { display: grid; grid-template-columns: 44px 44px 44px minmax(0, 1fr); grid-template-rows: 34px 44px 34px; gap: 6px; align-content: start; padding: 6px 10px 6px 14px; }
+  #pistes-app .entete .ent-b { display: contents; } #pistes-app .entete .ent-k { display: none; }
+  #pistes-app .entete input[type=text] { grid-column: 1 / 5; grid-row: 1; min-height: 34px; height: 34px; }
+  #pistes-app .entete .ent-b button { grid-row: 2; min-width: 44px; min-height: 44px; padding: 0; } #pistes-app .entete .ent-b .b-arme { grid-column: 1; font-size: 0; } #pistes-app .entete .ent-b .b-muet { grid-column: 2; } #pistes-app .entete .ent-b .b-solo { grid-column: 3; }
+  #pistes-app .entete .b-arme::before { content: ""; display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--rouge); } #pistes-app .entete .b-arme[aria-pressed="true"]::before { background: #fff; }
+  #pistes-app .entete .vol-h { display: block; grid-column: 4; grid-row: 2; width: 100%; height: 44px; margin: 0; accent-color: var(--c, var(--acide)); }
+  #pistes-app .entete .ent-b .b-fx, #pistes-app .entete .ent-b .b-env { grid-row: 3; min-height: 34px; height: 34px; padding: 0 10px; } #pistes-app .entete .ent-b .b-fx { grid-column: 1 / 3; } #pistes-app .entete .ent-b .b-env { grid-column: 3 / 5; }
+}
+/* une petite fenêtre d'ordinateur (1001 à 1100 px) : l'en-tête du bureau, pas la grille de la tablette */
+@media (min-width: 1001px) and (max-width: 1100px) and (min-height: 600px) and (pointer: fine) {
+  #pistes-app .entete { display: block; } #pistes-app .entete .ent-b { display: flex; } #pistes-app .entete .ent-k { display: flex; } #pistes-app .entete .vol-h { display: none; }
+  #pistes-app .entete .ent-b button { min-width: 0; font-size: .78rem; } #pistes-app .entete .b-arme::before { display: none; }
+}
+/* 1240 à 1439 px : « Tous les outils » se réduit à son signe, pour laisser la place au zoom des pistes */
+@media (min-width: 1240px) and (max-width: 1439px) and (min-height: 600px) { body.simple.a-musique:not(.mode-blocs) #b-niveau { width: 44px; padding: 0; justify-content: center; font-size: 0 !important; } body.simple.a-musique:not(.mode-blocs) #b-niveau .ic { font-size: 1.1rem; margin: 0; } }
+@media (min-width: 1240px) and (max-width: 1339px) and (min-height: 600px) { .a-musique:not(.mode-blocs) .transport > .notion { display: none; } }
