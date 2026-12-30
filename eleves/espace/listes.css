@@ -97,6 +97,9 @@
 .espace body[data-ecran=site] #app#app .listen-yt { display: flex; align-items: center; justify-content: center; min-width: 96px; width: auto; min-height: 54px; height: auto; padding: 0 14px; border: 3px solid #11110F; border-radius: 0; background: #fff; box-sizing: border-box; text-decoration: none; }
 .espace body[data-ecran=site] #app#app .listen-yt .svc { font: 600 15px/1 "Instrument Sans", Arial, sans-serif; text-transform: none; letter-spacing: 0; color: #11110F; }
 .espace body[data-ecran=site] #app#app .listen-yt:hover { background: #D6FF00; }
+/* Le fond d'un bouton YouTube est toujours blanc : son texte et son dessin sont toujours noirs, même dans une liste
+   d'écoutes sur fond noir (séances des élèves, contraste 1,09 relevé à l'audit du 30/12/2026). */
+.espace body[data-ecran=site] #app#app a.listen-yt, .espace body[data-ecran=site] #app#app a.listen-yt :is(span, b, .svc, svg, svg *) { color: #11110F; } .espace body[data-ecran=site] #app#app a.listen-yt span { font-weight: 600; }
 .espace body[data-ecran=site] #app#app .consigne { border: 0; border-left: 14px solid #D6FF00; border-radius: 0; background: #fff; margin: 0 0 18px; padding: 12px 16px; }
 .espace body[data-ecran=site] #app#app .consigne .label { font: 700 15px/1.2 "Instrument Sans", Arial, sans-serif; }
 /* Les listes numérotées : le chiffre en grand */
