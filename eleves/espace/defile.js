@@ -1,6 +1,6 @@
 /* Le défilé de la révision : la partition d'orchestre complète, qui avance avec le disque (Sébastien, 29/12/2026 : « ici il faudrait un défilé temporel ! », « pourquoi ne pas faire comme dans la page où l'orchestre s'éclaire ? », « la partition partielle, tout à revoir »).
    Toutes les portées, tout le mouvement. Une portée s'éclaire quand elle joue, et sur la vraie photo le même groupe s'allume. Le motif est surligné partout où il passe. Toucher un nom agrandit sa famille.
-   Données : outils/pupitre.py ; gravure : faust/banque/ensembles/partition/. Photo de la Cinquième et contours : ceux de « Fais grandir l'orchestre » (outils/banque_orchestre.py) ; photo de L'Hiver : outils/defile_photo.py. */
+   Données : outils/pupitre.py ; gravure : ensembles/partition/ dans la banque de sons. Photo de la Cinquième et contours : ceux de « Fais grandir l'orchestre » (outils/banque_orchestre.py) ; photo de L'Hiver : outils/defile_photo.py. */
 window.DEFILE = (() => {
   // groupe de la photo : nom, centre (1400 x 934), puis son étage dans la planche des contours, ou son rectangle, ou "solo" (une silhouette) ; et ses portées. fam : première et dernière portée de chaque famille, à agrandir ensemble.
   const OE = {
