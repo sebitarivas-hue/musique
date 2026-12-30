@@ -1,12 +1,12 @@
 // SONORA Orchestre, espace 05 : construire une fugue. Le sujet et le contre-sujet s'écrivent sur une portée, avec un clavier de couleurs ; les voix entrent l'une après l'autre (sujet, réponse à la quinte, sujet à l'octave, réponse),
 // chacune avec l'instrument choisi, et le contre-sujet accompagne l'entrée suivante. Les sons sont ceux de la banque du site.
-import { parId, nomNote } from "./donnees.js?v=7c87544d3f";
-import { etiquette } from "./timbres_logique.js?v=7c87544d3f";
-import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=7c87544d3f";
-import { PAS, SECTIONS, SUJET_EXEMPLE, VOIX_PAR_DEFAUT, caler, exposition, fugueComplete, frottements, evenementsVoix } from "./fugue_logique.js?v=7c87544d3f";
-import { htmlGlossaire } from "./fugue_glossaire.js?v=7c87544d3f";
-import { rendreMelodie, sommer, lire, arreter, enCours, message, contexte, jouer, debut, perimee } from "./audio.js?v=7c87544d3f";
-import { htmlPortee, lierPortee } from "./portee.js?v=7c87544d3f";
+import { parId, nomNote } from "./donnees.js?v=379cfc08b9";
+import { etiquette } from "./timbres_logique.js?v=379cfc08b9";
+import { chargerBanqueEntiere, optionsToutes } from "./banque_entiere.js?v=379cfc08b9";
+import { PAS, SECTIONS, SUJET_EXEMPLE, VOIX_PAR_DEFAUT, caler, exposition, fugueComplete, frottements, evenementsVoix } from "./fugue_logique.js?v=379cfc08b9";
+import { htmlGlossaire } from "./fugue_glossaire.js?v=379cfc08b9";
+import { rendreMelodie, sommer, lire, arreter, enCours, message, contexte, jouer, debut, perimee } from "./audio.js?v=379cfc08b9";
+import { htmlPortee, lierPortee } from "./portee.js?v=379cfc08b9";
 
 const $ = id => document.getElementById(id), CLE = "sonora.orchestre.fugue";
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
