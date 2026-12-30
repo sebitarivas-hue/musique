@@ -2333,6 +2333,7 @@ html.signal body.porte:has(.code-prof) footer.sig, html.signal body.porte:has(.c
 <link rel="stylesheet" href="espace/bureau.css?v=093ad879">
 <link rel="stylesheet" href="espace/listes.css?v=16d65dfe">
 <link rel="stylesheet" href="espace/rentree.css?v=91d66e48">
+<link rel="stylesheet" href="espace/semaines.css?v=a69c089a">
 <link rel="stylesheet" href="espace/jouer.css?v=8b7c1b8e">
 <script src="espace/fonds.js?v=c18b8703"></script>
 <script src="espace/photos.js?v=b4eff205"></script>
@@ -2543,7 +2544,7 @@ function frise() {
    les évaluations ressortent, la semaine affichée est marquée, chaque case mène à sa séance. */
 function anneeHtml(idx) {
   const per = [["P1", "nov.-déc.", "2026-11-02"], ["P2", "janv.-fév.", "2027-01-04"], ["P3", "mars", "2027-02-22"], ["P4", "avril-mai", "2027-04-19"], ["P5", "juin", "2027-05-24"]];
-  const courant = indexDuJour(); let p = -1, lignes = "";
+  const courant = indexUtile(); let p = -1, lignes = "";
   WEEKS.forEach((w, i) => {
     const np = per.filter(x => parse(w.date) >= parse(x[2])).length - 1;
     if (np !== p) { p = np; lignes += `<tr class="an-per"><th colspan="5" scope="colgroup">${per[p][0]}, ${per[p][1]}</th></tr>`; }
@@ -2583,7 +2584,7 @@ function carteEleve(k, idx) {
     h += `<p class="meta">Séquence ${e.seq} : ${esc(s.titre)}, séance ${e.num} sur ${c.seances.length}</p><p class="q">${esc(s.question)}</p>`;
     h += `<p class="small" style="margin:2px 0 -4px"><b>Ta séance en quatre étapes :</b></p>` + `<div class="etapes-carte" style="--c:${D.couleurs[k]}">${[["decouvrir", "1", "Découvrir"], ["ecouter", "2", "Écouter"], ["retenir", "3", "Retenir"], ["entrainer", "4", "S'entraîner"]].map(([id, n, lib]) =>
       `<a href="#${seanceId(k, e)}" data-aller-etape="${id}" data-seance="${k}-${e.seq}-${e.num}"><span class="et-n">${n}</span>${lib}</a>`).join("")}</div>`;
-    const imgs = ((D.diapos[k] && D.diapos[k][e.seq + "-" + e.num]) || []).flatMap(v => v.img || []).slice(0, 3);
+    const imgs = ((D.diapos[k] && D.diapos[k][e.seq + "-" + e.num]) || []).flatMap(v => v.img || []).filter((x, i, T) => T.findIndex(y => swCle(y) === swCle(x)) === i).slice(0, 3);   /* jamais deux fois la même image */
     if (imgs.length) h += galerieHtml(imgs);
     h += `<div class="blk"><h3 class="blk-t">Ce que j'apprends</h3><ul class="plain">${c.objectifs.map(o => `<li>${esc(o)}</li>`).join("")}</ul></div>`;
     const ec = ecoutesSeance(k, e.seq, e.num), ecA = ec.filter(x => !x.ext).slice(0, 4);
@@ -2618,15 +2619,7 @@ function ondeSignal() {
 }
 /* Le bloc d'accueil, d'après la maquette « Sound as matter » de Sébastien : bandeau d'identité, titre condensé monumental, verbes en mono,
    forme d'onde, et le collage de sa maquette (images/accueil-collage.jpg, côté droit de l'image qu'il a fournie). */
-function heroSignal() {
-  return `<section class="hero-signal hero-image" aria-labelledby="hs-t"><h1 id="hs-t" class="sr">Éducation musicale. Le son est une matière.</h1>
-    <picture class="hs-cadre"><source media="(max-width: 759px)" srcset="images/accueil-mobile.jpg" width="941" height="1512">
-    <img class="hs-maquette" src="images/accueil.jpg" srcset="images/accueil-900.jpg 900w, images/accueil.jpg 1672w" sizes="(min-width: 1100px) 1240px, 100vw" width="1672" height="820" decoding="async" fetchpriority="high"
-      alt="Éducation musicale. Le son est une matière. ${esc(D.professeur || "")}, professeur d'éducation musicale, ${esc(D.annee)}. Écouter, comprendre, analyser, situer, pratiquer, explorer. Une forme d'onde, une tête de statue antique, la volute d'un violoncelle et une partition."></picture>
-    <nav class="hs-classes" aria-label="Les niveaux"><ul>${niveauxAffiches().map(([n, u, t], i) => `<li><a href="${u}"><i class="hs-v hs-v${i}" aria-hidden="true"></i><b>${n}</b><span>${t}</span></a></li>`).join("")}</ul></nav>
-    <p class="hs-espace"><span>${role() === "prof" ? "Espace enseignant" : "Espace élève"}</span>${D.eleves || D.prof ? "" : ` <a href="#accueil">Changer d'espace</a>`} <a href="#guide">Comment ça marche ?</a></p></section>${puceHtml()}${maClasse() ? carteMission() : ""}`;
-}
-const niveauxSignal = () => `<div class="niv-signal">${niveauxAffiches().map(([n, u, t]) => `<a class="niv-s" data-n="${n}" href="${u}"><span class="ns-num">${n}</span><span class="ns-t"><b>${t}</b></span><i class="ns-pt" aria-hidden="true"></i></a>`).join("")}</div>`;
+
 
 /* ---------- Tester le son (02/12/2026) : des élèves n'entendent rien sur Android ou sur leur Ordival. Trois essais, un résultat en clair, à montrer au professeur. ---------- */
 function vueSonTest() {
@@ -2656,56 +2649,42 @@ function brancherSonTest() {
   $s("st-ecoute").onclick = () => { const ac = audio(); if (!ac || !tampon) return; const s = ac.createBufferSource(); s.buffer = tampon; s.connect(ac.destination); s.start();
     $s("st-r3").textContent = "Le violon joue. Si le bip passe et pas le violon, dis-le à ton professeur."; };
 }
+/* La semaine à montrer : celle qui n'est pas finie. Pendant les vacances, c'est la prochaine semaine de cours, pas la dernière passée. */
+function indexUtile() { const i = WEEKS.findIndex(w => { const d = parse(w.date); d.setDate(d.getDate() + 6); return d >= today; }); return i < 0 ? WEEKS.length - 1 : i; }
+const dateLongue = iso => { const d = parse(iso); return (d.getDate() === 1 ? "1er" : d.getDate()) + " " + ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"][d.getMonth()]; };
+/* Une figure détourée (outils/espace_eleve/figures.py), et une photo de l'espace : les mêmes que dans la révision de rentrée. */
+const SW_B = D.eleves ? "espace/" : "eleves/espace/", swCol = t => esc(t).replace(/ ([?!:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+const swCle = ([lib, q]) => { const x = (D.imagesFixes || {})[q] || (D.imagesGaleries || {})[q] || {}; return x.page || x.f || q; };   /* deux recherches peuvent mener à la même image */
+const swPhoto = f => `<i style="background-image:url(${SW_B}${f}.jpg)" aria-hidden="true"></i>`;
+const swFigure = c => { const F = D.revision && D.revision.figures[c], u = SW_B + "figures/" + c; return F ? `<i class="sw-fig" data-fig="${c}" style="--r:${F[0]};background-image:url(${u}.jpg);-webkit-mask-image:url(${u}.png);mask-image:url(${u}.png)" aria-hidden="true"></i>` : ""; };
+const SW_EVAL = { "6e": "instruments", "5e": "bach", "4e": "mozart", "3e": "beethoven" }, SW_LIBRE = { "6e": "trombone", "5e": "vivaldi", "4e": "tchaikovski", "3e": "herc" };
+/* L'affiche d'une classe pour une semaine : la photo, le numéro, le titre de la séance, et les deux gestes qui servent (projeter, ouvrir). */
+function afficheSemaine(n, idx, prof) {
+  const nv = D.niveaux[n], e = nv.calendrier[idx], s = e.type === "seance", f = feteDe(e), ev = e.type === "evaluation", ac = e.type === "accueil";
+  const href = s ? "#" + seanceId(n, e) : ac ? "#seance-accueil" : lienFete(e) || (prof ? "#cours-" + n : "#reviser-" + n), pr = !prof ? "" : s ? `#proj-${n}-${e.seq}-${e.num}` : ac ? "#proj-accueil" : projFete(e);
+  const meta = s ? `Séquence ${e.seq}, séance ${e.num}` : ev ? `L'orchestre, les familles, les époques${n === "3e" ? ", le rap" : ""}` : f ? "Une séance de fête" : ac ? "La première séance" : "Une semaine libre";
+  return `<article class="sw-af sw-${n}"${s ? ` data-s="${n}-${e.seq}-${e.num}"` : ""}><a class="sw-ph" href="${href}" tabindex="-1" aria-hidden="true">${s ? swPhoto(`${n}-${e.seq}`) : f ? swPhoto("photos/surprise") : ac ? swPhoto("photos/orchestre") : swFigure(ev ? SW_EVAL[n] : SW_LIBRE[n])}<b class="sw-n">${n}</b></a>
+    <div class="sw-txt"><p><span class="sr">${n}. </span>${esc(meta)}</p><h2><a href="${href}">${swCol(libelle(nv, e))}</a></h2></div>
+    ${optionsBandeau(n, e)}<div class="sw-bt">${pr ? `<a href="${pr}" aria-label="Projeter, ${n}">Projeter</a>` : ""}<a href="${href}">${ev ? (prof ? "La révision" : "Réviser") : s || ac || f ? (prof ? "La séance" : "Ouvrir la séance") : prof ? "Le cours" : "Réviser"}</a></div></article>`;
+}
 function vueSemaine(idx) {
-  const courant = indexDuJour();
-  if (idx === undefined || isNaN(idx)) idx = courant;
-  idx = Math.max(0, Math.min(WEEKS.length - 1, idx));
-  const w = WEEKS[idx], avant = today < parse(WEEKS[0].date), k = maClasse(), tout = get("tout", "") === "1";
-  let h = "";
-  if (idx === courant) {
-    h += aLaUne(w.semaine, k);   // en tête de la page, avant l'affiche : la séquence du jour se voit tout de suite
-    if (SIGNAL()) h += heroSignal();
-    else h += `<section class="accueil"><div class="choix-haut">${HEXA}<ul class="choix-liens">${D.eleves || D.prof ? "" : `<li><a href="#accueil">Changer d'espace</a></li>`}<li><span>${role() === "prof" ? "Espace enseignant" : "Espace élève"}</span></li><li><a href="#guide">Comment ça marche ?</a></li><li><span>${esc(D.annee)}</span></li></ul></div>
-      <div class="label">${esc(D.etablissement)}</div><h1 class="choix-titre">${role() === "prof" ? "Éducation musicale" : "Bonjour ! Prêt pour la musique ?"}</h1>${puceHtml()}${maClasse() ? carteMission() : ""}</section>`;
-    if (role() !== "prof") { h += choixClasse(k);
-    if (!k) h += `<p class="small" style="margin-top:6px">Choisis ta classe : le site affichera ta séance, ton travail et ta prochaine évaluation.</p>`; }
-    h += carteTutos();
-    h += `<h2 class="sec">${avant ? `Première séance, <span class="gt">lundi 2 novembre</span>` : "Cette semaine"}</h2>`;
-  } else {
-    h += head("Agenda de l'année", `Semaine du ${w.semaine}`, idx < courant ? "Semaine passée." : "Semaine à venir.");
-    if (!k) h += choixClasse(k);
-  }
-  const replier = role() !== "prof" && k && idx === courant;
-  if (replier) h += `<details class="autres-semaines"><summary>Voir une autre semaine</summary>`;
-  const _rappel = rappelHtml(w.semaine);
-  h += `<div class="weeknav"><a class="wbtn" href="#semaine-${Math.max(0, idx - 1)}" aria-label="Semaine précédente"${idx === 0 ? ' aria-disabled="true" tabindex="-1"' : ""}>&#8249;</a>
-    <div class="wlabel"><span class="meta">Semaine ${idx + 1} sur ${WEEKS.length}</span><b>du ${esc(w.semaine)}</b></div>
-    <a class="wbtn" href="#semaine-${Math.min(WEEKS.length - 1, idx + 1)}" aria-label="Semaine suivante"${idx === WEEKS.length - 1 ? ' aria-disabled="true" tabindex="-1"' : ""}>&#8250;</a></div>
-    <nav class="strip" id="strip" aria-label="Toutes les semaines">${WEEKS.map((x, i) => `<a href="#semaine-${i}" class="${i === idx ? "on" : ""}${i === courant ? " today" : ""}"${i === idx ? ' aria-current="page"' : ""}>${x.semaine}</a>`).join("")}</nav>`;
-  if (replier) h += `</details>`;
-  h += _rappel;
-  if (idx !== courant) h += `<p class="small" style="margin-top:8px"><a href="#semaine">Revenir à cette semaine</a></p>`;
-  if (k && role() !== "prof") h += carteEleve(k, idx);
-  h += (role() === "prof" || !k ? NIV : [k]).map(n => optionsBandeau(n, D.niveaux[n].calendrier[idx])).join("");
-  if (idx === courant) h += `<a class="card jeuxcard" href="#jouer"><span class="ico" style="background:var(--navy)" aria-hidden="true">${D.ficheIcons.parametres}</span><div><h3>Jeux sonores</h3><p class="small">L'oreille fine, le clavier, compose un rythme, l'orchestre, la frise. Et tous les exemples sonores du cours.</p></div></a>`;
-  const prof = role() === "prof", autres = k && !prof ? NIV.filter(n => n !== k) : NIV;
-  const cartes = autres.map(n => {
-    const nv = D.niveaux[n], e = nv.calendrier[idx];
-    const lien = e.type === "seance" ? "#" + seanceId(n, e) : (e.type === "accueil" ? "#seance-accueil" : lienFete(e) || `#cours-${n}`);
-    return `<a class="card" href="${lien}"><div class="lvlcard"><div class="lvlbadge" style="background:${D.couleurs[n]}">${n}</div><div class="stack" style="gap:4px">
-      ${e.type === "seance" ? `<span class="meta">${esc(nv.sequences[e.seq - 1].titre)}</span>` : ""}<h3>${esc(libelle(nv, e))}</h3></div></div></a>`;
-  }).join("");
-  if (prof) h += `<p style="margin-top:10px"><a class="btn2" href="#projeter">Tous les diaporamas à projeter</a></p>`;
-  if (prof) h += `<div class="liste-proj" style="margin-top:12px">${NIV.map(n => { const e = D.niveaux[n].calendrier[idx]; const pr = e.type === "seance" ? `#proj-${n}-${e.seq}-${e.num}` : e.type === "accueil" ? "#proj-accueil" : projFete(e);
-      return `<div class="ligne-prof-bloc"><div class="ligne-prof"><a class="ligne-proj" href="${e.type === "seance" ? "#" + seanceId(n, e) : e.type === "accueil" ? "#seance-accueil" : lienFete(e) || "#cours-" + n}"><span class="lvlbadge" style="background:${D.couleurs[n]}">${n}</span><span><span class="meta">${e.type === "seance" ? `Séquence ${e.seq}, séance ${e.num}` : ""}</span><b>${esc(libelle(D.niveaux[n], e))}</b></span></a>${pr ? `<a class="btn-main" href="${pr}">Projeter</a>` : ""}</div><details class="others"><summary>Écoutes, échos, images et travail de la ${n}</summary>${carteEleve(n, idx)}</details></div>`; }).join("")}</div>`;
-  else if (k) h += `<details class="others"${tout ? " open" : ""} id="others"><summary>Les autres classes cette semaine</summary><div class="stack" style="margin-top:10px">${cartes}</div></details>`;
-  else if (!prof) h += `<div class="stack" style="margin-top:14px">${cartes}</div>`;
-  if (idx === courant && SIGNAL()) h += `<div class="label ages-t" style="margin-top:26px">${D.programme ? "De la 6e à la terminale" : "De la 6e à la 3e"}</div>${niveauxSignal()}` + frise() + anneeHtml(idx);
-  else if (idx === courant) h += `<div class="label ages-t" style="margin-top:26px">De la 6e à la 3e</div><div class="ages">${NIV.map(n => {
-      const q = [requetesSeq(n, 0), requetesSeq(n, 1)].filter(Boolean).join("|");
-      return `<a class="age" href="#cours-${n}" style="--c:${D.couleurs[n]}"><span class="vign age-img"${q ? ` data-q="${esc(q)}"` : ""} aria-hidden="true">${D.icones[n][0]}</span><span class="age-n">${n}</span><span class="age-ico" aria-hidden="true">${D.icones[n][0]}</span><b>${esc(SUJETS[n])}</b></a>`; }).join("")}</div>` + frise();
-  if (idx !== courant || !SIGNAL()) h += anneeHtml(idx);
-  return h;
+  const courant = indexUtile(), prof = role() === "prof", k = maClasse(), tout = get("tout", "") === "1"; if (idx === undefined || isNaN(idx)) idx = courant; idx = Math.max(0, Math.min(WEEKS.length - 1, idx));
+  const w = WEEKS[idx], L = prof || !k ? NIV : [k], statut = idx === courant ? (today < parse(w.date) ? "Prochaine semaine de cours" : "Cette semaine") : idx < courant ? "Semaine passée" : "Semaine à venir";
+  const fl = (i, t, d) => `<a class="sw-fl" href="#semaine-${Math.max(0, Math.min(WEEKS.length - 1, i))}" aria-label="${t}"${i < 0 || i >= WEEKS.length ? ' aria-disabled="true" tabindex="-1"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="4"/></svg></a>`, per = ["2027-01-04", "2027-02-22", "2027-04-19", "2027-05-24"];
+  let h = `<div class="sw"><header class="sw-tete">${fl(idx - 1, "Semaine précédente", "M16 3 7 12l9 9")}<div class="sw-titre"><p>${statut}, ${idx + 1} sur ${WEEKS.length}</p><h1>Semaine du ${dateLongue(w.date)}</h1></div>${swPhoto("photos/orchestre").replace("<i ", '<i class="sw-photo" ')}${swFigure("horloge")}${fl(idx + 1, "Semaine suivante", "M8 3l9 9-9 9")}</header>
+    <nav class="strip sw-cal" id="strip" aria-label="Toutes les semaines">${WEEKS.map((x, i) => { const E = L.map(n => D.niveaux[n].calendrier[i]), ev = L.some((n, a) => E[a].type === "evaluation" || E[a].type === "seance" && estEval(n, E[a].seq, E[a].num)), fe = E.some(feteDe), d = parse(x.date); return `<a href="#semaine-${i}" class="${[i === idx ? "on" : "", i === courant ? "today" : "", ev ? "ev" : fe ? "sw-fe" : "", per.includes(x.date) ? "per" : ""].filter(Boolean).join(" ")}"${i === idx ? ' aria-current="page"' : ""} title="${ev ? "Évaluation" : fe ? "Séance de fête" : "Semaine du " + x.semaine}"><b>${d.getDate()}</b>${["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."][d.getMonth()]}${ev ? '<span class="sr">, évaluation</span>' : ""}</a>`; }).join("")}</nav>`;
+  if (idx === courant || (D.fetes || {})[w.semaine]) h += aLaUne(w.semaine, k);   /* une semaine de fête garde son jeu, même passée */
+  const affiches = L.map(n => afficheSemaine(n, idx, prof)).join("");
+  h += rappelHtml(w.semaine) + `<section class="sw-mur${L.length === 1 ? " sw-seul" : affiches.includes("options-j") ? " sw-deux" : ""}" aria-label="La semaine, classe par classe">${affiches}</section>`;
+  const retour = idx !== courant ? `<a href="#semaine">Revenir à ${today < parse(WEEKS[courant].date) ? "la prochaine semaine" : "cette semaine"}</a>` : "";
+  if (prof) h += `<div class="sw-duo">${NIV.map(n => `<details class="sw-plus sw-${n}"><summary><b>${n}</b>Écoutes, échos, images et travail</summary>${carteEleve(n, idx)}</details>`).join("")}</div><nav class="sw-liens" aria-label="Aller plus loin"><a href="#projeter">Tous les diaporamas à projeter</a>${retour}</nav>`;
+  else { if (k && D.niveaux[k].calendrier[idx].type === "seance") h += carteEleve(k, idx); if (retour) h += `<nav class="sw-liens">${retour}</nav>`;
+    if (k) h += `<details class="sw-plus"${tout ? " open" : ""} id="others"><summary><span>Les autres classes cette semaine</span></summary><div class="sw-mur">${NIV.filter(n => n !== k).map(n => afficheSemaine(n, idx, false)).join("")}</div></details>`; }
+  /* La page d'ouverture de l'enseignant : les niveaux, les tutoriels, les jeux, le guide, la frise. */
+  if (prof && idx === courant) { const t = (u, f, b, x) => `<a href="${u}">${swPhoto(f)}<b>${b}</b><span>${esc(x)}</span></a>`;
+    h += `<h2 class="sw-h">${D.programme ? "De la 6e à la terminale" : "De la 6e à la 3e"}</h2><nav class="sw-bas" aria-label="Les niveaux">${niveauxAffiches().map(([n, u, x]) => t(u, n === "Lycée" ? "jeux/orchestre" : n + "-1", n, x)).join("")}</nav><nav class="sw-bas trois" aria-label="Pour s'y retrouver">${t("#tutos", "photos/daisy", "Tutoriels vidéo", `${D.tutos.length} vidéos courtes, une par outil : pour apprendre le site pas à pas.`)}${t("#jouer", "oreille", "Jeux sonores", "L'oreille fine, le clavier, compose un rythme, l'orchestre, la frise. Et tous les exemples sonores du cours.")}${t("#guide", "photos/reglages", "Comment ça marche ?", "Le guide du site, pour les classes et pour l'enseignant.")}</nav>` + frise(); }
+  const F = D.revision ? [...new Set(["horloge", ...L.map(n => D.niveaux[n].calendrier[idx]).map((e, i) => e.type === "evaluation" ? SW_EVAL[L[i]] : e.type === "tampon" && !feteDe(e) ? SW_LIBRE[L[i]] : "").filter(Boolean)])].map(c => D.revision.figures[c]).filter(Boolean) : [];
+  return h + anneeHtml(idx) + (F.length ? `<p class="sw-src">Images : ${F.map(f => esc(f[1].replace(/\.$/, "") + " (" + f[2] + ")")).join(" ; ")}.</p>` : "") + "</div>";
 }
 
 /* ---------- Séance ---------- */
@@ -3275,7 +3254,7 @@ function filAncien(v) {
   else if (v === "resonancias" || v.startsWith("resonancias-")) { A.push(["#labo", "Labo"], ["#resonancias", "La méthode Resonancias"]); const c = D.resonancias.livre.chapitres.find(x => "resonancias-" + x.id === v); if (c) A.push(["#" + v, c.titre]); }
   else if ((m = v.match(/^seq-(\w+)-(\d+)$/)) && D.niveaux[m[1]]) A.push(["#cours", "Cours"], [`#cours-${m[1]}`, m[1]], ["#" + v, `Séquence ${m[2]}`]);
   else if (D.pages[v]) A.push(["#plus", "Plus"], ["#" + v, (PLUS.find(x => x[0] === v) || [, v])[1]]);
-  else if ((m = v.match(/^semaine-(\d+)$/))) A.push(["#" + v, `Semaine du ${WEEKS[+m[1]].semaine}`]);
+  else if ((m = v.match(/^semaine-(\d+)$/))) A.push(["#" + v, `Semaine du ${dateLongue(WEEKS[+m[1]].date)}`]);
   else if (v === "pratiquer") A.push(["#pratiquer", "Écouter"]);
   else if (v === "reviser") A.push(["#reviser", "Révisions"]);
   else if (D.nav.carrefours[v]) A.push(["#" + v, D.nav.carrefours[v][0]]);
@@ -8916,9 +8895,6 @@ function brancherTutos(sel) {
   vs.forEach(v => v.addEventListener("play", () => vs.forEach(o => { if (o !== v) o.pause(); })));
   const a = sel && document.getElementById("tuto-" + sel); if (a) setTimeout(() => { a.scrollIntoView({ block: "start" }); const v = a.querySelector("video"); if (v) v.focus(); }, 60);
 }
-function carteTutos() {
-  return `<a class="card tutoscard" href="#tutos"><span class="ico" style="background:var(--navy)" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></span><div><h3>Tutoriels vidéo</h3><p class="small">${D.tutos.length} vidéos courtes, une par outil : pour apprendre le site pas à pas.</p></div></a>`;
-}
 function vueGuide() {
   const G = D.guide, liste = l => `<ul class="gd-l">${l.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
   return head("Pour les élèves et les parents", "Comment ça marche", "Le site du cours d'éducation musicale, en une page : l'ouvrir, s'y retrouver, s'en servir pour réviser.")
@@ -9542,6 +9518,7 @@ function rendre() {
   /* Lien direct d'une classe (QR code du guide) : #classe-6e règle la classe, et l'espace élève s'il n'est pas choisi. */
   const lienClasse = v.match(/^classe-(6e|5e|4e|3e)$/);
   if (lienClasse) { if (D.eleves && D.codes) { set("classe-visee", lienClasse[1]); location.replace("#semaine"); return; } set("classe", lienClasse[1]); set("niv", lienClasse[1]); if (!role()) set("role", "eleve"); location.replace("#semaine"); return; }
+  if (v === "accueil" && (D.prof || D.eleves)) { location.replace("#semaine"); return; }   /* l'espace est déjà connu : pas de page « Qui es-tu ? » */
   if (v === "accueil" || (!role() && !/^(proj|seance|fiche|quiz|faust|monde)/.test(v))) { PILE.length = 0; barre("semaine"); menu(""); app.innerHTML = vueChoix();
     document.body.classList.add("sans-recherche");
     app.querySelectorAll(".choix-b").forEach(b => b.onclick = () => { set("role", b.dataset.role); location.hash = "#semaine"; if (location.hash === "#semaine") rendre(); });
