@@ -2336,9 +2336,9 @@ window.RESTE = (() => {
   const attente = oui => { let z = document.getElementById("reste-attente"); if (!oui) { if (z) z.remove(); return; } if (z || !document.body) return; z = document.createElement("div"); z.id = "reste-attente"; z.setAttribute("role", "status"); z.textContent = "Un instant…"; z.style.cssText = "position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:9998;padding:12px 20px;background:#D6FF00;color:#11110F;border:4px solid #11110F;font:700 18px/1.3 'Instrument Sans',Arial,sans-serif"; document.body.appendChild(z); };
   /* Quand le site compose une page (rendre) et qu'un fichier manque, on n'arrête pas le navigateur : on va le chercher, puis on recompose la page. */
   let compose = false, panne = null; const ARRET = { reste: true };
-  const secours = U => { if (panne) return; const t = setTimeout(() => attente(true), 250); const tous = () => Promise.all(U.map(charger)); panne = tous().catch(tous).then(() => { clearTimeout(t); attente(false); panne = null; window.rendre(); }, () => { clearTimeout(t); attente(false); panne = null; coupure(); }); };
+  const secours = U => { if (panne) return; const t = setTimeout(() => attente(true), 250); const tous = () => Promise.all(U.map(charger)); panne = tous().catch(tous).then(() => { clearTimeout(t); panne = null; try { window.rendre(); } finally { if (!panne) attente(false); } /* s'il manque encore un fichier, le message reste jusqu'au bout au lieu de clignoter */ }, () => { clearTimeout(t); attente(false); panne = null; coupure(); }); };
   const debut = f => { if (compose) return f(); compose = true; try { return f(); } catch (e) { if (e !== ARRET && !panne) throw e; } finally { compose = false; } };
-  const exiger = U => { const M = U.filter(u => T[u] == null); if (!M.length) return; if (compose) { secours(M); throw ARRET; } for (const u of M) try { T[u] = demander(u); } catch (e) { secours(M); throw e; } };
+  const exiger = U => { const M = U.filter(u => T[u] == null); if (!M.length) return; if (compose) { secours(/^#escale-/.test(location.hash) ? L.filter(u => T[u] == null && (M.includes(u) || /^espace/.test(u))) : M); /* une page d'atelier aura besoin des ateliers juste après : une seule attente, pas deux */ throw ARRET; } for (const u of M) try { T[u] = demander(u); } catch (e) { secours(M); throw e; } };
   const texte = u => { exiger([u]); const t = T[u]; T[u] = ""; return t; };   // lu une seule fois : le texte n'est pas gardé en double
   const poser = (o, k, v) => Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
   const guetter = (o, k, venir, lire) => Object.defineProperty(o, k, { configurable: true, enumerable: true, get() { venir(); return lire ? lire() : o[k]; }, set(v) { poser(o, k, v); } });
@@ -3663,12 +3663,12 @@ function reverb(ac) {
 }
 /* Le contexte audio se met en veille après un silence, pour la batterie du téléphone. */
 /* Mise en veille du son quand rien ne joue, pour la batterie. Jamais pendant un atelier Faust : il joue en direct. */
-setInterval(() => { if (AC && AC.state === "running" && !METRO && !LABO && !(window.__SG && window.__SG.etat !== "arret") && !SON_EN_COURS && !SONS_BOUCLES.size && AC.currentTime > FIN_SONS + 4) AC.suspend().catch(() => {}); }, 3000);
+setInterval(() => { if (AC && AC.state === "running" && !METRO && !LABO && !(window.__SG && window.__SG.etat !== "arret") && !SON_EN_COURS && !SONS_BOUCLES.size && AC.currentTime > FIN_SONS + 4 && !document.querySelector('[data-son][aria-busy="true"]') /* un son qui arrive lentement ne s'endort pas avant d'avoir joué (31/12/2026) */) AC.suspend().catch(() => {}); }, 3000);
 /* Tout son lancé, d'où qu'il vienne, repousse la mise en veille jusqu'à sa vraie fin (28/12/2026 : les enregistrements ne se comptaient pas, la veille les coupait au bout de quatre à sept secondes). */
 function compterSons(ac) {
   ["createBufferSource", "createOscillator", "createConstantSource"].forEach(f => { const cree = ac[f]; if (!cree) return; ac[f] = function () {
     const n = cree.call(ac), part = n.start, arrete = n.stop;
-    n.start = function (t, decal, dur) { const t0 = Math.max(ac.currentTime, t || 0), r = n.playbackRate ? Math.max(.05, n.playbackRate.value) : 1; fin = n.buffer ? t0 + (dur !== undefined ? dur : Math.max(0, n.buffer.duration - (decal || 0)) / r) : t0;
+    n.start = function (t, decal, dur) { const t0 = Math.max(ac.currentTime, t || 0), r = n.playbackRate ? Math.max(.05, n.playbackRate.value) : 1, fin = n.buffer ? t0 + (dur !== undefined ? dur : Math.max(0, n.buffer.duration - (decal || 0)) / r) : t0;
       if (n.buffer) { FIN_SONS = Math.max(FIN_SONS, n.loop ? t0 : fin); if (n.loop) { SONS_BOUCLES.add(n); n.addEventListener("ended", () => SONS_BOUCLES.delete(n)); } } return part.apply(n, arguments); };
     n.stop = function (t) { if (!n.buffer) FIN_SONS = Math.max(FIN_SONS, t || 0); return arrete.apply(n, arguments); };
     return n; }; });
@@ -3681,6 +3681,7 @@ function audio() {
       /* La vraie salle : réponse impulsionnelle de la réverbération zita-rev1 calculée par Faust. */
       fetch(RSONS + "faust/banque/reverb.mp3").then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, ko) => { const p = AC.decodeAudioData(b, ok, ko); if (p && p.catch) p.catch(ko); }))
         .then(buf => { const rv2 = AC.createConvolver(); rv2.buffer = buf; const m2 = AC.createGain(), t = AC.currentTime; m2.gain.setValueAtTime(0, t); m2.gain.linearRampToValueAtTime(.28, t + .4); SALLE.connect(rv2); MASTER.connect(rv2).connect(m2).connect(comp); mouille.gain.setValueAtTime(.28, t); mouille.gain.linearRampToValueAtTime(0, t + .4); setTimeout(() => { try { MASTER.disconnect(rv); SALLE.disconnect(rv); rv.disconnect(); mouille.disconnect(); } catch (_) {} }, 800); REVERB_FAUST = true; }).catch(() => {}); } catch (_) {} }
+  FIN_SONS = Math.max(FIN_SONS, AC.currentTime);   // on va jouer : la veille repart de zéro
   if (AC.state === "suspended") AC.resume(); return AC;
 }
 ["pointerdown", "touchend", "click", "keydown"].forEach(ev => document.addEventListener(ev, () => { try { if (AC && AC.state !== "running") AC.resume(); } catch (_) {} }, true));
