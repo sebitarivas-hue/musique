@@ -1,18 +1,18 @@
 // SONORA Science : fiches d'expériences. Le programme de chaque fiche est du SONORA ; l'écoute passe par le moteur (AudioWorklet),
 // la mesure par le même noyau rendu hors ligne ; tous les chiffres affichés sont calculés sur ces signaux.
-import { Moteur, ErreurMoteur } from "../src/moteur.js?v=379cfc08b9";
-import { formater, vers, depuis } from "../studio/reglages-commun.js?v=379cfc08b9";
-import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=379cfc08b9";
-import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=379cfc08b9";
-import { EXEMPLES } from "../studio/exemples.js?v=379cfc08b9";
-import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=379cfc08b9";
-import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=379cfc08b9";
-import { optionsBanque, estBanque, sansPrefixe, noteBanque } from "../harmonie/menu_sons.js?v=379cfc08b9";
-import { preparer as preparerBanque } from "../harmonie/echantillons.js?v=379cfc08b9";
-import { Escalier } from "./psychophysique.js?v=379cfc08b9";
-import { heros, etatBouton } from "../studio/heros.js?v=379cfc08b9";
-import * as A from "./mesure-signal.js?v=379cfc08b9";
-import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=379cfc08b9";
+import { Moteur, ErreurMoteur } from "../src/moteur.js?v=04ffdc55b0";
+import { formater, vers, depuis } from "../studio/reglages-commun.js?v=04ffdc55b0";
+import { dessinerOscillo, dessinerSpectre } from "../studio/visuels.js?v=04ffdc55b0";
+import { EXPERIENCES, parId, fmt, SR } from "./experiences.js?v=04ffdc55b0";
+import { EXEMPLES } from "../studio/exemples.js?v=04ffdc55b0";
+import { preparer, valeursDefaut, mesurer, mesurerLibre, rendreCanaux } from "./executeur.js?v=04ffdc55b0";
+import { dessinerSignal, dessinerSpectreStatique, dessinerSpectrogramme, dessinerCourbe, dessinerEscalier } from "./visus.js?v=04ffdc55b0";
+import { optionsBanque, estBanque, sansPrefixe, noteBanque } from "../harmonie/menu_sons.js?v=04ffdc55b0";
+import { preparer as preparerBanque } from "../harmonie/echantillons.js?v=04ffdc55b0";
+import { Escalier } from "./psychophysique.js?v=04ffdc55b0";
+import { heros, etatBouton } from "../studio/heros.js?v=04ffdc55b0";
+import * as A from "./mesure-signal.js?v=04ffdc55b0";
+import { TIMBRES, programmeTimbre, INTERVALLES, SYSTEMES, NOMS_ATLAS, tirerVariantes, ordreJuste, noteDe } from "./microtonalite.js?v=04ffdc55b0";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)

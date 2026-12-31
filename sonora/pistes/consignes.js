@@ -2,7 +2,7 @@
 // Six projets de création : l'élève fabrique tout lui-même, rien ne joue tout seul. Chacun travaille une notion du programme (cycle 4 : « explorer, imaginer, créer et produire » ; « échanger, partager, argumenter »).
 // pas : [ce qu'il ouvre, le geste, la précision, fait ?]. Le projet dit seul si l'étape est faite ; null : l'étape se coche quand on la touche. `verifie` : les questions pour juger son travail avec les mots du cours.
 // Sans DOM : testé dans Node (tests/depart_pistes.test.js).
-import { estMidi, dureeMesure, dureeTotale, nouvellePiste } from "./projet.js?v=379cfc08b9";
+import { estMidi, dureeMesure, dureeTotale, nouvellePiste } from "./projet.js?v=04ffdc55b0";
 const clips = p => p.pistes.flatMap(pi => pi.clips.map(c => ({ ...c, piste: pi, midi: estMidi(p.sons[c.son]) }))), lignes = p => p.pistes.filter(pi => pi.clips.length).length, mesures = p => dureeTotale(p) / dureeMesure(p), audio = p => clips(p).filter(c => !c.midi).length;
 const NEUF = nouvellePiste("").volume, bouge = p => p.pistes.filter(pi => pi.clips.length && (Math.abs(pi.volume - NEUF) > .04 || Math.abs(pi.pan || 0) > .04)).length;
 export const CONSIGNES = [

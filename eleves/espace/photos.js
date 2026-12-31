@@ -49,6 +49,16 @@ window.PHOTOS = {
 "FreeProuilhe, CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:Gwo_Ka,_f%C3%AAte_des_voisins_%C3%A0_Grande_Ravine,_Gosier,_Guadeloupe.jpg"
 ],
+"manouche-mains": [
+"Les mains de Django Reinhardt, à New York, en 1946.",
+"William P. Gottlieb, Bibliothèque du Congrès, domaine public",
+"https://www.loc.gov/item/gottlieb.07301/"
+],
+"manouche-duo": [
+"Tchavolo Schmitt et Steeve Laffont à la Chope des Puces, à Saint-Ouen, en 2016.",
+"Jean-Christophe Windland, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Tchavolo_Schmitt_%26_Steeve_Laffont.jpg"
+],
 "gwoka-ronde": [
 "Le groupe Akiyo dans une rue de Guadeloupe, le 9 février 2020.",
 "Otto Von Viani, CC BY-SA 4.0",

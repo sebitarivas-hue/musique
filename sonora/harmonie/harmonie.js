@@ -1,22 +1,22 @@
 // SONORA Harmonie : explorer les gammes et les modes, jouer les progressions, s'exercer l'oreille, composer une grille.
 // Les sons sont rendus par des instruments SONORA (son.js) puis joués d'un bloc : le rythme est exact, et l'export WAV est le même son.
-import * as H from "./theorie.js?v=379cfc08b9";
-import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=379cfc08b9";
-import { BANQUE, preparer } from "./echantillons.js?v=379cfc08b9";
-import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=379cfc08b9";
-import { chargerKit } from "./batterie.js?v=379cfc08b9";
-import { heros, etatBouton } from "../studio/heros.js?v=379cfc08b9";
-import { encoderWAV } from "../studio/wav.js?v=379cfc08b9";
-import { dessinerOscillo } from "../studio/visuels.js?v=379cfc08b9";
-import * as P from "../pistes/projet.js?v=379cfc08b9";
-import { Stockage } from "../pistes/stockage.js?v=379cfc08b9";
-import * as A from "./accords.js?v=379cfc08b9";
-import * as V from "./voicings.js?v=379cfc08b9";
-import * as G from "./grille.js?v=379cfc08b9";
-import { partitionSVG } from "./partition.js?v=379cfc08b9";
-import { monterNotions } from "../pistes/notions.js?v=379cfc08b9";
-import { NOTIONS_H, ORDRE_H } from "./notions.js?v=379cfc08b9";
-import { monterChemin } from "./chemin.js?v=379cfc08b9";
+import * as H from "./theorie.js?v=04ffdc55b0";
+import { rendreSuite, evenementsProgression, NOMS_INSTR, TOUS, GROUPES_INSTR, mettreTampons, sonReel } from "./son.js?v=04ffdc55b0";
+import { BANQUE, preparer } from "./echantillons.js?v=04ffdc55b0";
+import { GENRES, LISTE_GENRES, rendreGenre, mettreReel } from "./genres.js?v=04ffdc55b0";
+import { chargerKit } from "./batterie.js?v=04ffdc55b0";
+import { heros, etatBouton } from "../studio/heros.js?v=04ffdc55b0";
+import { encoderWAV } from "../studio/wav.js?v=04ffdc55b0";
+import { dessinerOscillo } from "../studio/visuels.js?v=04ffdc55b0";
+import * as P from "../pistes/projet.js?v=04ffdc55b0";
+import { Stockage } from "../pistes/stockage.js?v=04ffdc55b0";
+import * as A from "./accords.js?v=04ffdc55b0";
+import * as V from "./voicings.js?v=04ffdc55b0";
+import * as G from "./grille.js?v=04ffdc55b0";
+import { partitionSVG } from "./partition.js?v=04ffdc55b0";
+import { monterNotions } from "../pistes/notions.js?v=04ffdc55b0";
+import { NOTIONS_H, ORDRE_H } from "./notions.js?v=04ffdc55b0";
+import { monterChemin } from "./chemin.js?v=04ffdc55b0";
 
 const $ = id => document.getElementById(id);
 const points = (...a) => window.COURS_POINTS ? window.COURS_POINTS.gagner(...a) : (window.__pointsEnAttente = window.__pointsEnAttente || []).push(a); // points du cours (sonora/barre-cours.js)
@@ -86,7 +86,9 @@ function boucle() {
 
 // ---------------------------------------------------------------- explorer
 const optionsToniques = (sel) => H.TONIQUES.map((t, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${t.nom}</option>`).join("");
-const optionsModes = (sel, heptaSeul) => { const fam = {}; for (const [k, m] of Object.entries(H.MODES)) if (!heptaSeul || m.pas.length === 7) (fam[m.famille] || (fam[m.famille] = [])).push([k, m]); return Object.entries(fam).map(([f, l]) => `<optgroup label="${esc(f)}">${l.map(([k, m]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</optgroup>`).join(""); };
+// L'ordre où l'on apprend, pas l'ordre des modes d'église : majeur, mineur, cinq notes, puis les modes (Sébastien, 31/12/2026).
+const MENU_MODES = [["Pour commencer", ["ionien", "eolien", "mineurHarmonique", "mineurMelodique"]], ["Cinq notes et blues", ["pentaMajeure", "pentaMineure", "blues"]], ["Les autres modes", ["dorien", "mixolydien", "lydien", "phrygien", "locrien"]], ["Couleurs rares", ["phrygienDominant", "parTons", "octatonique"]]];
+const optionsModes = (sel, heptaSeul) => { const fam = {}, vus = MENU_MODES.flatMap(x => x[1]); for (const [f, L] of [...MENU_MODES, ["Autres", Object.keys(H.MODES).filter(k => !vus.includes(k))]]) for (const k of L) { const m = H.MODES[k]; if (!heptaSeul || m.pas.length === 7) (fam[f] || (fam[f] = [])).push([k, m]); } return Object.entries(fam).map(([f, l]) => `<optgroup label="${esc(f)}">${l.map(([k, m]) => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(m.nom)}</option>`).join("")}</optgroup>`).join(""); };
 const optionsInstr = sel => GROUPES_INSTR.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(k => `<option value="${k}"${k === sel ? " selected" : ""}>${esc(NOMS_INSTR[k])}</option>`).join("")}</optgroup>`).join("");
 // De vrais instruments (la banque du site) : on charge celui qu'on a choisi ; en attendant, un son de secours joue. L'état dit lequel on entend.
 let enChargement = null;
@@ -110,16 +112,36 @@ function clavierHtml(g) {
   return `<div class="clavier-h" id="clavier-h">${blancs.map(b => `<div ${b.html}>${esc(b.etiquette)}</div>`).join("")}${noirs.filter(n => pos.has(n.m - 1)).map(n => `<div ${n.html} style="${styleNoire(n)}">${esc(n.etiquette)}</div>`).join("")}</div>`;
 }
 if (ETROIT.addEventListener) ETROIT.addEventListener("change", () => { if (etat.vue === "explorer" && $("v-explorer") && !$("v-explorer").hidden) vueExplorer(); });
+/* « Il faut commencer par do majeur, voyons ! La progression pédagogique de l'étude de l'harmonie » (Sébastien, 31/12/2026). Dix gammes dans l'ordre, une seule chose nouvelle à chaque fois : [tonique, mode, nom, ce qui change, gamme à comparer]. */
+const ORDRE_GAMMES = [
+  ["do", "ionien", "Do majeur", "On part de là. Aucun dièse, aucun bémol : les touches blanches, de do à do. Deux demi-tons seulement, entre mi et fa, et entre si et do."],
+  ["sol", "ionien", "Sol majeur", "La même gamme, une autre maison. Pour garder les demi-tons à leur place, une seule note change : le fa devient fa dièse.", ["do", "ionien", "do majeur"]],
+  ["fa", "ionien", "Fa majeur", "De l'autre côté de do. Cette fois, une note descend : le si devient si bémol.", ["do", "ionien", "do majeur"]],
+  ["la", "eolien", "La mineur", "Exactement les notes de do majeur, mais la maison est la. C'est sa relative mineure.", ["do", "ionien", "do majeur"]],
+  ["la", "mineurHarmonique", "La mineur harmonique", "Une note monte : sol dièse. Elle tire vers la, et l'accord du cinquième degré devient majeur.", ["la", "eolien", "la mineur"]],
+  ["la", "pentaMineure", "La pentatonique", "La mineur, sans le si et sans le fa. Il ne reste aucun demi-ton : tu peux improviser, rien ne frotte.", ["la", "eolien", "la mineur"]],
+  ["ré", "dorien", "Ré dorien", "Les touches blanches encore, depuis ré. Un mineur dont la sixième note est haute : si, au lieu de si bémol.", ["ré", "eolien", "ré mineur"]],
+  ["sol", "mixolydien", "Sol mixolydien", "Sol majeur sans son fa dièse. La septième note ne tire plus vers la maison.", ["sol", "ionien", "sol majeur"]],
+  ["fa", "lydien", "Fa lydien", "Fa majeur avec un si naturel. La quatrième note monte, et la gamme flotte.", ["fa", "ionien", "fa majeur"]],
+  ["mi", "phrygien", "Mi phrygien", "Un mineur dont la deuxième note est tout contre la première : fa, au lieu de fa dièse.", ["mi", "eolien", "mi mineur"]]];
+const tonDe = n => H.TONIQUES.findIndex(t => t.nom === n);
+const ordreHtml = o => { const g = ORDRE_GAMMES[o]; return `<nav class="ordre-h" aria-label="Dix gammes, dans l'ordre"><div class="ordre-l">${ORDRE_GAMMES.map((x, i) => `<button type="button" data-ordre="${i}"${i === o ? ' aria-current="step"' : ""}><b>${i + 1}</b><span>${x[2]}</span></button>`).join("")}</div>
+  <div class="ordre-t"><p id="ordre-t">${g ? esc(g[3]) : "Tu explores hors du chemin. Touche une gamme numérotée pour y revenir."}</p><div><button type="button" class="notion-lien" data-notion="liste">Les mots</button>${g && g[4] ? `<button type="button" id="b-compare">Comparer avec ${esc(g[4][2])}</button>` : ""}${g ? `<button type="button" id="b-suite">${o < 9 ? `Ensuite : ${esc(ORDRE_GAMMES[o + 1][2].replace(/^./, c => c.toLowerCase()))}` : "Ensuite : les progressions"}</button>` : ""}</div></div></nav>`; };
 function vueExplorer() {
-  const t = H.TONIQUES[etat.tonique], m = H.MODES[etat.mode], g = H.gamme(t, etat.mode, 4), hepta = g.length === 7;
-  $("v-explorer").innerHTML = (CH.debutant() ? CH.invitation("la-gamme") : "") + heros({ etiquette: "Explorer", titre: `${t.nom} ${m.nom.toLowerCase()}`, texte: g.map(n => n.nom).join("  "), bouton: "b-gamme", libelle: "Écouter la gamme", aide: "Puis touche les notes du clavier, ou un accord plus bas." })
-    + `<div class="rang-h"><label>Tonique<select id="ex-ton">${optionsToniques(etat.tonique)}</select></label><label>Mode ou gamme<select id="ex-mode">${optionsModes(etat.mode)}</select></label><label>Instrument<select id="ex-instr">${optionsInstr(etat.instrument)}</select></label>${hepta ? `<label>Accords<select id="ex-sons"><option value="3"${etat.sons === 3 ? " selected" : ""}>à trois sons</option><option value="4"${etat.sons === 4 ? " selected" : ""}>de septième</option></select></label>` : ""}</div>
-    <p class="texte-mode" id="texte-mode">${esc(m.texte)}</p>${clavierHtml(g)}${CH.carteMode(etat.mode)}`
+  const ordre = ORDRE_GAMMES.findIndex(x => tonDe(x[0]) === etat.tonique && x[1] === etat.mode), t = H.TONIQUES[etat.tonique], m = H.MODES[etat.mode], g = H.gamme(t, etat.mode, 4), hepta = g.length === 7;
+  $("v-explorer").innerHTML = ordreHtml(ordre) + heros({ etiquette: "Explorer", titre: `${t.nom} ${m.nom.toLowerCase()}`, texte: g.map(n => n.nom).join("  "), bouton: "b-gamme", libelle: "Écouter la gamme", aide: "Puis touche les notes du clavier, ou un accord plus bas." })
+    + clavierHtml(g)
     + (hepta ? `<h2>Les accords de la gamme</h2><div class="accords" id="acc-ex">${g.map((_, d) => { const a = H.accordDegre(H.gamme(t, etat.mode, 3), d, etat.sons); return `<button type="button" class="carte-acc" data-d="${d}"><span class="rom">${esc(a.romain)}</span><span class="nm">${esc(a.nom)}</span><span class="ql">${esc(a.qualite)}</span></button>`; }).join("")}</div>`
-      : `<p class="petit">Cette échelle n'a pas sept notes : on n'y bâtit pas d'accords degré par degré. Écoute-la, et compare-la avec les modes.</p>`);
+      : `<p class="petit">Cette échelle n'a pas sept notes : on n'y bâtit pas d'accords degré par degré. Écoute-la, et compare-la avec les modes.</p>`)
+    + `<h2>Toutes les gammes</h2><div class="rang-h"><label>Tonique<select id="ex-ton">${optionsToniques(etat.tonique)}</select></label><label>Mode ou gamme<select id="ex-mode">${optionsModes(etat.mode)}</select></label><label>Instrument<select id="ex-instr">${optionsInstr(etat.instrument)}</select></label>${hepta ? `<label>Accords<select id="ex-sons"><option value="3"${etat.sons === 3 ? " selected" : ""}>à trois sons</option><option value="4"${etat.sons === 4 ? " selected" : ""}>de septième</option></select></label>` : ""}</div>
+    <p class="texte-mode" id="texte-mode">${esc(m.texte)}</p>${CH.carteMode(etat.mode)}` + (CH.debutant() ? CH.invitation("la-gamme") : "");
   CH.brancher($("v-explorer")); $("b-gamme").dataset.libelle = "Écouter la gamme"; $("b-gamme").onclick = () => etat.lecture ? stop() : jouerEv([...g, { midi: g[0].midi + 12 }].map((n, i) => ({ t: i * 0.3, duree: 0.28, notes: [n.midi] })), { bouton: $("b-gamme") });
-  $("ex-ton").onchange = e => { etat.tonique = +e.target.value; garder("tonique", etat.tonique); vueExplorer(); };
-  $("ex-mode").onchange = e => { etat.mode = e.target.value; garder("mode", etat.mode); vueExplorer(); };
+  const prendre = o => { stop(); etat.tonique = tonDe(ORDRE_GAMMES[o][0]); etat.mode = ORDRE_GAMMES[o][1]; vueExplorer(); const b = $("v-explorer").querySelector(`[data-ordre="${o}"]`); b.focus({ preventScroll: true }); const l = b.parentElement; l.scrollLeft = b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2; };
+  $("v-explorer").querySelectorAll("[data-ordre]").forEach(b => b.onclick = () => prendre(+b.dataset.ordre));
+  if ($("b-suite")) $("b-suite").onclick = () => ordre < 9 ? prendre(ordre + 1) : vue("progressions");
+  if ($("b-compare")) $("b-compare").onclick = () => { if (etat.lecture) { stop(); return; } const c = ORDRE_GAMMES[ordre][4], monter = x => [...x, { midi: x[0].midi + 12 }], A = monter(H.gamme(H.TONIQUES[tonDe(c[0])], c[1], 4)), B = monter(g); jouerEv([...A.map((n, i) => ({ t: i * .3, duree: .28, notes: [n.midi] })), ...B.map((n, i) => ({ t: (A.length + 2 + i) * .3, duree: .28, notes: [n.midi] }))], { bouton: $("b-gamme") }); };
+  $("ex-ton").onchange = e => { etat.tonique = +e.target.value; vueExplorer(); };
+  $("ex-mode").onchange = e => { etat.mode = e.target.value; vueExplorer(); };
   $("ex-instr").onchange = e => changerInstr(e.target.value);
   if ($("ex-sons")) $("ex-sons").onchange = e => { etat.sons = +e.target.value; vueExplorer(); };
   $("clavier-h").querySelectorAll("[data-midi]").forEach(k => { const j = () => { jouerNotes([+k.dataset.midi], { duree: 0.9 }); k.classList.add("joue"); setTimeout(() => k.classList.remove("joue"), 250); }; k.onclick = j; k.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); j(); } }; });
@@ -355,10 +377,10 @@ const vueChemin = () => { chargerInstr("piano").then(() => chargerInstr(sonEssai
 const VUES = { chemin: vueChemin, explorer: vueExplorer, progressions: vueProgressions, jeu: vueJeu, composer: vueComposer };
 // La vraie batterie et la vraie basse (3 Mo) ne se téléchargent que dans les vues qui ont un accompagnement (29/12/2026, machines et connexions modestes) ; en attendant, la batterie calculée joue.
 function groupeReel() { if (groupeReel.fait) return; groupeReel.fait = 1; chargerKit(); preparer("basse", new OfflineAudioContext(1, 1, SR)).then(L => { if (L) mettreReel("basse", L); }).catch(() => {}); }
-function vue(v) { stop(); if (v !== "chemin" && v !== "explorer") groupeReel(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
-document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => vue(b.dataset.v));
+function vue(v) { stop(); if (v !== "chemin" && v !== "explorer") groupeReel(); etat.attente = null; document.body.classList.remove("son-ouvert", "jouer-ouvert"); document.body.classList.toggle("sur-chemin", v === "chemin"); document.body.classList.toggle("sur-explorer", v === "explorer"); etat.vue = v; for (const k of Object.keys(VUES)) $("v-" + k).hidden = k !== v; document.querySelectorAll("#onglets button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.v === v))); montrerFond(null); VUES[v](); if (v !== "chemin") history.replaceState(null, "", "#" + v); }
+document.querySelectorAll("#onglets button").forEach(b => b.onclick = () => { if (etat.lien) { etat.tonique = 0; etat.mode = "ionien"; } etat.lien = false; vue(b.dataset.v); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-etat.tonique = lire("tonique", 0); etat.mode = H.MODES[lire("mode", "ionien")] ? lire("mode", "ionien") : "ionien"; etat.instrument = TOUS.includes(lire("instrument", "piano")) ? lire("instrument", "piano") : "piano"; etat.compo = (lire("compo", []) || []).filter(d => Number.isInteger(d) && d >= 0 && d < 7).slice(0, 16);
+etat.tonique = 0; etat.mode = "ionien"; /* toujours do majeur en arrivant : la dernière gamme touchée n'est plus retenue */ etat.instrument = TOUS.includes(lire("instrument", "piano")) ? lire("instrument", "piano") : "piano"; etat.compo = (lire("compo", []) || []).filter(d => Number.isInteger(d) && d >= 0 && d < 7).slice(0, 16);
 etat.tempo = Math.max(40, Math.min(200, +lire("tempo", 90) || 90)); etat.genre = GENRES[lire("genre", "aucun")] ? lire("genre", "aucun") : "aucun"; etat.pulse = G.STYLES_PULSATION.some(p => p[0] === lire("pulse", "aucune")) ? lire("pulse", "aucune") : "aucune"; etat.dispo = V.DISPOSITIONS.some(d => d.id === lire("dispo", "choral")) ? lire("dispo", "choral") : "choral";
 { const g = lire("grille", null); etat.grille = g ? G.normaliser(g) : G.depuisDegres(etat.compo, H.TONIQUES[0], "ionien", 3); }
 if ($("viv-clavier")) $("viv-clavier").innerHTML = clavierVivant();
@@ -366,7 +388,7 @@ if ($("viv-clavier")) $("viv-clavier").innerHTML = clavierVivant();
 function aller(adresse) {
   const [v, q] = decodeURIComponent(adresse.replace(/^#/, "")).split("?"), prm = new URLSearchParams(q || "");
   const ti = H.TONIQUES.findIndex(t => t.nom === prm.get("ton")); if (ti >= 0) { etat.tonique = ti; etat.tonP = ti; etat.tonC = ti; }
-  if (H.MODES[prm.get("mode")]) etat.mode = prm.get("mode");
+  if (H.MODES[prm.get("mode")]) etat.mode = prm.get("mode"); etat.lien = ti >= 0 || !!prm.get("mode");
   if (H.PROGRESSIONS.some(x => x.id === prm.get("prog"))) etat.prog = prm.get("prog");
   etat.etape = prm.get("etape"); vue(VUES[v] ? v : "chemin"); }
 aller(location.hash);

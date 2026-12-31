@@ -1,59 +1,38 @@
 // SONORA Orchestre, espace 01 : explorer l'orchestre. Le plan des musiciens (SVG), les tessitures comparées, une fiche par instrument avec un clavier limité à sa tessiture et sa gamme jouée par la banque d'échantillons du site.
 // Les sons sont des enregistrements (voir ../harmonie/echantillons.js) : un instrument sans enregistrement le dit au lieu de faire un faux son.
-import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=379cfc08b9";
-import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=379cfc08b9";
-import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=379cfc08b9";
-import { EXEMPLES } from "./exemples.js?v=379cfc08b9";
-import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=379cfc08b9";
-import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=379cfc08b9";
-import { CADENCES, voicerCadence } from "./cadences.js?v=379cfc08b9";
-import { message, arreter, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=379cfc08b9";
-import { monterTimbres } from "./timbres.js?v=379cfc08b9";
-import { monterFugue } from "./fugue.js?v=379cfc08b9";
-import { monterBritten } from "./britten.js?v=379cfc08b9";
-import { monterVariations } from "./variations.js?v=379cfc08b9";
-import { svgIcone, dessin } from "./icones.js?v=379cfc08b9";
-import { PHOTOS } from "./photos.js?v=379cfc08b9";
-import { FICHES } from "./fiches.js?v=379cfc08b9";
-import { modesDe, jeuDe, enveloppe, VOYELLES, banqueVoyelle } from "./modes.js?v=379cfc08b9";
-import { lignesSituer } from "./registres.js?v=379cfc08b9";
+import { FAMILLES, ORDRE_FAMILLES, INSTRUMENTS, PIZZICATO, TREMOLO, COL_LEGNO, HARMONIQUES, STACCATO, MARCATO, ROULEMENTS, ROULEMENTS_RECONSTITUES, parId, nomNote, noire, jouables, gamme, secteur, centre, ANNEAUX } from "./donnees.js?v=04ffdc55b0";
+import { ACCORDS, DISPOSITIONS, voicerAccord, decalDe } from "./accord.js?v=04ffdc55b0";
+import { NUANCES, MOTIFS, evenementsMotif, appliquerNuance, decalages, arpege, TEMPO_DEFAUT, pulseDe, articulationJeu, ratioJeu, motifCinquieme, GROUPES_5E } from "./expression.js?v=04ffdc55b0";
+import { EXEMPLES } from "./exemples.js?v=04ffdc55b0";
+import { FARBEN_EXEMPLES, planFarben } from "./farben.js?v=04ffdc55b0";
+import { roulement, frappeFinale, FIN_ACCENTUEE, pisteRoulement, planifierCadence, Boucle } from "./boucle.js?v=04ffdc55b0";
+import { CADENCES, voicerCadence } from "./cadences.js?v=04ffdc55b0";
+import { message, arreter, rendreMelodie, sommer, lire, debut, perimee, placer, equilibrer, filtrerLr } from "./audio.js?v=04ffdc55b0";
+import { monterTimbres } from "./timbres.js?v=04ffdc55b0";
+import { monterFugue } from "./fugue.js?v=04ffdc55b0";
+import { monterBritten } from "./britten.js?v=04ffdc55b0";
+import { monterVariations } from "./variations.js?v=04ffdc55b0";
+import { svgIcone } from "./icones.js?v=04ffdc55b0";
+import { svgPlan } from "./plan.js?v=04ffdc55b0";
+import { PHOTOS } from "./photos.js?v=04ffdc55b0";
+import { FICHES } from "./fiches.js?v=04ffdc55b0";
+import { modesDe, jeuDe, enveloppe, VOYELLES, banqueVoyelle } from "./modes.js?v=04ffdc55b0";
+import { lignesSituer } from "./registres.js?v=04ffdc55b0";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const ABR = { piccolo: "Picc.", corAnglais: "C. angl.", clarinetteBasse: "Cl. basse", caisseClaire: "Caisse cl.", grosseCaisse: "Gr. caisse", tamTam: "Tam-tam", cloches: "Cloches", tambourBasque: "T. de basque", blocsChinois: "Blocs", castagnettes: "Castagn.", altosVoix: "Altos" };
 // Une photo d'instrument (Wikimedia Commons, voir la page de crédits) quand il y en a une, sinon le dessin tracé pour ce cours.
 function visuel(id, t, titre) {
   const p = PHOTOS[id]; if (!p) return svgIcone(id, t, titre || "");
   const k = t / Math.max(p.w, p.h);
   return '<img class="photo" src="photos/' + p.f + '" width="' + Math.round(p.w * k) + '" height="' + Math.round(p.h * k) + '" alt="' + esc(titre || "") + '">';
 }
-function imageSvg(id) { const p = PHOTOS[id], k = 100 / Math.max(p.w, p.h), w = p.w * k, h = p.h * k; return '<image class="photo-svg" href="photos/' + p.f + '" x="' + (50 - w / 2).toFixed(1) + '" y="' + (50 - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '"/>'; }
 const etat = { modes: {}, melange: [], accord: "do", roul: false, cascadeType: "harmonie", boucleMode: "cadence", fam: { cordes: { jeu: "arco", nuance: "mf", motif: "tenu" }, bois: { jeu: "arco", nuance: "mf", motif: "tenu" }, cuivres: { jeu: "arco", nuance: "mf", motif: "tenu" }, percussions: { jeu: "arco", nuance: "mf", motif: "tenu" }, voix: { jeu: "arco", nuance: "mf", motif: "tenu" } }, disposition: "ouvert", forme: "alterne", couleur: "neutre", tenue: 4, bpm: TEMPO_DEFAUT, cascade: false, choix: null, famille: null, vue: "plan", note: null };
 // ---------------------------------------------------------------- le plan
-// Les dessins d'une section, posés en grille polaire dans son secteur, debout, la tête vers l'extérieur (les musiciens font face au chef).
-function iconesDuSecteur(i) {
-  const a = ANNEAUX[i.rang], r0 = a[0] + 28, r1 = a[1] - 4, prof = r1 - r0, dth = i.g1 - i.g0 - 3, rmid = (r0 + r1) / 2, larg = rmid * dth * Math.PI / 180, k = i.visuels;
-  let nl = 1, taille = 0; for (let l = 1; l <= 3; l++) { const c = Math.ceil(k / l), t = Math.min(larg / c, prof / l); if (t > taille + 1) { taille = t; nl = l; } }
-  taille = Math.min(taille * 0.96, 50); const nc = Math.ceil(k / nl); let s = "";
-  for (let n = 0; n < k; n++) {
-    const lig = Math.floor(n / nc), col = n % nc, dans = Math.min(nc, k - lig * nc), ang = i.g0 + 1.5 + (col + 0.5 + (nc - dans) / 2) * dth / nc, rad = r0 + (lig + 0.5) * prof / nl, ar = ang * Math.PI / 180;
-    s += '<g class="ico" transform="translate(' + (500 + rad * Math.sin(ar)).toFixed(1) + " " + (540 - rad * Math.cos(ar)).toFixed(1) + ") rotate(" + ang.toFixed(1) + ") scale(" + (taille / 100).toFixed(3) + ') translate(-50 -50)">' + (PHOTOS[i.id] ? imageSvg(i.id) : dessin(i.id)) + "</g>";
-  }
-  return s;
-}
-function dessinerPlan() {
-  let s = '<svg viewBox="60 -40 880 600" role="group" aria-label="Plan de l\'orchestre vu de dessus, le chef en bas, le chœur derrière">';
-  s += '<text class="public" x="500" y="554">public</text>';
-  for (const i of INSTRUMENTS) {
-    const f = FAMILLES[i.fam], a = ANNEAUX[i.rang], mil = (i.g0 + i.g1) / 2 * Math.PI / 180, rl = a[0] + 12, larg = rl * (i.g1 - i.g0) * Math.PI / 180, long = i.nom.length * 6.6;
-    const mots = larg >= long ? [i.nom] : (ABR[i.id] && larg < ABR[i.id].length * 6.6 + 40 && i.nom.split(" ").length < 2 ? [ABR[i.id]] : i.nom.split(" "));
-    const tx = 500 + rl * Math.sin(mil), ty = 540 - rl * Math.cos(mil) - (mots.length - 1) * 5;
-    const texte = mots.map((m, k) => '<tspan x="' + tx.toFixed(1) + '" dy="' + (k ? 12 : 0) + '">' + esc(m) + "</tspan>").join("");
-    s += '<g class="sect" data-id="' + i.id + '" data-fam="' + i.fam + '" role="button" tabindex="0" aria-pressed="false" aria-label="' + esc(i.nom + ", " + f.court.toLowerCase()) + '" style="--c:' + f.couleur + ";--p:" + f.pale + '"><path d="' + secteur(i) + '"><title>' + esc(i.nom) + "</title></path>" + iconesDuSecteur(i) + '<text class="etiq" x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '">' + texte + "</text></g>";
-  }
-  s += '<g class="chef"><circle cx="500" cy="528" r="11"/><path d="M493 541 L507 541 L500 530 Z"/><text x="500" y="505">chef</text></g></svg>';
-  $("plan").innerHTML = s;
-}
+const enProjection = () => document.body.classList.contains("projection");
+function mesurer() { if (enProjection()) document.documentElement.style.setProperty("--haut-projo", Math.max(0, Math.round($("explorer").getBoundingClientRect().top + window.scrollY)) + "px"); }
+window.addEventListener("resize", mesurer); window.addEventListener("load", () => { mesurer(); setTimeout(mesurer, 600); });
+function dessinerPlan() { $("plan").innerHTML = svgPlan(enProjection() && window.innerWidth >= 760 ? 1.72 : 1.3, enProjection()); }
 
 // ---------------------------------------------------------------- la galerie : une carte par instrument, rangée par famille (la vue des petits écrans)
 function dessinerGalerie() {
@@ -124,6 +103,7 @@ function majMelange() {
   if (sansHauteur.length) bouts.push(sansHauteur.length + " sans hauteur précise (percussion) : elles jouent avec l'accord");
   $("m-etat").textContent = n ? n + (n > 1 ? " sections choisies" : " section choisie") + (bouts.length ? " (" + bouts.join(" ; ") + ")" : "") + "." : "Aucune section choisie.";
   document.querySelectorAll("#jeux-direct .jd").forEach(d => d.classList.toggle("dedans", etat.melange.some(id => parId(id).fam === d.dataset.fam)));
+  $("plan").classList.toggle("eclaire", n > 0);
   document.querySelectorAll(".sect").forEach(g => g.classList.toggle("dans-melange", etat.melange.indexOf(g.dataset.id) >= 0));
   document.querySelectorAll(".sect").forEach(g => g.setAttribute("aria-pressed", String(etat.melange.indexOf(g.dataset.id) >= 0)));
   miseAJourBoucle();
@@ -339,7 +319,7 @@ function niveauDesControles() {
 function on(id, ev, fn) { const el = document.getElementById(id); if (el) el[ev] = fn; }
 // Le mode projection : le plan et les commandes essentielles, en gros, pour le vidéoprojecteur. S'active aussi avec ?projection dans l'adresse.
 function modeProjection(on) {
-  document.body.classList.toggle("projection", on); if (on) vue("plan");
+  document.body.classList.toggle("projection", on); if (on) vue("plan"); dessinerPlan(); marquer(); majMelange(); fiche();
   const reglages = document.querySelector(".reglages"); if (reglages) reglages.open = !on;   // en projection, les réglages sont repliés ; ils restent à un clic
   const b = $("m-projo"); if (b) { b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Quitter le mode projection" : "Mode projection"; }
   try { const u = new URL(location.href); if (on) u.searchParams.set("projection", "1"); else u.searchParams.delete("projection"); history.replaceState(history.state, "", u); } catch (e) {}
@@ -370,6 +350,7 @@ function brancherMelange() {
   if ($("m-cinquieme")) $("m-cinquieme").onclick = jouerCinquieme;
   $("m-cadence").innerHTML = CADENCES.filter(c => PROF || !c.prof).map(c => '<option value="' + c.id + '">' + esc(c.nom) + "</option>").join("");
   document.querySelectorAll("[data-preset]").forEach(b => { b.onclick = () => { etat.melange = INSTRUMENTS.filter(PRESETS[b.dataset.preset]).filter(aUnSon).map(i => i.id); majMelange(); jouerMelange(); }; });
+  on("p-vider", "onclick", () => { $("m-vider").click(); choisir(null, false); }); on("p-quitter", "onclick", () => modeProjection(false));
   $("m-vider").onclick = () => { etat.melange = []; majMelange(); arreter(); arreterBoucleEcoute(); };
   $("m-jouer").onclick = jouerMelange;
   $("m-accord").onchange = e => { etat.accord = e.target.value; };
@@ -436,7 +417,9 @@ function brancherSections(inst, z) {
 
 function fiche() {
   const el = $("fiche"), inst = parId(etat.choix);
+  mesurer();
   document.body.classList.toggle("avec-fiche", !!inst);
+  if (!inst && enProjection()) { el.innerHTML = '<p class="projo-dit">Touche un pupitre : il s\'éclaire et il joue. Touches-en un autre : ils jouent ensemble.</p>'; return; }
   if (!inst) {
     const rep = { cordes: "violons1", bois: "hautbois", cuivres: "trompettes", percussions: "timbales", voix: "sopranos" };
     el.innerHTML = "<h3>Quel instrument ?</h3><p>Touche un instrument sur le plan, ou une barre dans les tessitures. Les quatre familles de l'orchestre, et le chœur :</p>"
@@ -518,7 +501,7 @@ function demarrer() {
   dessinerAccueilFamilles(); parcours(); dessinerPlan(); dessinerGalerie(); dessinerTessitures();
   $("familles").innerHTML = ORDRE_FAMILLES.map(f => '<button type="button" data-f="' + f + '" aria-pressed="false" style="--c:' + FAMILLES[f].couleur + '">' + esc(FAMILLES[f].court) + "</button>").join("");
   $("familles").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; etat.famille = etat.famille === b.dataset.f ? null : b.dataset.f; marquer(); });
-  $("explorer").addEventListener("click", e => { const g = e.target.closest(".sect, .tess-ligne, .carte-g"); if (!g) return; if (g.classList.contains("sect")) { const k = etat.melange.indexOf(g.dataset.id); if (k >= 0) etat.melange.splice(k, 1); else etat.melange.push(g.dataset.id); majMelange(); } choisir(g.dataset.id, false); });
+  $("explorer").addEventListener("click", e => { const g = e.target.closest(".sect, .tess-ligne, .carte-g"); if (!g) return; if (g.classList.contains("sect")) { const k = etat.melange.indexOf(g.dataset.id); if (k >= 0) etat.melange.splice(k, 1); else etat.melange.push(g.dataset.id); majMelange(); } choisir(g.dataset.id, false); if (enProjection() && g.classList.contains("sect") && !boucle.actif && etat.melange.length) jouerMelange(); });
   $("explorer").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".sect, .tess-ligne")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
   brancherMelange(); majMelange();
   $("v-plan").onclick = () => vue("plan"); $("v-gal").onclick = () => vue("gal"); $("v-tess").onclick = () => vue("tess");

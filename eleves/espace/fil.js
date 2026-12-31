@@ -31,6 +31,12 @@ window.FIL = (() => {
   const court = t => t.length > 46 ? t.slice(0, 44).replace(/\s+\S*$/, "") + "…" : t;
   function html(v, on, parent) { const L = etapes(v, on, parent); return L.map(([t, u], i) => i < L.length - 1 ? `<li><a href="#${u}">${insec(court(t))}</a></li>` : `<li><b aria-current="page">${insec(court(t))}</b></li>`).join(""); }
 
+  /* L'outil du cours, en haut de la séance (Sébastien, 31/12/2026, sur « Thérémine et musique concrète » : « ici un lien vers le thérémine, voyons !!! »). Quand une séance parle d'un instrument ou d'un procédé que le site fait jouer, on y va d'un geste, dès la première étape. */
+  const OUTIL = { "3e-3-2": ["theremin", "Joue du thérémine"], "3e-3-1": ["onde", "Dessine un timbre"], "3e-3-4": ["onde", "Dessine un timbre"], "3e-1-4": ["masse", "Dessine une masse de sons"], "3e-4-2": ["des", "Lance les dés"], "3e-4-3": ["masse", "Dessine une masse de sons"], "3e-4-4": ["decale", "Décale deux rythmes"], "4e-5-2": ["blues", "Improvise un blues"], "5e-3-3": ["couches", "Empile des boucles"], "5e-5-2": ["improbasse", "Improvise sur une basse"], "5e-5-3": ["improbasse", "Improvise sur une basse"], "6e-1-3": ["reglages", "Règle un son"], "6e-2-2": ["vers", "Écris un rythme de poète"], "6e-2-3": ["corde", "Coupe la corde"], "6e-2-4": ["melodie", "Invente une mélodie"], "6e-4-4": ["boite", "Fabrique un rythme"], "6e-5-1": ["orchestre", "Fais grandir l'orchestre"], "6e-5-2": ["orchestre", "Fais grandir l'orchestre"], "4e-3-1": ["orchestre", "Fais grandir l'orchestre"] };
+  function outilDuCours(c) {
+    const O = OUTIL[c]; if (!O || !window.PORTES || !PORTES.E[O[0]]) return ""; const o = D.nav.outils.flatMap(g => g[3]).find(x => x[0] === "escale-" + O[0]); if (!o) return "";
+    return `<a class="sc-outil" href="#escale-${O[0]}"><i style="background-image:url(espace/${o[3]}.jpg)" aria-hidden="true"></i><span><small>L'outil de ce cours</small><b>${insec(O[1])}</b><em>${insec(o[2])}</em></span></a>`;
+  }
   /* ---------- La séance en quatre étapes ---------- */
   function ranger(v) {
     const m = SEANCE.exec(v), app = el("app"), rv = app.querySelector(".rv-seance"); if (!m || !rv || app.querySelector(".ea-etape")) return;
@@ -41,7 +47,7 @@ window.FIL = (() => {
     const ec = bloc("", ".rv-ecoutes"), pa = bloc("", ".rv-paroles"), jx = bloc("", ".rv-jeux"), dv = bloc("", ".rv-devoirs"), q = rv.querySelector(".rv-test"), mots = [...rv.querySelectorAll(".rv-mots, .rv-retiens")], fils = tete && tete.querySelector(".fils");
     const Q = [...new Set(ecoutesSeance(k, +a, +n).slice(0, 1).flatMap(x => x.questions || []))].slice(0, 2);
     boite(0, ec); if (Q.length && ec.length) P[0].firstElementChild.insertAdjacentHTML("beforeend", `<h3 class="ea-cherche2">En écoutant, je cherche</h3><ul class="ea-questions">${Q.map(x => `<li>${insec(x)}</li>`).join("")}</ul>`);
-    if (tete) P[0].prepend(tete);
+    if (tete) { P[0].prepend(tete); tete.insertAdjacentHTML("afterend", outilDuCours(`${k}-${a}-${n}`)); }
     boite(1, [moment, rev, ...mots, ...pa].filter(Boolean)); boite(2, jx); boite(3, [cl, ...dv, q].filter(Boolean)); [...rv.children].forEach(x => P[3].lastElementChild.append(x)); rv.remove();
     /* Une vraie photo par étape, et une par jeu : aucune étape n'est une page de texte seul. */
     const fi = (filDe(k, +a) || {}).fiches || [], ph = [0, PAGES.FICHES[fi.find(x => PAGES.FICHES[x])] || "instruments", 0, "jeux/quiz-ordre"];
