@@ -525,8 +525,8 @@ function vueEnsemble(id) {
       <p>${enT(g.txt)}</p><p><button type="button" class="btn2" id="en-base">${enT(g.bt)}</button></p>${p.plus === "saron" ? enSaron() : ""}</section>
     <section class="cv-bas"><div><h2 class="sec">À chercher à l'oreille</h2><ol class="cv-q">${p.q.map(([q, t, r]) => `<li><p><b>${enT(q)}</b></p><button type="button" class="btn2" data-va="${t}">Aller écouter à ${chTemps(t)}</button><details><summary>Vérifier</summary><p>${enT(r)}</p></details></li>`).join("")}</ol></div>
       <div><h2 class="sec">Écouter comme un musicien</h2><ol class="cv-app"><li>Écoute tout, une fois, sans rien toucher.</li><li>${p.mains ? "Écoute chaque main seule." : p.reg ? "Écoute chaque étage seul, du grave à l'aigu." : "Écoute chaque instrument seul pendant dix secondes."}</li><li>Coupe celui qui te paraît le moins important. Qu'est-ce qui manque ?</li><li>Remets-le « Devant » et suis-le pendant tout un passage.</li></ol>${p.p2 ? `<p>${enT(p.p2)}</p>` : ""}${p.ph2 ? `<p>${enT(p.ph2)}</p>` : ""}</div></section>
-    ${enClassiques(p)}<section class="cv-jeu"><h2 class="sec">Le jeu\u00a0: qui manque ?</h2><p>${p.mains ? "Une main joue seule, ou bien une main s'est tue." : p.reg ? "Un étage du son joue seul, ou bien un étage s'est tu." : "Un instrument joue seul, ou bien un instrument s'est tu."} À toi de dire lequel, sans regarder.</p><button type="button" class="btn2" id="cv-jeu-go">Jouer cinq extraits</button><div id="cv-jeu" aria-live="polite"></div></section>
-    <section class="cv-liens"><h2 class="sec">Pour comprendre</h2><p>${p.f.map(f => `<a href="#fiche-${f}">Notion\u00a0: ${enT(D.fiches[f].titre.replace(/^./, c => c.toLowerCase()))}</a>`).join(" ")} <a href="#cours-${p.seq}">Le cours de ${p.seq}</a>${D.atlas && p.atlas ? ` <a href="${esc(D.atlas)}#e/${p.atlas[0]}">Atlas\u00a0: ${enT(p.atlas[1])}</a>` : ""}${D.sonora_harmonie ? ` <a href="${esc(D.sonora_harmonie)}">Essayer des accords et des modes</a>` : ""} ${p.oe ? `<a href="#oeuvres">Toutes les grandes œuvres</a>` : `<a href="#ensembles">Comparer les dix-huit groupes</a>`}</p>
+    ${p.oe ? "" : enInstr(p)}${enClassiques(p)}<section class="cv-jeu"><h2 class="sec">Le jeu\u00a0: qui manque ?</h2><p>${p.mains ? "Une main joue seule, ou bien une main s'est tue." : p.reg ? "Un étage du son joue seul, ou bien un étage s'est tu." : "Un instrument joue seul, ou bien un instrument s'est tu."} À toi de dire lequel, sans regarder.</p><button type="button" class="btn2" id="cv-jeu-go">Jouer cinq extraits</button><div id="cv-jeu" aria-live="polite"></div></section>
+    <section class="cv-liens"><h2 class="sec">Pour comprendre</h2><p>${p.f.map(f => `<a href="#fiche-${f}">Notion\u00a0: ${enT(D.fiches[f].titre.replace(/^./, c => c.toLowerCase()))}</a>`).join(" ")} <a href="#cours-${p.seq}">Le cours de ${p.seq}</a>${D.atlas && p.atlas ? ` <a href="${esc(D.atlas)}#e/${p.atlas[0]}">Atlas\u00a0: ${enT(p.atlas[1])}</a>` : ""}${D.sonora_harmonie ? ` <a href="${esc(D.sonora_harmonie)}">Essayer des accords et des modes</a>` : ""} ${p.oe ? `<a href="#oeuvres">Toutes les grandes œuvres</a>` : `<a href="#ensembles">Comparer les vingt groupes</a>`}</p>
       <p class="small">${enT(p.qui)}, <a href="${p.s ? p.z : "https://zenodo.org/records/" + p.z}" target="_blank" rel="noopener">${p.s || "zenodo.org"}</a>, ${p.lic}. ${p.mod ? enT(p.mod) : p.nd ? "L'extrait est donné sans aucune modification, comme le demande sa licence." : p.oe ? "Les nuances ont été un peu rapprochées, pour qu'on entende les passages les plus doux en classe." : "Un peu de salle a été ajouté, et les niveaux ont été équilibrés."}</p></section></div>`;
 }
 /* Les cinq notes du sléndro : hauteurs mesurées sur le saron de l'enregistrement, comparées aux touches noires du piano. */
@@ -588,6 +588,7 @@ function brancherEnsemble(id) {
   document.querySelectorAll("[data-va]").forEach(b => b.onclick = () => { finJeu(); sansBoucle(); tous(); regler(); lire(+b.dataset.va); if (!b.dataset.vers) scene(); });
   const LAMES = {}; document.querySelectorAll("[data-lame]").forEach(b => b.onclick = async () => { deverrouiller(); if (joue) arreter(); const ac = audio(), f = b.dataset.lame; try { LAMES[f] = LAMES[f] || await fetch(`${RSONS}faust/banque/ensembles/saron-${f}.mp3`).then(r => r.arrayBuffer()).then(o => new Promise((ok, non) => { const q = ac.decodeAudioData(o, ok, non); if (q && q.catch) q.catch(non); })); const s = suivre(ac.createBufferSource()), g = ac.createGain(); g.gain.value = .6; s.buffer = LAMES[f]; s.connect(g).connect(ac.destination); s.start(); } catch (_) { toast("Le son n'est pas arrivé. Vérifie la connexion et réessaie."); } });
   document.querySelectorAll("[data-noire]").forEach(b => b.onclick = async () => { deverrouiller(); if (joue) arreter(); await chargerInstruments(["piano-droit"]); jouer(+b.dataset.noire, 1.6, .3, "piano-droit"); });
+  if (!p.oe) brancherInstr(p);
   /* On se promène dans le morceau en touchant le plan du bas, ou en glissant la toile. */
   let tire = null; c.addEventListener("pointerdown", e => { if (!N || jeu) return; const r = c.getBoundingClientRect(); if (e.clientY - r.top > r.height - BAS - 10) { const t = (e.clientX - r.left) / r.width * N.d; sansBoucle(); if (joue) lire(t); else { pos = t; dessiner(); } } else { tire = [e.clientX, ici()]; c.setPointerCapture(e.pointerId); } });
   c.addEventListener("pointermove", e => { if (!tire || Math.abs(e.clientX - tire[0]) < 6 && !tire[2]) return; tire[2] = joue || tire[2] || 1; if (joue) arreter(); pos = Math.max(0, Math.min(N.d - .5, tire[1] - (e.clientX - tire[0]) / c.clientWidth * vue())); dessiner(); });
@@ -959,6 +960,392 @@ function brancherBoula(p) {
   /* Le disque : chaque tour de tambour a été relevé, un par un, de 0:45,9 à la fin. */
   return x => { if (x === null) { if (dernier !== -1) { dernier = -1; DD.forEach(d => d.classList.remove("la")); tour.textContent = r.att; } return; } let i = -1; if (x >= T0[0] && x < T0[T0.length - 1]) { let a = 0, b = T0.length - 1; while (b - a > 1) { const m = a + b >> 1; if (T0[m] <= x) a = m; else b = m; } i = a * 8 + Math.floor((x - T0[a]) / (T0[a + 1] - T0[a]) * 8); }
     if (i === dernier) return; const v = i < 0 ? -1 : i % 8; if (i < 0 || dernier < 0 || i >> 3 !== dernier >> 3) tour.textContent = i < 0 ? x < 23 ? "Pas encore de tambour." : x < T0[0] ? "Les tambours entrent, puis se calent." : "Le son s'éloigne." : `Tour ${(i >> 3) + 1}. À droite : un, cinq, huit.`; dernier = i; DD.forEach(d => d.classList.toggle("la", +d.dataset.d === v)); };
+}
+
+/* « Les instruments », en bas de chaque page de groupe (Sébastien, 31/12/2026 : « mets les instruments de chaque ensemble avec une illustration et une notion, un repère, toujours avec la DA »).
+   Une fiche : [nom, image, notion, comment le son naît, repère d'oreille, piste ou famille à écouter, légende de la photo]. L'image est une vraie photo détourée (espace_eleve/instruments.py) ;
+   « #MI|LA|RÉ|SOL » : pas de photo libre de cet instrument, on écrit alors ce qu'il joue. Jamais la photo d'un autre instrument sans que la légende le dise. */
+const EN_LG = { violon: "Violon de Nicolò Amati, Crémone, 1669", violon2: "Violon d'Antonio Gragnani, Italie, 1783", violon3: "Violon d'Antonio Stradivari, Crémone, 1693", contrebasse: "Une contrebasse d'aujourd'hui", contrebasse2: "Contrebasse de Bartolomeo Cristofori, Italie, XVIIIe siècle", piano: "Un piano à queue de concert", trompette: "Trompette à pistons en fa, France, vers 1881-1885", batterie: "Billie Davies, batteuse de jazz", micro: "Un micro de scène", minimoog: "Un Minimoog, synthétiseur des années 1970", saxalto: "Saxophone alto d'Adolphe Sax, l'inventeur, Paris, vers 1855", saxalto2: "Saxophone alto, France, après 1887", trombone2: "Trombone à coulisse, milieu du XIXe siècle", guitarefolk: "Guitare Gibson à cordes d'acier, États-Unis, vers 1918" };
+const EN_ANG = { violon: 14, violon2: -14, violon3: 14, alto: -12, violoncelle: 12, contrebasse: 10, contrebasse2: -10, trompette: -28, trombone2: -38, ryuteki: -34, koto: -26, flutebois: -38, piccolo: 24, clarinette: 24, hautbois: -20, hichiriki: 24, stratocaster: 18, saron: -10, slenthem: -6, minimoog: -10, cornet: -16, bugle: -22, banjo2: 16, mandoline: -14, guitarefolk: 14, guitare: 14, tampura: 14, rebab: 10, biwa: 10, clarbasse: 8, micro: -6 };
+const EN_INSTR = {
+  gamelan: [
+    ["Le gong", "gong", "Le cycle", "Des disques de bronze avec une bosse au centre, pendus à un portique. Le plus grand a le son le plus grave de l'orchestre.", "Un seul coup par cycle, sur la toute dernière note. Quand il sonne, tout recommence.", "gong", "Des gongs suspendus, gamelan de Java"],
+    ["Le kendhang", "kendhang", "Le tempo", "Un tambour couché, à deux peaux, frappé à mains nues.", "Il n'y a pas de chef, il y a lui. Écoute-le vers 0:18 : c'est sa main qui ralentit tout le monde.", "kendhang", "Un ketipung, le plus petit des kendhang, Java, XIXe siècle"],
+    ["Le bonang", "=bonang", "L'ornement", "Deux rangées de petits gongs posés sur des cordes. On les frappe avec deux bâtons entourés de fil.", "Il prépare les notes de la mélodie. Son frère aigu, le bonang panerus, fait la même chose plus vite.", "bonang", "Un musicien au bonang, gamelan de Yogyakarta"],
+    ["Le slenthem", "slenthem", "La tessiture", "Des lames de bronze au-dessus d'une chambre d'air qui les fait résonner.", "La mélodie, tout en bas. Le coup est doux, puis le son gonfle.", "slenthem", "Un slento, forme ancienne de l'instrument, Java, XIXe siècle"],
+    ["Les sarons", "saron", "La mélodie", "Des lames épaisses sur une caisse en bois, frappées au maillet. Trois tailles : demung, saron, peking.", "Le saron joue la mélodie note à note. Le peking, le plus aigu, dit chaque note deux fois.", "saron", "Un saron panerus, ou peking, Java, XIXe siècle"]],
+  gagaku: [
+    ["Le ryūteki", "ryuteki", "L'ornement", "Une flûte traversière en bambou, à sept trous.", "Elle commence seule. Ensuite elle joue la même mélodie que le hautbois, par d'autres détours.", "aigu", "Deux ryūteki, Japon, XIXe siècle"],
+    ["Le hichiriki", "hichiriki", "L'hétérophonie", "Un hautbois de bambou grand comme la main, avec une large anche double.", "Petit, mais c'est lui qui porte la mélodie. Il glisse d'une note à l'autre, sans marche.", "medium", "Un hichiriki, Japon, XIXe siècle"],
+    ["Le shō", "sho", "L'accord", "Un orgue à bouche : dix-sept tuyaux de bambou. Il sonne quand on souffle et quand on aspire.", "Cinq ou six notes serrées, sans attaque. L'accord gonfle, puis se vide, comme une respiration.", "aigu", "Un shō, Japon, XIXe siècle"],
+    ["Le koto", "koto", "La formule", "Une longue cithare à treize cordes, avec un chevalet mobile sous chacune.", "Quelques notes pincées, toujours le même petit dessin. Il pose des repères, il ne chante pas.", "medium", "Un koto, Japon, début du XVIIe siècle"],
+    ["Le biwa", "biwa", "L'attaque", "Un luth à quatre cordes, joué avec un grand plectre.", "Un balayage du grave à l'aigu, sec, puis plus rien. On l'entend surtout dans le grave.", "grave", "Un biwa de conteur, proche de celui du gagaku, Japon, vers 1835"],
+    ["Le taiko", "taiko", "La forme", "Un grand tambour à deux peaux, frappé avec deux mailloches.", "Un coup doux, un coup fort. Compte les secondes entre deux paires : elles se resserrent.", "grave", "Un taiko, Japon, XIXe siècle"],
+    ["Le kakko", "kakko", "Le tempo", "Un petit tambour couché, deux baguettes très fines.", "Cherche un roulement sec qui part lentement et s'accélère tout seul. Les autres le suivent.", "", "Un kakko, Japon, XIXe siècle"],
+    ["Le shōko", "shoko", "Le timbre", "Un petit gong de bronze dans un cadre, frappé avec deux baguettes à bout dur.", "Un éclat de métal, très bref, à côté des coups du grand tambour.", "", "Un shōko, Japon, XIXe siècle"]],
+  andalou: [
+    ["L'oud", "oud", "Le mode", "Un luth au ventre rond, au manche court et sans frettes, pincé avec un plectre.", "Des notes rondes qui s'éteignent vite. Il suit la mélodie des violons, un peu autrement.", "medium", "Un oud de face et de profil, sans doute de Syrie, XIXe siècle"],
+    ["Le violon", "violon2", "L'ornement", "Le violon d'Europe, adopté au Maroc. Beaucoup de musiciens le tiennent debout, posé sur le genou.", "Il tient les notes, glisse, ajoute de petites notes autour. Compare-le avec l'oud.", "aigu", ""],
+    ["Le rebab", "rebab", "Le timbre", "Une vièle creusée dans le bois, deux cordes et un petit archet.", "Un son sombre et râpeux. C'est l'ancêtre dans ces orchestres. On ne sait pas s'il joue sur ce disque.", "", "Un rebab, Algérie ou Maroc, XIXe siècle"],
+    ["Le tar", "tar", "La pulsation", "Un tambourin tenu d'une main, frappé de l'autre. Ses petites cymbales sonnent à chaque coup.", "Un cliquetis clair, tout en haut. Il tient le cycle du début à la fin.", "aigu", "Un tar, Maroc, XIXe siècle"],
+    ["La darbouka", "darbouka", "Une peau, deux timbres", "Un tambour en forme de gobelet.", "Au centre de la peau, un son grave : « doum ». Au bord, un son clair : « tak ». Dis-les en suivant.", "grave", "Une darbouka, Moyen-Orient, XIXe siècle"]],
+  "nouvelle-orleans": [
+    ["La trompette", "trompette", "Le thème", "Les lèvres vibrent dans l'embouchure. Trois pistons allongent le tube et changent la note.", "Elle chante la chanson. Vers 0:36, elle la quitte : elle improvise sur les mêmes accords.", "trompette", ""],
+    ["Le piano", "piano", "La grille", "Des marteaux frappent des cordes. Dix doigts, donc dix notes possibles.", "Il pose les accords et répond à la trompette. Vers 0:52, la parole est à lui.", "piano", ""],
+    ["La contrebasse", "contrebasse", "La basse", "La plus grande des cordes frottées. Ici, on la pince du bout des doigts.", "Elle donne la note la plus importante de chaque accord. Chante-la : tu tiens la grille.", "contrebasse", ""],
+    ["La batterie", "batterie", "Le swing", "Plusieurs percussions pour une seule personne : deux mains, deux pieds.", "Écoute la cymbale. Ses notes ne sont pas égales : une longue, une courte, une longue, une courte.", "batterie", ""]],
+  quintette: [
+    ["La trompette", "trompette", "L'unisson", "Un tube de laiton, trois pistons. Le pavillon projette le son droit devant.", "Au thème, elle joue exactement la même chose que le saxophone. Deux timbres, une seule ligne.", "trompette", ""],
+    ["Le saxophone alto", "saxalto", "Le timbre", "Du métal, mais c'est un bois : le son naît d'une anche de roseau.", "Plus sombre et plus souple que la trompette. À 0:49, il part seul.", "saxophone", ""],
+    ["Le piano", "piano", "L'accompagnement", "Un instrument à marteaux : l'accord sonne d'un coup, puis il s'éteint.", "Pendant les solos, il place des accords courts, jamais au même endroit. Il relance.", "piano", ""],
+    ["La contrebasse", "contrebasse2", "La basse qui marche", "Quatre cordes, pincées à la main droite.", "Une note par temps, quatre par mesure. Au bout de douze mesures, la grille recommence.", "contrebasse", ""],
+    ["La batterie", "batterie", "La pulsation", "La grande cymbale à droite, la caisse claire à gauche, deux pédales aux pieds.", "La cymbale tient le temps. Le reste bouscule le soliste sans prévenir.", "batterie", ""]],
+  "big-band": [
+    ["Les saxophones", "saxalto2", "La section", "Cinq musiciens : altos, ténors, baryton. Chacun a sa note.", "Ils bougent tous en même temps : on entend une seule mélodie, mais épaisse. C'est une harmonie en bloc.", "s", ""],
+    ["Les trompettes", "nance", "La réponse", "Le haut de l'orchestre. Une sourdine devant le pavillon change le timbre.", "Au thème, elles répondent aux saxophones par de petites phrases.", "t", "Ray Nance, trompettiste d'Ellington"],
+    ["Les trombones", "trombone2", "Le glissement", "Pas de pistons : une coulisse que l'on tire et que l'on pousse. Entre deux notes, tous les sons existent.", "Des accords graves et courts, avec les trompettes, sous la mélodie.", "b", ""],
+    ["Le piano", "piano", "L'introduction", "Au piano, le chef lui-même : Duke Ellington.", "Il ouvre seul. Ensuite, il place un accord là où les autres respirent.", "p", ""],
+    ["La contrebasse", "contrebasse2", "La basse qui marche", "Une seule contrebasse face à une dizaine de vents.", "Une note par temps. Pose ton pied dessus, il ne se trompera plus.", "c", ""],
+    ["La batterie", "batterie", "La nuance", "Une cymbale suffit à porter quinze musiciens.", "Elle est très loin derrière. C'est en la perdant qu'on comprend son rôle.", "d", ""]],
+  rock: [
+    ["La guitare électrique", "stratocaster", "Le riff", "Des cordes d'acier, des micros sous les cordes, un ampli. Sans courant, on l'entend à peine.", "Deux mesures, presque toujours les mêmes, du début à la fin. Tout le reste change autour.", "riff", "La Stratocaster blanche de Jimi Hendrix, 1968"],
+    ["La basse électrique", "#MI|LA|RÉ|SOL", "L'harmonie", "Quatre cordes, une octave sous la guitare. Voici leurs noms, du grave à l'aigu.", "Au couplet, elle reste sur fa. Au refrain, elle descend, et le même riff change de couleur.", "basse", ""],
+    ["La voix", "micro", "Couplet, refrain", "Avec un micro, on peut presque parler et rester devant la batterie.", "Elle raconte au couplet. Au refrain, des chœurs la doublent : c'est là que tu sais où tu es.", "voix", ""],
+    ["Les claviers", "minimoog", "La nappe", "Un synthétiseur fabrique le son au lieu de l'enregistrer. Une note tient tant que la touche est basse.", "Un fond qui ne bouge presque pas. Coupe-le, puis remets-le : la pièce s'agrandit.", "claviers", ""],
+    ["La batterie", "batterie", "La pulsation", "Grosse caisse au pied droit, caisse claire à la main gauche.", "Quatre mesures seule, puis elle ne s'arrête plus. Trouve la caisse claire, et compte les temps entre deux coups.", "batterie", ""]],
+  platines: [
+    ["Le 78 tours", "disque78", "L'échantillon", "Un sillon gravé en spirale. L'aiguille suit ses vagues, et les vagues redeviennent du son.", "Bessie Smith, 1925, avec les craquements. Un extrait de disque devient un instrument.", "disque", "Un disque 78 tours de 1908"],
+    ["La platine", "platines", "Le scratch", "La main pousse et retient le disque sous l'aiguille.", "Plus la main va vite, plus le son est aigu. Main arrêtée : silence.", "scratch", "Une platine de DJ"],
+    ["La batterie", "baguettes", "La boucle", "Des coups enregistrés un par un, puis remis en place par la machine.", "Quelques mesures qui tournent. Cherche l'endroit où elles recommencent.", "batterie", "Des baguettes : chacune change le timbre"],
+    ["Le synthétiseur", "minimoog", "La basse", "Un son calculé, sans corde ni air. On le sent autant qu'on l'entend.", "Il entre vers 0:20. Il donne l'accord que le vieux disque faisait à peine entendre.", "basse", ""],
+    ["Le piano électrique", "#LA ♭|RÉ ♭", "La grille", "Un petit marteau frappe une tige de métal, un micro la capte.", "Deux accords seulement, ceux du blues de 1925. Les voici.", "piano", ""],
+    ["Les cordes", "violon", "La texture", "Beaucoup d'archets, une seule épaisseur.", "Elles n'arrivent qu'à la fin. Que devient le morceau quand le haut se remplit ?", "cordes", ""]],
+  quatuor: [
+    ["Le premier violon", "violon3", "La mélodie", "Un archet de crin frotte quatre cordes. Plus il appuie, plus le son grossit.", "Dans le trio, il chante seul du début à la fin.", "violon1", ""],
+    ["Le second violon", "violon2", "L'accompagnement", "Le même instrument, un autre rôle.", "Des notes courtes, des réponses. Écoute-le seul : la mélodie manque.", "violon2", ""],
+    ["L'alto", "alto", "La voix du milieu", "Un violon plus grand, accordé cinq notes plus bas.", "Un son plus voilé. C'est la voix qu'on oublie : coupe-la, l'accord se vide.", "alto", "Un alto de Robert Horne, 1757"],
+    ["Le violoncelle", "violoncelle", "La basse", "Une octave sous l'alto. On joue assis, l'instrument entre les genoux.", "La note la plus grave de chaque accord. C'est le sol sous les autres.", "violoncelle", "Violoncelle de Jean-Baptiste Vuillaume, Paris, XIXe siècle"]],
+  choral: [
+    ["La trompette", "trompette", "Soprano", "Lèvres et embouchure.", "La mélodie du choral, claire et droite.", "s-cuivres", ""],
+    ["Le bugle", "bugle", "Alto", "Un tube plus large que celui de la trompette, donc un son plus rond.", "Juste sous la mélodie. Cherche-le quand la trompette tient une note.", "a-cuivres", "Un bugle, Allemagne, vers 1849-1855"],
+    ["L'euphonium", "euphonium", "Ténor", "Un petit tuba, tenu dans les bras.", "Doux et plein. Il bouge quand les autres attendent.", "t-cuivres", "Saxhorn basse ou euphonium, France, XIXe siècle"],
+    ["Le tuba", "tuba", "Basse", "Le plus grave des cuivres, et le plus de tuyau.", "Il pose la note qui porte l'accord. Suis-le jusqu'à la dernière.", "b-cuivres", "Un tuba, Allemagne, vers 1855"],
+    ["Le hautbois", "hautbois", "Anche double", "Deux lamelles de roseau vibrent l'une contre l'autre.", "La même mélodie que la trompette, et pourtant ce n'est plus la même musique. Voilà le timbre.", "s-bois", "Un hautbois, États-Unis, XIXe siècle"],
+    ["La clarinette", "clarinette", "Anche simple", "Une seule lamelle de roseau contre un bec.", "Un son lisse, presque sans grain. Compare avec le hautbois, juste au-dessus.", "a-bois", "Une clarinette en la, Paris, vers 1860-1865"],
+    ["Le cor", "cor", "La fusion", "Un long tube enroulé. Le pavillon regarde vers l'arrière.", "C'est un cuivre, et il se fond avec les bois. Peux-tu dire où il commence ?", "t-bois", "Un cor à pistons, France, vers 1890"],
+    ["La clarinette basse", "clarbasse", "La tessiture", "La clarinette, une octave plus bas.", "Le même grave que le tuba, mais de velours.", "b-bois", "Une clarinette basse, Italie, vers 1840"]],
+  carnatique: [
+    ["La voix", "#SA|RI|GA|MA", "L'improvisation", "Deux sœurs. Leurs notes s'appellent sa, ri, ga, ma, pa, dha, ni.", "Au début, pas de pulsation : elle découvre l'échelle. Plus loin, elle chante le nom des notes.", "voix1", ""],
+    ["Le violon", "violon", "L'imitation", "Le violon d'Europe, tenu contre la poitrine, la volute posée sur le pied.", "Il suit la voix comme une ombre. Vers 1:22, elle se tait, et il répète son idée.", "violon", ""],
+    ["Le mridangam", "#TA|KA|DI|MI", "Le cycle", "Un tambour à deux peaux. Avant de le jouer, on apprend à dire ses rythmes : ta, ka, di, mi.", "Une main grave, une main claire. Il entre avec les paroles et tient le cycle de trois temps.", "mridangam", ""],
+    ["Le ghatam", "#TA|KI|TA", "Le timbre", "Un pot de terre cuite. Pas de peau : on frappe l'argile avec les doigts, la paume, les ongles.", "Un son sec sur le corps du pot, un souffle grave quand la main ferme l'ouverture.", "ghatam", ""],
+    ["Le tampura", "tampura", "Le bourdon", "Un luth à quatre cordes qui ne joue aucune mélodie. Une petite machine le remplace souvent au concert.", "Une note grave ne bouge jamais : le sol. Toutes les autres se mesurent à elle.", "", "Un tampura de Tanjore, Inde du Sud, XIXe siècle"]],
+  ecosse: [
+    ["La flûte en bois", "flutebois", "La respiration", "On souffle contre le bord d'un trou, comme sur le goulot d'une bouteille.", "Au troisième tour, elle s'allège. Et cherche où elle respire : ce sont les virgules de la danse.", "flute", "Flûte de Jean-Louis Tulou, Paris, vers 1852"],
+    ["Le violon", "violon2", "Le coup d'archet", "Le même instrument qu'à l'orchestre, un autre jeu : court, rebondissant, fait pour les pieds.", "La même mélodie que la flûte, avec d'autres ornements.", "violon", ""],
+    ["La guitare", "guitarefolk", "L'harmonie", "Des cordes d'acier, grattées d'un geste régulier.", "Elle ne joue pas la mélodie. Elle dit les accords et donne l'élan : un, deux, trois, un, deux, trois.", "guitare", ""]],
+  harmonie: [
+    ["Le piccolo", "piccolo", "Le contre-chant", "Une demi-flûte, une octave au-dessus de la grande.", "Vers 2:05, il court au-dessus de la mélodie. Tu ne pourras plus écouter que lui.", "aigu", "Un piccolo de Louis Lot, Paris, XIXe siècle"],
+    ["La clarinette", "clarinette", "Le fond", "Ici, pas de violons : ce sont les clarinettes, nombreuses, qui prennent leur place.", "De longues lignes souples, au trio surtout.", "medium", "Une clarinette en la, Paris, vers 1860-1865"],
+    ["Le saxophone", "saxalto", "Le mélange", "Entre les bois et les cuivres : une anche et un corps de métal.", "On le devine plus qu'on ne l'entend. Il colle les deux familles.", "medium", ""],
+    ["Le cornet", "cornet", "La mélodie", "Une petite trompette au tube conique, plus tendre.", "Il chante la première partie, tout devant.", "aigu", "Un cornet, États-Unis, vers 1870-1875"],
+    ["Le cor", "cor", "Le contretemps", "Un cuivre au son rond, au milieu de l'orchestre.", "Il joue entre les pas : le tuba dit « poum », le cor répond « tchak ».", "medium", "Un cor à pistons, France, vers 1890"],
+    ["Le trombone", "trombone2", "La puissance", "Une coulisse à la place des pistons.", "Au grand final, il ajoute son propre chant sous la mélodie.", "medium", ""],
+    ["Le tuba", "tuba", "Le pas", "Le plus grave des cuivres.", "Un coup à gauche, un coup à droite. Marche dessus.", "grave", "Un tuba, Allemagne, vers 1855"],
+    ["La grosse caisse", "grossecaisse", "La pulsation", "Deux grandes peaux tendues par des cordes.", "Avec le tuba, elle fait avancer tout le monde.", "grave", "Une grosse caisse, États-Unis, XIXe siècle"]],
+  aka: [
+    ["La voix de poitrine", "#O O O", "Le registre", "La voix grave et pleine, celle qui parle. Pose la main sur ta poitrine et chante « o » : ça vibre.", "Les notes longues, en bas. Commence par ngúé wà lémbò, la mère du chant.", "", ""],
+    ["La voix de tête", "#I I I", "Le yodel", "La voix légère et haute. Chante « i » très aigu : sous ta main, la vibration a disparu.", "Une seule personne passe de l'une à l'autre, d'un saut. Suis dìyèí, et compte les « i ».", "", ""]],
+  gwoka: [
+    ["Le boula", "kas", "L'ostinato", "Un tonneau, une peau de cabri, des cordes pour la tendre. On joue assis, à mains nues.", "À droite dans le casque. Une formule courte, sans jamais la changer.", "b", "Trois tambouyés au Gosier, en Guadeloupe"],
+    ["Le makè", "ka", "L'improvisation", "Le même tambour, à la peau plus tendue, donc plus aigu.", "À gauche dans le casque. Il parle, il coupe, il répond à la voix ou au danseur.", "m", "Deux tambouyés au Gosier, en Guadeloupe"],
+    ["Le chantè", "micro", "L'appel", "Une voix seule, qui invente.", "Une note tenue longtemps : c'est le signal. Le chœur va entrer.", "v", ""],
+    ["Les répondè", "clap", "La réponse", "Tout le monde : ceux qui jouent, et ceux qui regardent. On chante, on frappe des mains.", "La même phrase, chaque fois. Tu peux la chanter dès la deuxième.", "r", "Deux mains, le premier des instruments"]],
+  "hot-club": [
+    ["La guitare solo", "manouche", "L'improvisation", "Des cordes d'acier, un plectre épais : elle doit passer par-dessus les autres sans ampli.", "Django joue avec deux doigts valides à la main gauche. Écoute la vitesse, puis repense à ça.", "g", "Tchavolo Schmitt, héritier de ce style, à Saint-Ouen, en 2016"],
+    ["Le violon", "violon3", "Le chant", "Un archet tient la note. La guitare ne le peut pas : elle s'éteint.", "Après l'introduction, il se tait plus d'une minute. Puis il étire ses phrases au-dessus de la pompe.", "v", ""],
+    ["Les guitares rythmiques", "#LA m|RÉ m|MI 7", "La pompe", "Un accord sur chaque temps, étouffé aussitôt par la main gauche. Voici les trois principaux.", "Les temps deux et quatre claquent un peu plus fort. Il n'y a pas de batterie, et elle ne manque pas.", "r", ""],
+    ["La contrebasse", "contrebasse2", "La basse", "Pincée, avec les guitares.", "Une note grave sous la pompe. Elle parle seule un instant, au tout début.", "c", ""]],
+  tango: [
+    ["Le bandonéon", "bandoneon", "L'articulation", "Un soufflet et des boutons. La plupart donnent une note quand on ouvre, une autre quand on ferme.", "Des accords piqués, secs comme un pas. Puis il court, dans la variation.", "b", "Un joueur de bandonéon"],
+    ["Le violon", "violon2", "Le legato", "Le contraire du bandonéon : une ligne qui ne se coupe pas.", "Quand tout l'orchestre pique, lui seul tient. Il a le dernier mot.", "v", ""],
+    ["Le piano", "piano", "Le marcato", "La main gauche dans le grave, frappée net. On dit marcato : marqué.", "Il remplit les silences entre deux phrases. Guette-le quand les autres respirent.", "p", ""],
+    ["La contrebasse", "contrebasse", "La pulsation", "À l'archet ou pincée, elle remplace la batterie.", "Avec la main gauche du piano. Marche dessus : c'est le pas du danseur.", "c", ""]],
+  samba: [
+    ["Le pandeiro", "pandeiro", "La subdivision", "Un tambourin à cymbalettes. Une seule main : le pouce, les doigts, la paume.", "Quatre petites notes par temps, sans arrêt. Dis « ti-qui-ta-ca » avec lui.", "p", "Un pandeiro ancien, Portugal, XIXe siècle"],
+    ["Le cavaquinho", "#RÉ|SOL|SI|RÉ", "Le contretemps", "Une toute petite guitare aiguë, à quatre cordes. Voici ses notes à vide.", "Des accords secs, placés entre les temps. C'est lui qui donne envie de bouger.", "k", ""],
+    ["La guitare", "guitare", "La basse qui se promène", "Des cordes de nylon, pincées avec les doigts.", "Sous les accords, le pouce dessine une petite mélodie grave.", "g", "Une guitare classique"],
+    ["Le tambour grave", "#UN|DEUX", "Le second temps", "Le surdo et ses cousins : un grand tambour, une mailloche, une main qui étouffe.", "Un coup discret, un coup lourd. Au Brésil, le temps fort de la samba, c'est le deux.", "t", ""],
+    ["Les voix", "micro", "L'appel et la réponse", "Un groupe qui chante, et non une vedette.", "Elles imitent parfois les instruments. À quels moments n'y a-t-il plus de mots ?", "v", ""]],
+  bluegrass: [
+    ["Le banjo", "banjo2", "Le débit", "Une peau tendue sur un cercle, comme un tambour, et cinq cordes. Trois doigts, trois onglets.", "Un flot de notes égales. La mélodie est cachée dedans : ce sont les notes appuyées.", "b", "Un banjo à cinq cordes, États-Unis, vers 1880-1890"],
+    ["Le violon", "violon", "La note tenue", "On l'appelle fiddle. C'est le même instrument, ce n'est pas le même geste.", "Le seul qui puisse tenir un son. Il joue souvent deux cordes à la fois.", "v", ""],
+    ["La mandoline", "mandoline", "Le contretemps", "Huit cordes accordées par paires, comme un violon.", "Un accord sec entre deux temps, aussitôt étouffé. C'est la caisse claire du groupe.", "m", "Mandoline Gibson, États-Unis, 1916"],
+    ["La guitare", "guitarefolk", "Basse et accord", "Des cordes d'acier, grattées au médiator.", "Une note grave, un accord, une note grave, un accord. Le balancier du groupe.", "g", ""],
+    ["La contrebasse", "contrebasse", "La pulsation", "Pincée, sans ampli.", "Un temps sur deux. Sans elle, le banjo tomberait en avant.", "c", ""]],
+  flamenco: [
+    ["La guitare", "paco", "Le compás", "Des cordes de nylon, frappées avec les ongles et rebattues à toute vitesse.", "Entre deux vers, elle répond à la voix par une petite phrase : une falseta.", "g", "Paco de Lucía, qui joue sur ce disque"],
+    ["Les palmas", "mains", "Le contretemps", "Des mains qui frappent. Paumes creuses : un son sourd. Doigts sur la paume : un son clair.", "Une personne tient les temps, une autre frappe entre les temps. Essayez à deux.", "p", "Un geste de mains"],
+    ["La voix", "micro", "Le mélisme", "Le cante : une voix tendue, qui n'essaie pas d'être lisse.", "Plusieurs notes sur une seule syllabe, surtout à la fin des vers.", "v", ""]]
+};
+const EN_CRED = {
+ "alto": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/505718"
+ ],
+ "baguettes": [
+  "Philip.t.day, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Percussion_Beaters.jpg"
+ ],
+ "bandoneon": [
+  "Jorge Royan, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:Buenos_Aires_-_Bandoneon_tango_player_-_7435.jpg"
+ ],
+ "banjo2": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/923338"
+ ],
+ "batterie": [
+  "Mike a davies, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Billie_Davies_Female_Jazz_Drummer_1.jpg"
+ ],
+ "biwa": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500681"
+ ],
+ "bonang": [
+  "Gunawan Kartapranata, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:Gamelan_Player_1.JPG"
+ ],
+ "bugle": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503833"
+ ],
+ "clap": [
+  "Evan-Amos, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:Hands-Clapping.jpg"
+ ],
+ "clarbasse": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/502199"
+ ],
+ "clarinette": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503549"
+ ],
+ "contrebasse": [
+  "User:AndrewKepert, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:AGK_bass1_full.jpg"
+ ],
+ "contrebasse2": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503176"
+ ],
+ "cor": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504722"
+ ],
+ "cornet": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503762"
+ ],
+ "darbouka": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500960"
+ ],
+ "disque78": [
+  "Mediatus, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:Schellackplatte_1908.jpg"
+ ],
+ "euphonium": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501670"
+ ],
+ "flutebois": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504487"
+ ],
+ "gong": [
+  "Culturehistory, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Gamelan_Jawa_Indonesia_Gong_Kempul.jpg"
+ ],
+ "grossecaisse": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504262"
+ ],
+ "guitare": [
+  "User:Martin Möller, CC BY-SA 2.0 de",
+  "https://commons.wikimedia.org/wiki/File:Classical_Guitar_two_views2.png"
+ ],
+ "guitarefolk": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/506864"
+ ],
+ "hautbois": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504276"
+ ],
+ "hichiriki": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500664"
+ ],
+ "ka": [
+  "FreeProuilhe, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Gwo_Ka,_f%C3%AAte_des_voisins_%C3%A0_Grande_Ravine,_Gosier,_Guadeloupe.jpg"
+ ],
+ "kakko": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500676"
+ ],
+ "kas": [
+  "FreeProuilhe, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Gwo_Ka,_f%C3%AAte_des_voisins_%C3%A0_Grande_Ravine,_Gosier,_Guadeloupe.jpg"
+ ],
+ "kendhang": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501367"
+ ],
+ "koto": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/505626"
+ ],
+ "mains": [
+  "TheEaterofCorn, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Palmas-Flamenco.jpg"
+ ],
+ "mandoline": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/506859"
+ ],
+ "manouche": [
+  "Jean-Christophe Windland, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Tchavolo_Schmitt_%26_Steeve_Laffont.jpg"
+ ],
+ "micro": [
+  "Nicolas Esposito from France, CC BY 2.0",
+  "https://commons.wikimedia.org/wiki/File:Micro_Shure_SM58.jpg"
+ ],
+ "minimoog": [
+  "Krash, domaine public",
+  "https://commons.wikimedia.org/wiki/File:Minimoog.JPG"
+ ],
+ "nance": [
+  "William P. Gottlieb, Library of Congress, domaine public",
+  "https://www.loc.gov/item/2023868110/"
+ ],
+ "oud": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501000"
+ ],
+ "paco": [
+  "Cornel Putan, CC BY 2.0",
+  "https://commons.wikimedia.org/wiki/File:Paco_de_Luc%C3%ADa_4.jpg"
+ ],
+ "pandeiro": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501456"
+ ],
+ "piano": [
+  "Gryffindor, CC BY-SA 3.0",
+  "https://commons.wikimedia.org/wiki/File:Steinway_Vienna_002.JPG"
+ ],
+ "piccolo": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504054"
+ ],
+ "platines": [
+  "Baskoner, CC BY 3.0",
+  "https://commons.wikimedia.org/wiki/File:Turntables_and_mixer.jpg"
+ ],
+ "rebab": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501021"
+ ],
+ "ryuteki": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503033"
+ ],
+ "saron": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501374"
+ ],
+ "saxalto": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503909"
+ ],
+ "saxalto2": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504626"
+ ],
+ "sho": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/502833"
+ ],
+ "shoko": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500660"
+ ],
+ "slenthem": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/502037"
+ ],
+ "stratocaster": [
+  "Eden, Janine and Jim from New York City, CC BY 2.0",
+  "https://commons.wikimedia.org/wiki/File:Jimi_Hendrix%27s_Fender_Stratocaster_(1968)_in_Olympic_White,_purchased_in_New_York_in_1968,_played_on_legendary_1969_Woodstock_performance,_and_used_until_about_1970_-_Play_It_Loud._MET_(2019-05-13_19.43.28_by_Eden,_Janine_and_Jim).jpg"
+ ],
+ "taiko": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500653"
+ ],
+ "tampura": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/505818"
+ ],
+ "tar": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501885"
+ ],
+ "trombone2": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/504686"
+ ],
+ "trompette": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503961"
+ ],
+ "tuba": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/631124"
+ ],
+ "violon": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503057"
+ ],
+ "violon2": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500905"
+ ],
+ "violon3": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/503045"
+ ],
+ "violoncelle": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/505461"
+ ]
+};
+const EN_FOND = [["#D6FF00"], ["#FF5638"], ["#4658FF", "#F5F5E9"], ["#FFC400"], ["#F5F5E9"], ["#11110F", "#F5F5E9"]];
+const enInstr = p => { const L = EN_INSTR[p.id]; if (!L) return ""; const nom = k => (p.v.find(v => v[0] === k) || [, k])[1];
+  return `<section class="ei" aria-label="Les instruments"><h2>Les instruments</h2><p class="ei-d">Une notion par instrument, et un repère pour le retrouver à l'oreille.</p><div data-n="${L.length}">${L.map(([n, im, notion, quoi, rep, k, lg], i) => { const f = EN_FOND[(i * (L.length === 6 ? 5 : 1) + (L.length > 5 && i > 3 && L.length !== 6 ? 1 : 0)) % 6], T = im[0] === "#", R = im[0] === "=", c = im.replace("=", "");
+    return `<article style="--c:${f[0]};--t:${f[1] || "#11110F"}"${T ? ' class="mot"' : R ? ' class="cadre"' : ""}><div class="ei-i">${T ? `<p aria-hidden="true" data-m="${im.split("|").length}">${im.slice(1).split("|").map(m => `<b>${enT(m)}</b>`).join("")}</p>` : `<img src="${EPH}instr/${c}.png" alt="${esc(lg || EN_LG[c] || n)}" loading="lazy" style="--a:${EN_ANG[c] || 0}deg">`}</div><h3>${enT(n)}</h3><p class="ei-n">${enT(notion)}</p><p>${enT(quoi)}</p><p class="ei-r"><b>À l'oreille</b>${enT(rep)}</p>${k ? `<button type="button" data-ei="${k}">${p.ex ? "Le retrouver dans le disque" : p.reg ? "Écouter " + enT(nom(k).replace(/^L([e'])/, "l$1")) + " seul" : "L'écouter seul"}</button>` : ""}${T ? "" : `<small>${enT(lg || EN_LG[c] || "")}</small>`}</article>`; }).join("")}</div>${L.every(x => x[1][0] === "#") ? "" : `<details><summary>Les auteurs des photos</summary><p>${[...new Set(L.map(x => x[1]).filter(x => x[0] !== "#").map(x => x.replace("=", "")))].map(k => { const c = EN_CRED[k]; return c ? `<a href="${esc(c[1])}" target="_blank" rel="noopener">${enT(L.find(x => x[1].replace("=", "") === k)[0])}\u00a0: ${enT(c[0])}</a>` : ""; }).join(" ")}</p></details>`}</section>`; };
+/* Les fiches commandent la scène du haut : une seule écoute, un seul lecteur. Un second appui arrête. */
+function brancherInstr(p) {
+  const B = [...document.querySelectorAll("[data-ei]")], q = s => document.querySelector(s); if (!B.length) return;
+  if (p.ex) { B.forEach(b => b.onclick = () => { const s = q("#ex-ecran"); if (s) s.scrollIntoView({ block: "center" }); const v = q(`[data-qui="${b.dataset.ei}"]`); if (v) v.click(); }); return; }
+  const seul = b => { const [v, f] = b.dataset.ei.split("-"), s = q(`[data-seule="${v}"]`), t = f && q(`[data-tim="${v}-${f}"]`); return s && s.getAttribute("aria-pressed") === "true" && (!t || t.getAttribute("aria-pressed") === "true"); }, joue = () => q("#cv-play").getAttribute("aria-pressed") === "true";
+  const dit = B.map(b => b.textContent), peindre = () => B.forEach((b, i) => { const o = joue() && seul(b); b.setAttribute("aria-pressed", String(o)); b.textContent = o ? "Arrêter" : dit[i]; });
+  B.forEach(b => b.onclick = () => { const [v, f] = b.dataset.ei.split("-"); if (joue() && seul(b)) q("#cv-play").click(); else { const t = f && q(`[data-tim="${v}-${f}"]`); if (t && t.getAttribute("aria-pressed") !== "true") t.click(); if (seul(b)) { if (!joue()) q("#cv-play").click(); } else q(`[data-seule="${v}"]`).click(); } peindre(); });
+  const o = new MutationObserver(peindre); o.observe(q("#cv-play"), { attributes: true, attributeFilter: ["aria-pressed"] }); peindre();
 }
 
 /* La forme de chaque grande œuvre (Sébastien, 28/12/2026 : « une grille plus rigoureuse au niveau formel et ça pour toutes les œuvres, que ce soit des thèmes ou des motifs »).
@@ -1528,12 +1915,13 @@ function vueExterne(p) {
     <section class="en-harm"><h2 class="sec">Comment c'est fait</h2><p>${enT(p.txt)}</p></section>
     <section class="cv-bas"><div><h2 class="sec">À chercher à l'oreille</h2><ol class="cv-q">${p.q.map(([q, r]) => `<li><p><b>${enT(q)}</b></p><details><summary>Vérifier</summary><p>${enT(r)}</p></details></li>`).join("")}</ol></div>
       <div><h2 class="sec">Écouter comme un musicien</h2><ol class="cv-app">${M ? "<li>Écoute une première fois sans regarder la forme.</li><li>Relance, et suis les cases qui s'allument.</li><li>Choisis un seul instrument, et ne quitte plus que lui.</li><li>Cache les instants, et retrouve-les à l'oreille.</li>" : `<li>Écoute une première fois, sans rien noter.</li><li>Lis les moments à relever. Imagine le son de chacun.</li><li>Relance, et note les instants.</li><li>Compare avec quelqu'un. À trois secondes près, vous avez entendu la même chose.</li>`}</ol><p>${enT(p.p2)}</p>${p.ph2 ? `<p>${enT(p.ph2)}</p>` : ""}</div></section>
-    ${enClassiques(p)}
+    ${p.oe ? "" : enInstr(p)}${enClassiques(p)}
     <section class="cv-liens"><h2 class="sec">Pour comprendre</h2><p>${p.f.map(f => `<a href="#fiche-${f}">Notion\u00a0: ${enT(D.fiches[f].titre.replace(/^./, c => c.toLowerCase()))}</a>`).join(" ")} <a href="#cours-${p.seq}">Le cours de ${p.seq}</a>${(p.li || []).map(([h, t]) => ` <a href="${h}">${enT(t)}</a>`).join("")}${D.atlas && p.atlas ? ` <a href="${esc(D.atlas)}#e/${p.atlas[0]}">Atlas\u00a0: ${enT(p.atlas[1])}</a>` : ""} ${p.oe ? `<a href="#oeuvres">Toutes les grandes œuvres</a>` : `<a href="#ensembles">Tous les groupes</a>`}</p>
       <p class="small">${enT(p.qui)}. Le son reste chez son éditeur, il n'est pas copié sur ce site. Tes instants restent sur cet appareil.</p></section></div>`;
 }
 /* Le lecteur est piloté par ses messages officiels (postMessage), sans charger d'autre programme que la vidéo. Si l'éditeur refuse l'affichage ici, le chronomètre prend le relais. */
 function brancherExterne(id) {
+  if (!enGroupe(id).oe) brancherInstr(enGroupe(id));
   const p = enGroupe(id), $ = i => document.getElementById(i), scene = $("ex-ecran"), R = exReperes(p), B = [...document.querySelectorAll("[data-rp]")]; let N = exLire(id), minute = exMinute(p), T = R.map(r => r[4]), QB = [...document.querySelectorAll("[data-qui]")], averti = !p.du, choix = 0, f = null, t = 0, vu = 0, joue = false, chr = 0, dit = -1;
   const temps = () => chr ? (performance.now() - chr) / 1000 : f && joue ? t + Math.min(1.5, (performance.now() - vu) / 1000) : t, ordre = (o, ...a) => f && f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: "command", func: o, args: a }), "*"), aide = x => $("ex-aide").textContent = x;
   const libre = () => { for (let k = 0; k < R.length; k++) { const j = (choix + k) % R.length; if (N[j] === undefined) return j; } return -1; };
