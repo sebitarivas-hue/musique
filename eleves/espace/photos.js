@@ -39,6 +39,11 @@ window.PHOTOS = {
 "Frédéric Vicomte, CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:Bjork_Orkestral_Paris_(cropped).png"
 ],
+"aka-hutte": [
+"Une femme aka construit une hutte, République centrafricaine.",
+"JosepMGracia, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:BaAka_traditional_hut_under_construction_in_Dzanga-Sangha_National_Park,_Central_African_Republic.jpg"
+],
 "aka": [
 "Un campement aka, République centrafricaine.",
 "JosepMGracia, CC BY-SA 4.0",
