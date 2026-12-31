@@ -44,6 +44,16 @@ window.PHOTOS = {
 "JosepMGracia, CC BY-SA 4.0",
 "https://commons.wikimedia.org/wiki/File:BaAka_traditional_hut_under_construction_in_Dzanga-Sangha_National_Park,_Central_African_Republic.jpg"
 ],
+"gwoka": [
+"Trois tambouyés à la fête des voisins de Grande Ravine, au Gosier, en Guadeloupe.",
+"FreeProuilhe, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Gwo_Ka,_f%C3%AAte_des_voisins_%C3%A0_Grande_Ravine,_Gosier,_Guadeloupe.jpg"
+],
+"gwoka-ronde": [
+"Le groupe Akiyo dans une rue de Guadeloupe, le 9 février 2020.",
+"Otto Von Viani, CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:Groupe_Akiyo.jpg"
+],
 "aka": [
 "Un campement aka, République centrafricaine.",
 "JosepMGracia, CC BY-SA 4.0",
