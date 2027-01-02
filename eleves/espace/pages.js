@@ -29,7 +29,7 @@ window.PAGES = (() => {
   }
   /* ---------- Morceaux communs ---------- */
   const tuile = ([href, titre, txt, photo], i, plus) => `<a class="ea-tuile${plus && plus.cl || ""}" href="${esc(href)}"${plus && plus.at || ""} style="--c:${COUL[i % 5][0]};--k:${COUL[i % 5][1]}"><i style="${fond(photo)}"></i>${plus && plus.mot ? `<small>${plus.mot}</small>` : ""}<b class="ea-t">${insec(titre)}${txt ? `<em>${insec(txt)}</em>` : ""}</b></a>`;
-  const mur = (L, at, une) => `<div class="ea-mur${L.length % 2 ? " impair" : ""}${L.length === 3 ? " trois" : ""}">${L.map((x, i) => tuile(x, i, at ? { at: at(x), cl: une && !i ? " grande" : "" } : null)).join("")}</div>`;
+  const mur = (L, at, une) => `<div class="ea-mur${L.length % 2 ? " impair" : ""}${L.length === 3 ? " trois" : at ? "" : " plein"}">${L.map((x, i) => tuile(x, i, at ? { at: at(x), cl: une && !i ? " grande" : "" } : null)).join("")}</div>`;
   const ligne = (href, t, s, photo) => `<a href="${esc(href)}"><i style="${fond(photo)}"></i><span><b class="ea-t">${insec(t)}</b>${s ? insec(s) : ""}</span></a>`;
   const lienDe = (h, k) => h[0] === "@" ? D[h.slice(1)] || "" : "#" + h.replace("{k}", k);
   const listeDe = (id, k) => D.nav.carrefours[id][2].filter(x => (x[3] === "tous" || x[3] === "eleve") && peut((D.nav.classeMin || {})[x[0]]) && lienDe(x[0], k)).map(x => [lienDe(x[0], k), x[1], x[2], (id === "labo" ? LABO : ECOUTER)[x[0]] || "scene"]);

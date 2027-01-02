@@ -45,3 +45,5 @@
   .sw-seul { grid-template-columns: 1fr; } .sw-seul .sw-af { display: flex; } .espace #app .sw-seul .sw-ph { height: 240px; min-height: 0; border-right: 0; border-bottom: 4px solid #11110F; } .sw-seul .sw-n { font-size: 104px; } .sw-seul .sw-fig { --h: 232px; } .espace #app .sw-seul .sw-txt h2 { font-size: 40px; }
 }
 @media (min-width: 1000px) and (max-height: 820px) { .sw-deux .sw-ph { height: 150px !important; } .sw-deux .sw-ph .sw-fig { --h: 146px; } .sw-deux .sw-n { font-size: 60px; } }
+/* Trois classes : la dernière prend la place qui reste, jamais un trou noir (Sébastien, 02/01/2027). */
+.sw-mur:not(.sw-seul) > .sw-af:nth-child(3):last-child { grid-column: span 2; }

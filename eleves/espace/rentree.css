@@ -280,3 +280,4 @@
 .espace #app .rr .rr-suite .rr-gros > :is(b, small) { width: max-content; max-width: calc(100% - 20px); justify-self: start; align-self: start; flex: none; box-sizing: border-box; } .espace #app .rr .rr-suite .rr-gros { align-items: start; justify-items: start; }
 .rr-saisons .listen > span:not(.play):not(.sr) { font-size: 0; } .espace #app .rr .rr-saisons .svc { font-size: 21px; }
 @media (max-width: 999px) { .espace #app .rr .rr-suite .rr-gros { padding-bottom: 74px; } }
+@media (max-width: 699px) { .espace #app .rr .rr-choix.n3 > :nth-child(3):last-child { grid-column: 1 / -1; } }
