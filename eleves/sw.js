@@ -1,6 +1,6 @@
 /* Service worker : réseau d'abord pour la page, cache pour l'usage hors ligne */
-const PREFIXE = "eleves-", CACHE = PREFIXE + "b2183ae8";
-const CORE = ["index.html", "donnees.json?v=8adb6bd9", "apres.js?v=79eca5a7", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
+const PREFIXE = "eleves-", CACHE = PREFIXE + "8f34fbc9";
+const CORE = ["index.html", "donnees.json?v=8adb6bd9", "apres.js?v=e98c3e83", "manifest.json", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith(PREFIXE)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", e => {
