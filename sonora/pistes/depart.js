@@ -4,10 +4,10 @@
 //    Les douze groupes tout faits ne sont plus une entrée : ce sont des exemples à analyser, derrière « Tous les outils ».
 // ③ Les boucles : chaque ligne de chaque style, à écouter puis à poser sur une nouvelle piste. Elles suivent le tempo et la tonalité du projet.
 // Rien n'est retiré : les huit entrées d'avant (« partir de zéro »), les menus et tous les panneaux restent.
-import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=04ffdc55b0";
-import { CONSIGNES, consigneDe } from "./consignes.js?v=04ffdc55b0";
-import * as B from "./blocs.js?v=04ffdc55b0";
-import { pictoDe } from "./blocs-ui.js?v=04ffdc55b0";
+import { STYLES, styleDe, BOUCLES, FAMILLES_BOUCLES, boucleDe, notesDeBoucle, accord } from "./styles.js?v=5738d2c46d";
+import { CONSIGNES, consigneDe } from "./consignes.js?v=5738d2c46d";
+import * as B from "./blocs.js?v=5738d2c46d";
+import { pictoDe } from "./blocs-ui.js?v=5738d2c46d";
 
 export function monterDepart(d) {
   const { $, P, etat, esc, message, changer, lire, arreter, vueBlocs, remettreAJourMidi, ecouterMotif, arreterMotif, majBoucle } = d;

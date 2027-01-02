@@ -6,15 +6,15 @@
 window.ESPACE = (() => {
   /* fichier photo, nom, banque de sons, place sur scène (x, y en %), rôle : [genre, transposition] ; l'ordre est celui des jeux de l'année */
   const MUSICIENS = [
-    ["violons", "Le violon", "violons-ens", 14, 82.9, "chant", 0], ["flutes", "La flûte", "flutes-ens", 41, 55.5, "chant", 12], ["violoncelles", "Le violoncelle", "celli-ens", 68, 84.2, "basse", 0],
-    ["timbales", "Les timbales", "timbale", 50, 8.5, "timbales"], ["trompettes", "La trompette", "trompettes-ens", 41, 40.5, "chant", 0], ["clarinettes", "La clarinette", "clarinettes-ens", 30, 68.6, "tierce", 0],
-    ["hautbois", "Le hautbois", "hautbois-ens", 59, 55.5, "chant", 0], ["altos", "L'alto", "altos-ens", 32, 84.2, "tenue", 0], ["cors", "Le cor", "cors-ens", 23, 41.6, "tenue", -12],
-    ["harpe", "La harpe", "harpe", 50, 85.5, "arpege"], ["contrebasses", "La contrebasse", "basses-ens", 86, 82.9, "basse", -12], ["xylophone", "Le xylophone", "xylophone", 84, 10.7, "chant", 24],
+    ["violons", "Le violon", "violons-ens", 17, 83.3, "chant", 0], ["flutes", "La flûte", "flutes-ens", 41, 55.5, "chant", 12], ["violoncelles", "Le violoncelle", "celli-ens", 61, 85.3, "basse", 0],
+    ["timbales", "Les timbales", "timbale", 58, 8.6, "timbales"], ["trompettes", "La trompette", "trompettes-ens", 41, 40.5, "chant", 0], ["clarinettes", "La clarinette", "clarinettes-ens", 30, 68.6, "tierce", 0],
+    ["hautbois", "Le hautbois", "hautbois-ens", 59, 55.5, "chant", 0], ["altos", "L'alto", "altos-ens", 39, 85.3, "tenue", 0], ["cors", "Le cor", "cors-ens", 23, 41.6, "tenue", -12],
+    ["harpe", "La harpe", "harpe", 10, 12.5, "arpege"], ["contrebasses", "La contrebasse", "basses-ens", 83, 83.3, "basse", -12], ["xylophone", "Le xylophone", "xylophone", 90, 11.5, "chant", 24],
     ["bassons", "Le basson", "bassons-ens", 70, 68.6, "basse", 0], ["trombones", "Le trombone", "trombones-ens", 59, 40.5, "tenue", -12], ["caisse_claire", "La caisse claire", "caisse-claire", 42, 24.6, "caisse"],
-    ["piccolo", "Le piccolo", "piccolo", 23, 56.6, "chant", 24], ["tuba", "Le tuba", "tuba", 77, 41.6, "basse", -12], ["cymbales", "Les cymbales", "cymbales", 67, 9.6, "cymbales"],
+    ["piccolo", "Le piccolo", "piccolo", 23, 56.6, "chant", 24], ["tuba", "Le tuba", "tuba", 77, 41.6, "basse", -12], ["cymbales", "Les cymbales", "cymbales", 74, 9.6, "cymbales"],
     ["triangle", "Le triangle", "triangle", 26, 25.6, "triangle"], ["cor_anglais", "Le cor anglais", "cor-anglais", 77, 56.6, "tierce", 0], ["clarinette_basse", "La clarinette basse", "clarinette-basse", 50, 67.5, "basse", 0],
-    ["tambour_basque", "Le tambour basque", "tambour-basque", 58, 24.6, "basque"], ["grosse_caisse", "La grosse caisse", "grosse-caisse", 33, 9.6, "grosse"], ["castagnettes", "Les castagnettes", "castagnettes", 74, 25.6, "castagnettes"],
-    ["tam_tam", "Le tam-tam", "tam-tam", 16, 10.7, "tamtam"], ["blocs_chinois", "Les blocs chinois", "blocs-chinois", 90, 26.8, "blocs"], ["fouet", "Le fouet", "fouet", 10, 26.8, "fouet"]
+    ["tambour_basque", "Le tambour basque", "tambour-basque", 58, 24.6, "basque"], ["grosse_caisse", "La grosse caisse", "grosse-caisse", 42, 8.6, "grosse"], ["castagnettes", "Les castagnettes", "castagnettes", 74, 25.6, "castagnettes"],
+    ["tam_tam", "Le tam-tam", "tam-tam", 26, 9.6, "tamtam"], ["blocs_chinois", "Les blocs chinois", "blocs-chinois", 90, 26.8, "blocs"], ["fouet", "Le fouet", "fouet", 10, 26.8, "fouet"]
   ].map(([photo, nom, son, x, y, role, dec]) => ({ photo, nom, son, x, y, role, dec: dec || 0 }));
   const AFFICHES = [
     ["instruments", "Qui joue\u00a0?", ["instruments"], "#4658FF", "#fff"], ["oreille", "Tends l'oreille", ["ecoute", "theorie"], "#D6FF00", "#11110F"],

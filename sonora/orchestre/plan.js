@@ -1,10 +1,10 @@
 // Le plan de l'orchestre, pupitre par pupitre (Sébastien, 31/12/2026 : « laisse l'orchestre bien visible au centre et améliore ses graphismes, pupitre par pupitre »).
 // Une scène noire, des gradins de la couleur de chaque famille ; dans chaque pupitre, les vraies photos des instruments aussi grandes que la place le permet, debout, et le nom en capitales, toujours horizontal.
 // `kx` étire la scène en largeur sans déformer les instruments : 1,3 dans la page, 1,72 en projection, où le plan remplit l'écran.
-import { INSTRUMENTS, FAMILLES } from "./donnees.js?v=04ffdc55b0";
-import { PLACES } from "./plan_places.js?v=04ffdc55b0";
-import { PHOTOS } from "./photos.js?v=04ffdc55b0";
-import { dessin } from "./icones.js?v=04ffdc55b0";
+import { INSTRUMENTS, FAMILLES } from "./donnees.js?v=5738d2c46d";
+import { PLACES } from "./plan_places.js?v=5738d2c46d";
+import { PHOTOS } from "./photos.js?v=5738d2c46d";
+import { dessin } from "./icones.js?v=5738d2c46d";
 
 // Où poser chaque photo et chaque nom : calculé d'avance par outils/orchestre_plan.mjs (plan_places.js), rien à chercher au chargement.
 export const CX = 500, CY = 540, RAD = Math.PI / 180, ECART = 0.55, RANGS = [[80, 198], [204, 288], [294, 366], [372, 436], [442, 502], [508, 574]];
