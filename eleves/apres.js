@@ -769,7 +769,7 @@ const EG_LIENS = {
     comp: ["Le groupe de samba", "Les percussions", "Une chanson, que chacun brode", "Mineur, des accords à contretemps"] },
   bluegrass: { id: "bluegrass", t: "Le groupe de bluegrass", ph: "p:bluegrass", n: "Banjo, violon, guitare, mandoline, contrebasse", o: "Earl Scruggs, Foggy Mountain Breakdown, par Flatt et Scruggs, 1949", seq: "4e", f: ["plans", "formes"], atlas: ["country", "La country"], yt: "T26PtK2gSUM", qui: "Lester Flatt et Earl Scruggs, enregistrés en 1949, réédition Memo Media",
     h: "Une grille de huit mesures, treize fois", d: "Une seule grille, courte, sans refrain ni pont. La forme, c'est qui mène : le banjo, le violon, le banjo, le violon, le banjo.", du: 161, rel: "Instants mesurés sur un transfert du même disque, à deux secondes près.",
-    inst: [["b", "Banjo", "Cinq cordes, trois doigts. Earl Scruggs mène neuf tours sur treize.", "p:m-banjo", 0], ["v", "Violon", "On dit fiddle. Il tient ses notes, le banjo ne le peut pas.", "p:m-violoneux", 3], ["g", "Guitare", "Lester Flatt. Une basse, un accord, une basse, un accord.", "p:m-folk", 6], ["m", "Mandoline", "Un accord sec entre deux temps : elle remplace la caisse claire. Photo : une mandoline ancienne.", "p:m-mandoline", 4], ["c", "Contrebasse", "Elle donne le temps. Il n'y a pas de batterie.", "e:instruments/contrebasses", 6]], P: [
+    inst: [["b", "Banjo", "Cinq cordes, trois doigts. Earl Scruggs mène neuf tours sur treize.", "p:m-banjo", 0], ["v", "Violon", "On dit fiddle. Il tient ses notes, le banjo ne le peut pas.", "p:m-violoneux", 3], ["g", "Guitare", "Lester Flatt. Une basse, un accord, une basse, un accord.", "p:m-folk", 6], ["m", "Mandoline", "Un accord sec entre deux temps : elle remplace la caisse claire.", "p:m-mandoline", 4], ["c", "Contrebasse", "Elle donne le temps. Il n'y a pas de batterie.", "e:instruments/contrebasses", 6]], P: [
       ["Banjo", "Tours 1 à 3", [["a", "Tour 1", "Une cascade de notes égales. Tu n'entends pas des accords plaqués, mais des accords égrenés.", 0.9, "bgmc"], ["a", "Tour 2", "L'accord s'assombrit dès la troisième mesure : c'est l'accord mineur. Il revient à chaque tour, apprends à le guetter.", 12.5, "bgmc"], ["a", "Tour 3", "Toujours les huit mêmes mesures. Tape-les sur tes doigts.", 24.5, "bgmc"]]],
       ["Violon", "Tours 4 et 5", [["c", "Tour 4", "Le violon prend la place. Des notes tenues par l'archet, souvent deux cordes à la fois. Le banjo passe derrière.", 36.5, "vbgmc"], ["c", "Tour 5", "Le violon continue. Cherche l'accord sec de la mandoline, entre les temps.", 48.4, "vbgmc"]]],
       ["Banjo", "Tours 6 à 9", [["a", "Tour 6", "Comment sait-on que c'est à son tour ? Le violon s'arrête, le banjo passe devant.", 60.5, "bgmc"], ["a", "Tour 7", "Écoute la guitare et la contrebasse sous le banjo : une grave, un accord, une grave, un accord.", 72.5, "bgmc"], ["a", "Tour 8", "Cherche l'avant-dernière mesure du tour : c'est l'accord qui ramène au début.", 84.5, "bgmc"], ["a", "Tour 9", "Le banjo ne répète jamais tout à fait la même chose. Qu'a-t-il changé ?", 96.5, "bgmc"]]],
@@ -1433,6 +1433,10 @@ const EN_CRED = {
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/503833"
  ],
+ "caisse": [
+  "Bikinibomb, domaine public",
+  "https://commons.wikimedia.org/wiki/File:Snaresondrum.jpg"
+ ],
  "clap": [
   "Evan-Amos, CC BY-SA 3.0",
   "https://commons.wikimedia.org/wiki/File:Hands-Clapping.jpg"
@@ -1477,6 +1481,10 @@ const EN_CRED = {
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/504487"
  ],
+ "glockenspiel": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/500558"
+ ],
  "gong": [
   "Culturehistory, CC BY-SA 4.0",
   "https://commons.wikimedia.org/wiki/File:Gamelan_Jawa_Indonesia_Gong_Kempul.jpg"
@@ -1496,6 +1504,46 @@ const EN_CRED = {
  "guitarefolk": [
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/506864"
+ ],
+ "gwo-boula": [
+  "Otto Von Viani, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Groupe_Akiyo.jpg"
+ ],
+ "gwo-deux": [
+  "Otto Von Viani, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Groupe_Akiyo.jpg"
+ ],
+ "gwo-make": [
+  "Otto Von Viani, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Groupe_Akiyo.jpg"
+ ],
+ "gwo-ronde": [
+  "Otto Von Viani, CC BY-SA 4.0",
+  "https://commons.wikimedia.org/wiki/File:Groupe_Akiyo.jpg"
+ ],
+ "hab-basse": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
+ ],
+ "hab-bongo": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
+ ],
+ "hab-claves": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
+ ],
+ "hab-guitare": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
+ ],
+ "hab-tres": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
+ ],
+ "hab-voix": [
+  "Le Sexteto Habanero, auteur non indiqué, domaine public",
+  "https://commons.wikimedia.org/wiki/File:SextHabanero72.jpg"
  ],
  "hautbois": [
   "Metropolitan Museum of Art, New York, CC0",
@@ -1577,6 +1625,14 @@ const EN_CRED = {
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/504054"
  ],
+ "pie-violoncelle": [
+  "Auteur inconnu, 1912, domaine public",
+  "https://commons.wikimedia.org/wiki/File:Pierrot_lunaire_Ensemble_1912.jpg"
+ ],
+ "pie-zehme": [
+  "Auteur inconnu, 1912, domaine public",
+  "https://commons.wikimedia.org/wiki/File:Pierrot_lunaire_Ensemble_1912.jpg"
+ ],
  "platines": [
   "Baskoner, CC BY 3.0",
   "https://commons.wikimedia.org/wiki/File:Turntables_and_mixer.jpg"
@@ -1629,6 +1685,10 @@ const EN_CRED = {
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/501885"
  ],
+ "triangle": [
+  "Metropolitan Museum of Art, New York, CC0",
+  "https://www.metmuseum.org/art/collection/search/501603"
+ ],
  "trombone2": [
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/504686"
@@ -1657,7 +1717,8 @@ const EN_CRED = {
   "Metropolitan Museum of Art, New York, CC0",
   "https://www.metmuseum.org/art/collection/search/505461"
  ]
-};
+}
+;
 const EN_FOND = [["#D6FF00"], ["#FF5638"], ["#4658FF", "#F5F5E9"], ["#FFC400"], ["#F5F5E9"], ["#11110F", "#F5F5E9"]];
 const enInstr = p => { const L = EN_INSTR[p.id]; if (!L) return ""; const nom = k => (p.v.find(v => v[0] === k) || [, k])[1];
   return `<section class="ei" aria-label="Les instruments"><h2>Les instruments</h2><p class="ei-d">Une notion par instrument, et un repère pour le retrouver à l'oreille.</p><div data-n="${L.length}">${L.map(([n, im, notion, quoi, rep, k, lg], i) => { const f = EN_FOND[(i * (L.length === 6 ? 5 : 1) + (L.length > 5 && i > 3 && L.length !== 6 ? 1 : 0)) % 6], T = im[0] === "#", R = im[0] === "=", c = im.replace("=", "");
@@ -1665,10 +1726,10 @@ const enInstr = p => { const L = EN_INSTR[p.id]; if (!L) return ""; const nom = 
 /* Les fiches commandent la scène du haut : une seule écoute, un seul lecteur. Un second appui arrête. */
 /* Les mots d'une fiche sans photo : toujours entiers, à la plus grande taille qui tient dans la carte (Sébastien, 02/01/2027 : « attention aux superpositions, deux bidons, six bidons »). */
 function eiMots() {
-  document.querySelectorAll(".ei .ei-i p").forEach(p => { const B = [...p.children], col = B.length > 3 ? 2 : 1, W = (p.clientWidth - 10 * (col - 1)) / col, H = p.clientHeight / Math.ceil(B.length / col); if (!W) return;
+  document.querySelectorAll(".ei .ei-i p, .qj-i p").forEach(p => { const B = [...p.children], col = B.length > 3 ? 2 : 1, W = (p.clientWidth - 10 * (col - 1)) / col, H = p.clientHeight / Math.ceil(B.length / col); if (!W) return;
     B.forEach(b => { b.style.fontSize = "100px"; }); const large = Math.max(...B.map(b => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width; })); /* un accent ne touche jamais le mot du dessus */ const A = B.some((b, i) => i >= col && /[À-ÖÙ-Ý]/i.test(b.textContent)); B.forEach((b, i) => { b.style.paddingTop = A && i >= col ? ".15em" : ""; b.style.fontSize = Math.floor(Math.min(99 * W / large, H / (A ? 1.03 : .92), 190)) + "px"; }); });
 }
-addEventListener("resize", () => { if (document.querySelector(".ei .ei-i p")) eiMots(); });
+addEventListener("resize", () => { if (document.querySelector(".ei .ei-i p, .qj-i p")) eiMots(); });
 function brancherInstr(p) {
   eiMots(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(eiMots);
   const B = [...document.querySelectorAll("[data-ei]")], q = s => document.querySelector(s); if (!B.length) return;
@@ -2227,7 +2288,28 @@ const EX_NOTE = "Lance la musique. Chaque fois que tu reconnais un moment de la 
 const exReperes = p => p.P.flatMap(r => r[2].map(s => [r[0], ...s]));
 /* Un groupe minuté (outils/groupes_classiques.js) suit le disque : le moment en cours et les instruments s'allument. L'élève peut cacher les instants et les chercher. Ses relevés d'avant portaient sur d'autres moments : autre clé. */
 const exMinute = p => exReperes(p).every(r => typeof r[4] === "number"), exCle = id => id + (enGroupe(id).inst ? ":forme" : ""), exSec = x => x < 1.05 ? "1 seconde" : String(Math.round(x * 10) / 10).replace(".", ",") + " secondes";
-const exQui = p => p.inst ? `<section class="ex-qui" aria-label="Qui joue"><h2>Qui joue<small>${exMinute(p) ? "Un nom s'allume quand on l'entend. Touche-le : le disque va là où il se montre." : "Touche un nom : la forme montre où le guetter."}</small></h2><div data-n="${p.inst.length}">${p.inst.map(([k, nom, role, ph]) => `<button type="button" data-qui="${k}"${ph ? "" : ' class="sans"'}>${ph ? `<i style="background-image:url(${PH_AT(ph)})"></i>` : ""}<span><b>${enT(nom)}</b><small>${enT(role)}</small></span></button>`).join("")}</div></section>` : "";
+/* « Qui joue » : de vrais musiciens et de vrais instruments, découpés, sur un aplat (Sébastien, 02/01/2027 : « C'est pas la DA !! C'est austère »). Une image, ou #mots en très grand ; puis une légende courte.
+   Une légende ne nomme que ce qui est sûr. Les musiciens en photo ne sont pas toujours ceux du disque : la note le dit. */
+const EQ_IM = {
+  son: { v: ["hab-voix", "Cheo Jiménez"], s: ["hab-tres", "Carlos Godínez"], t: ["trompette"], g: ["hab-guitare", "Guillermo Castillo"], b: ["hab-basse", "Gerardo Martínez"], r: ["hab-claves|hab-bongo", "F. Neri, A. Gutiérrez"],
+    note: "En photo : le Sexteto Habanero, vers 1925, l'un des premiers grands groupes de son. Ce ne sont pas les musiciens du disque. La trompette entre dans le son vers 1927 : le sextuor devient un septuor." },
+  gwoka: { v: ["micro"], r: ["gwo-ronde|gwo-deux", "La ronde"], b: ["gwo-boula", "Tambour couché"], m: ["gwo-make", "Tambour debout"], note: "En photo : le groupe Akiyo dans une rue de Guadeloupe, en 2020. Ce ne sont pas les musiciens du disque." },
+  "hot-club": { v: ["violon"], r: ["guitarefolk|guitarefolk"], c: ["contrebasse"] },
+  tango: { b: ["bandoneon"], v: ["violon3"], p: ["piano"], c: ["contrebasse2"] },
+  samba: { v: ["micro"], g: ["guitare"], k: ["#4|CORDES"], p: ["pandeiro"], t: ["#UN|DEUX"] },
+  flamenco: { v: ["micro"], g: ["paco", "Paco de Lucía"], p: ["mains"], r: ["p:cafe-flamenco", "Séville, vers 1885"] },
+  bluegrass: { b: ["banjo2"], m: ["mandoline"], c: ["contrebasse2"] },
+  "pierrot-lunaire": { p: ["piccolo"], c: ["clarinette"], v: ["violon2"], o: ["pie-violoncelle", "Berlin, 1912"], k: ["piano"], x: ["pie-zehme", "Albertine Zehme"], note: "Albertine Zehme a commandé l'œuvre et l'a dite à la création, à Berlin, en 1912. Le violoncelliste vient de la même photo." },
+  percussions: { p: ["caisse"], b: ["muyu"], m: ["triangle"], r: ["maracas"], s: ["#OUUU"], h: ["glockenspiel", "Glockenspiel à clavier"] },
+  steelband: { t: ["#1|BIDON"], s: ["#2|BIDONS"], g: ["#2 À 4|BIDONS"], b: ["#12|BIDONS"], e: ["batterie", "Billie Davies"] } };
+const exQuiCase = (p, [k, nom, role, ph]) => { const [im, leg] = (EQ_IM[p.id] || {})[k] || [ph]; const mots = im && im[0] === "#", photo = im && /^[pje]:/.test(im);
+  return `<button type="button" data-qui="${k}"><span class="qj-i${photo ? " qj-ph" : ""}"${photo ? ` style="background-image:url(${PH_AT(im)})"` : ""}>${!im || photo ? "" : mots ? `<p aria-hidden="true">${im.slice(1).split("|").map(m => `<b>${m}</b>`).join("")}</p>` : im.split("|").map(c => `<img src="${EPH}instr/${c}.png" alt="" class="${/^(hab|gwo|pie)-|^(nance|paco|bandoneon|batterie)$/.test(c) ? "qui" : EQ_ANG[c] && !/\|/.test(im) ? "objet long" : "objet"}" style="--a:${/\|/.test(im) && EQ_ANG[c] ? 14 : EQ_ANG[c] || 0}deg;--b:${(EQ_ANG[c] || 0) * .78}deg">`).join("")}${leg ? `<em>${enT(leg)}</em>` : ""}</span><span class="qj-t"><b>${enT(nom)}</b><small>${enT(role)}</small></span></button>`; };
+const EQ_ANG = { violon: 62, violon2: -62, violon3: 62, contrebasse: 62, contrebasse2: -62, piccolo: 62, clarinette: -62, guitarefolk: 58, guitare: 58, banjo2: 62, mandoline: 58 }; /* les instruments tout en longueur se couchent en diagonale : plus grands, jamais coupés */
+/* Un auteur une seule fois, avec autant de liens que de photos. */
+const exQuiNote = p => { const E = EQ_IM[p.id] || {}, A = {}; p.inst.forEach(i => { const im = (E[i[0]] || [""])[0]; if (/^[a-z0-9-]+(\||$)/.test(im)) im.split("|").forEach(c => { const x = EN_CRED[c]; if (x) { const n = x[0].replace(/^User:/, ""); A[n] = A[n] || []; if (!A[n].includes(x[1])) A[n].push(x[1]); } }); });
+  const lien = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`, C = Object.keys(A).map(n => A[n].length === 1 ? lien(A[n][0], enT(n)) : `${enT(n)} (${A[n].map((u, k) => lien(u, k + 1)).join(", ")})`);
+  return E.note || C.length ? `${E.note ? `<p class="ex-rel qj-n">${enT(E.note)}</p>` : ""}${C.length ? `<p class="ex-rel qj-n qj-cr">Photos : ${C.join(" ; ")}.</p>` : ""}` : ""; };
+const exQui = p => p.inst ? `<section class="ex-qui" aria-label="Qui joue"><h2>Qui joue<small>${exMinute(p) ? "Un nom s'allume quand on l'entend. Touche-le : le disque va là où il se montre." : "Touche un nom : la forme montre où le guetter."}</small></h2><div data-n="${p.inst.length}">${p.inst.map(i => exQuiCase(p, i)).join("")}</div>${exQuiNote(p)}</section>` : "";
 const exLire = id => { try { return JSON.parse(localStorage.getItem("reperes:" + exCle(id))) || {}; } catch (_) { return {}; } }, exEcrire = (id, o) => { try { localStorage.setItem("reperes:" + exCle(id), JSON.stringify(o)); } catch (_) {} };
 function vueExterne(p) {
   let n = -1; const M = exMinute(p);
