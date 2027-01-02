@@ -4,7 +4,7 @@
 (() => {
   if (!window.IntersectionObserver || !window.MutationObserver) return;
   const Q = '[style*="background-image"]:not(.fond-vu):not(#bl-photo)', R = document.documentElement, s = document.createElement("style");
-  s.textContent = `.fonds-au-fil ${Q}{background-image:none!important}`; document.head.appendChild(s); R.classList.add("fonds-au-fil");
+  s.textContent = `.fonds-au-fil ${Q}{background-image:none!important;-webkit-mask-image:none!important;mask-image:none!important}`; document.head.appendChild(s); R.classList.add("fonds-au-fil");
   const vu = e => { e.classList.add("fond-vu"); io.unobserve(e); if (window.FORMES) FORMES.refaire(e); };   /* la silhouette détourée se pose quand sa photo est là */
   const io = new IntersectionObserver(L => L.forEach(x => {
     if (!x.isIntersecting) return; const e = x.target; vu(e);

@@ -52,12 +52,14 @@ window.ESPACE = (() => {
     /* « Toujours simplifier à fond les menus élèves pour ne pas les perdre » (29/12/2026) : une affiche, un bouton, puis les devoirs et l'évaluation en lignes. Le jeu de la semaine ouvre la page Jouer, il n'est plus ici.
        La semaine de l'évaluation : la photo de l'orchestre et les portes de la séance qui vient. */
     const ex = e.type === "evaluation", suite = ex ? n.calendrier.slice(i).find(x => x.seq) || e : e, ev = prochaineEval(k, i), seq = e.seq || (n.calendrier.slice(0, i).reverse().find(x => x.seq) || { seq: 1 }).seq;
-    const B = bandes(titre);
+    const B = bandes(titre), dateEv = ev ? `Semaine du ${jourMois(n.calendrier.find(x => x.semaine === ev.semaine).date)}` : "";
+    const RV = ex && lien === "#revision" && window.RENTREE ? RENTREE.menu({ titre: B, photo: "photos/orchestre", texte: "Tout ce qu'il faut réviser est au même endroit.", devoirs: c && c.devoirs, ev: ev && [dateEv, `#reviser-${k}`] }) : "", pied = `<p class="ea-pied"><a class="ea-mobile" href="#explore">Explorer tout le site</a><a href="#semaine-${i}">Toutes les semaines</a></p>`;
+    if (RV) return RV + PORTES.duJour(suite.seq, suite.num) + pied;
     let h = `<div class="ea-duo ea-une${B.length > 2 ? " trois" : ""}" style="--m:${Math.max(7, ...B.map(x => x.length))};--l:${B.length}"><section><div class="ea-heros" style="background-image:url(${img(ex ? "photos/orchestre" : `${k}-${seq}`)})"><h1 class="ea-t">${B.map(x => `<span>${insec(x)}</span>`).join(" ")}</h1></div>
       <div class="ea-corps"><p>${insec(s ? s.question : e.type === "evaluation" ? "Tout ce qu'il faut réviser est au même endroit." : "Une semaine pour réviser et pour rejouer.")}</p><a class="ea-gros" href="${lien}">${s ? "Commencer" : ex ? "Réviser" : "Y aller"}</a></div></section><section>`;
     if (c && c.devoirs) h += `<div class="ea-ligne"><b>Pour la prochaine fois</b><p>${insec(c.devoirs)}</p></div>`;
-    if (ev) h += `<a class="ea-ligne" href="#reviser-${k}"><b>Prochaine évaluation, semaine du ${jourMois(n.calendrier.find(x => x.semaine === ev.semaine).date)}</b><p>Voir ce qu'il faut savoir</p></a>`;
-    return h + `</section></div>` + PORTES.duJour(suite.seq, suite.num) + `<p class="ea-pied"><a class="ea-mobile" href="#explore">Explorer tout le site</a><a href="#semaine-${i}">Toutes les semaines</a></p>`;
+    if (ev) h += `<a class="ea-ligne" href="#reviser-${k}"><b>Prochaine évaluation, ${dateEv.replace("S", "s")}</b><p>Voir ce qu'il faut savoir</p></a>`;
+    return h + `</section></div>` + PORTES.duJour(suite.seq, suite.num) + pied;
   }
 
   /* ---------- Jouer : le mur des jeux. Tout est ouvert, tout est à un geste : le jeu de la semaine en grand, puis une photo par jeu ; les cinq familles servent de filtre. ---------- */

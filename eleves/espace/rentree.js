@@ -1,7 +1,7 @@
 /* L'accueil de révision de la rentrée (29/12/2026, demande de Sébastien : « il faut toutes les ressources pour réviser ça, c'est plutôt ça la page d'accueil dont ils ont besoin »).
    Une page (#revision), puis une page par étape (#revision-familles, #revision-timbres...). Les textes, les dates et les questions sont dans outils/revision.py.
    Les sons : de vrais musiciens (outils/banque_rentree.py), tous au même niveau. La progression reste sur l'appareil (clé « rentree ») ; aucun point, aucun jeu n'est touché. */
-window.RENTREE = (() => { let X = null; const x = () => X || (X = creer()); return { est: v => x().est(v), vue: v => x().vue(v), credits: () => X && X.credits ? X.credits() : [], brancher: v => x().brancher(v) };   /* les données (D) arrivent après ce fichier : tout se prépare au premier appel */
+window.RENTREE = (() => { let X = null; const x = () => X || (X = creer()); return { est: v => x().est(v), vue: v => x().vue(v), credits: () => X && X.credits ? X.credits() : [], brancher: v => x().brancher(v), menu: o => x().menu ? x().menu(o) : "" };   /* les données (D) arrivent après ce fichier : tout se prépare au premier appel */
 function creer() {
   const R = D.revision; if (!R || !R.instruments) return { est: () => false, vue: () => null, brancher() {} };
   const B = () => window.PBASE || "espace/", ph = f => `background-image:url(${B()}${f}.jpg)`, el = i => document.getElementById(i), $$ = (s, d) => [...(d || el("app")).querySelectorAll(s)];
@@ -46,12 +46,20 @@ function creer() {
 
   /* ---------- L'accueil ---------- */
   const liens = (L, t) => L && L.length ? `<nav class="rr-liens" aria-label="${esc(t || "Pour continuer")}"><h2>${t || "Pour continuer"}</h2>${L.map(([a, c]) => `<a href="${esc(cible(c))}"${c.startsWith("pdf:") ? ' target="_blank" rel="noopener"' : ""}><b>${insec(a)}</b>${c.startsWith("pdf:") ? "<small>PDF</small>" : ""}</a>`).join("")}</nav>` : "";
+  /* Où en est l'élève, et les deux mêmes boutons en haut et en bas du menu (Sébastien, 02/01/2027 : « étape suivante » visible en haut autant qu'en bas). */
+  const point = () => { const E = etapes(), n = E.filter(e => fait(e.cle)).length, s = E.find(e => !fait(e.cle) && !e.option) || E.find(e => !fait(e.cle)) || E[E.length - 1]; return { E, n, s, i: E.indexOf(s) }; };
+  const grand = (mot, cl) => { const { E, n, s, i } = point(); return `<div class="rr-go ${cl}"><a class="rr-gros" href="#revision-${s.cle}"><b>${n === E.length ? "Refaire l'interro" : n ? "Étape suivante" : mot}</b><small>${insec(`Étape ${i + 1} sur ${E.length} : ${s.titre}`)}</small></a></div>`; };
+  const mur = E => `<ol class="rr-etapes rr-n${E.length}">${E.map((e, i) => `<li><a href="#revision-${e.cle}" class="rr-af c-${AF(e.cle)[1]}${fait(e.cle) ? " rr-fait" : ""}"><span class="rr-n">${i + 1}</span>${fig(AF(e.cle)[0])}<span class="rr-txt"><b>${insec(e.titre)}</b><small>${insec(e.court)}</small>${e.option ? `<small class="rr-opt">${insec(e.option)}</small>` : ""}</span>${fait(e.cle) ? `<em>${e.cle === "test" ? `${lire().test} sur ${lire().sur}` : "Fait"}</em>` : ""}</a></li>`).join("")}</ol>`;
+  /* Le même menu, en grand, sur l'accueil de la semaine : les étapes y sont toutes, un geste suffit. */
+  /* « Très editorial brutalism pour inviter à réviser, tout ça en plus grand » (02/01/2027) : une seule affiche à la taille de l'écran, le mot d'une marge à l'autre, et la figure de l'étape qui vient passe par-dessus. */
+  const menu = o => { const { E, n, s, i } = point(); return `<div class="rr rr-accueil rr-menu ru"><a class="ru-une" href="#revision-${s.cle}"><span class="ru-haut"><i class="ru-photo" style="${ph(o.photo)}" aria-hidden="true"></i><h1>${o.titre.map(t => `<span>${insec(t)}</span>`).join(" ")}</h1></span><span class="ru-mot"><b>Réviser</b>${fig(AF(s.cle)[0])}</span><span class="ru-pas"><b>${i + 1}</b><span><small>${n && n < E.length ? "Étape suivante" : `Étape ${i + 1} sur ${E.length}`}</small><strong>${insec(s.titre)}</strong></span></span></a>
+    ${o.devoirs ? `<div class="ru-deux"><small>Pour la prochaine fois</small><p>${insec(o.devoirs)}</p></div>` : ""}<h2 class="ru-tout">${insec(o.texte)}</h2>${mur(E)}${grand("Commencer", "rr-bas1")}${o.ev ? `<a class="ru-ev" href="${o.ev[1]}"><small>Prochaine évaluation</small><b>${insec(o.ev[0])}</b><span>Voir ce qu'il faut savoir</span></a>` : ""}</div>`; };
   function accueil() {
-    const E = etapes(), n = E.filter(e => fait(e.cle)).length, s = E.find(e => !fait(e.cle) && !e.option) || E.find(e => !fait(e.cle)) || E[E.length - 1], P = R.papier.filter(p => pour(p[3])), V = N();
+    const E = etapes(), P = R.papier.filter(p => pour(p[3])), V = N();
     return `<div class="rr rr-accueil">${D.eleves ? "" : `<div class="rr-vues" role="group" aria-label="La page vue par">${Object.keys(R.niveaux).map(k => `<button type="button" data-vue="${k}" aria-pressed="${k === NIV()}">${k}</button>`).join("")}</div><p class="rr-prog"><b>${insec(V.prog[0])}</b> ${insec(V.prog[1])}</p>`}
       <header class="rr-une rr-une-${NIV()}"><i class="rr-fond" style="${ph(R.unes[NIV()][0])}" aria-hidden="true"></i><div class="rr-figs">${R.unes[NIV()][1].map(k => fig(k)).join("")}</div><p class="rr-quand"><b>${insec(R.eyebrow)}</b><span>${insec(R.date)}</span></p><h1>${V.titre.map(t => `<span>${insec(t)}</span>`).join(" ")}</h1></header>
-      <div class="rr-go"><div><p>${insec(V.chapeau)}</p><h2>Ce que je dois savoir faire</h2><ul class="rr-attendu">${V.attendu.map(t => `<li>${insec(t)}</li>`).join("")}</ul></div><a class="rr-gros" href="#revision-${s.cle}"><b>${n === E.length ? "Refaire l'interro blanche" : n ? "Continuer" : "Commencer"}</b><small>${insec(s.titre)}</small></a></div>
-      <ol class="rr-etapes rr-n${E.length}">${E.map((e, i) => `<li><a href="#revision-${e.cle}" class="rr-af c-${AF(e.cle)[1]}${fait(e.cle) ? " rr-fait" : ""}"><span class="rr-n">${i + 1}</span>${fig(AF(e.cle)[0])}<span class="rr-txt"><b>${insec(e.titre)}</b><small>${insec(e.court)}</small>${e.option ? `<small class="rr-opt">${insec(e.option)}</small>` : ""}</span>${fait(e.cle) ? `<em>${e.cle === "test" ? `${lire().test} sur ${lire().sur}` : "Fait"}</em>` : ""}</a></li>`).join("")}</ol>
+      <div class="rr-go"><div><p>${insec(V.chapeau)}</p><h2>Ce que je dois savoir faire</h2><ul class="rr-attendu">${V.attendu.map(t => `<li>${insec(t)}</li>`).join("")}</ul></div></div>${grand("Commencer", "rr-haut1")}
+      ${mur(E)}${grand("Commencer", "rr-bas1")}
       <section class="rr-papier"><h2>Sur papier</h2><div>${P.map(([t, s, f]) => `<a href="pdf/${esc(f)}" target="_blank" rel="noopener"><img src="${B()}figures/papier-${esc(f.slice(0, -4))}.jpg" alt="" loading="lazy" width="420" height="594"><b>${insec(t)}</b><small>${insec(s)}</small><em>PDF</em></a>`).join("")}</div></section>
       <p class="rr-pied"><a href="${D.eleves ? "#aujourdhui" : "#semaine"}">${D.eleves ? "Aller à mon accueil habituel" : "Retour à la semaine"}</a><a href="#son-test">Pas de son ? Tester le son</a></p></div>`;
   }
@@ -92,7 +100,7 @@ function creer() {
   };
   function etape(c) {
     const E = etapes(), i = E.findIndex(e => e.cle === c), e = E[i] || etapeDe(c), s = i >= 0 ? E[i + 1] : null;
-    return `<div class="rr rr-etape rr-e-${c}${/^(beethoven|vivaldi|familles)$/.test(c) ? " rr-defile" : ""}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
+    return `<div class="rr rr-etape rr-e-${c}${/^(beethoven|vivaldi|familles)$/.test(c) ? " rr-defile" : ""}"><header class="rr-tete c-${AF(c)[1]}"><span class="rr-geant" aria-hidden="true">${i >= 0 ? i + 1 : "+"}</span>${/^(familles|histoire)$/.test(c) ? `<i class="rr-fenetre" style="${ph(c === "histoire" ? "4e-1" : e.photo)}" aria-hidden="true"></i>` : ""}${fig(AF(c)[0])}<p>${i >= 0 ? `Étape ${i + 1} sur ${E.length}` : "En plus"}</p><h1><span>${insec(e.titre)}</span></h1></header><nav class="rr-pas${i > 0 ? "" : " seul"}" aria-label="Étapes">${i > 0 ? `<a class="rr-avant" href="#revision-${E[i - 1].cle}"><small>Étape ${i}</small><b>${insec(E[i - 1].titre)}</b></a>` : ""}${s ? `<a class="rr-apres c-${AF(s.cle)[1]}" data-lu="${c}" href="#revision-${s.cle}"><small>Étape suivante</small><b>${insec(s.titre)}</b></a>` : `<a class="rr-apres" href="#revision"><small>La révision</small><b>Toutes les étapes</b></a>`}</nav><p class="rr-chapeau">${insec(e.chapeau)}</p>${VUES[c](e)}${liens(e.liens)}
       <nav class="rr-suite" aria-label="La suite de la révision">${s ? `<a class="rr-gros c-${AF(s.cle)[1]}" data-fait="${c}" href="#revision-${s.cle}">${fig(AF(s.cle)[0])}<b>Étape suivante</b><small>${insec(s.titre)}</small></a>` : ""}<a class="rr-tout" href="#revision"${c === "test" ? "" : ` data-fait="${c}"`}>Toutes les étapes</a><ol class="rr-fil">${E.map((x, k) => `<li><a class="c-${AF(x.cle)[1]}" href="#revision-${x.cle}"${x.cle === c ? ' aria-current="page"' : c === "test" ? "" : ` data-fait="${c}"`}><b>${k + 1}</b>${fig(AF(x.cle)[0])}<span>${insec(x.titre)}</span>${fait(x.cle) && x.cle !== c ? "<em>Fait</em>" : ""}</a></li>`).join("")}</ol></nav></div>`;
   }
 
@@ -225,11 +233,12 @@ function creer() {
   function brancher(v) {
     if (!est(v) || !document.querySelector("#app .rr")) return; LECTURES.push(() => { const j = JOUE; JOUE = null; if (j) clearTimeout(j.t); }); lier();
     $$(".rr h2").forEach(h => { if (!h.closest(".rr-liens, .rr-ages, .rr-go, .rr-papier, .rr-mystere") && !h.matches(".rr-question")) { h.classList.add("rr-h"); h.innerHTML = `<span>${h.innerHTML}</span>`; } });   /* le bandeau noir épouse chaque ligne */
+    { let loin = 0; const h = el("app"), voir = () => { if (!h.querySelector("[data-lu]")) { removeEventListener("scroll", voir); return; } loin = Math.max(loin, (scrollY + innerHeight) / document.documentElement.scrollHeight); }; addEventListener("scroll", voir, { passive: true }); $$("[data-lu]").forEach(a => a.addEventListener("click", () => { if (loin > .8) noter({ [a.dataset.lu]: 1 }); })); }   /* le bouton du haut ne marque l'étape faite que si la page a été parcourue */
     $$("[data-fait]").forEach(a => a.addEventListener("click", () => noter({ [a.dataset.fait]: 1 }))); $$("[data-vue]").forEach(b => b.onclick = () => { set("rentree-vue", b.dataset.vue); rendre(); });
     const c = v.slice(9); if (JOUER[c]) JOUER[c]();
   }
   /* les crédits des figures, avec ceux des photos de la page */
   const credits = () => [...new Set($$("#app [data-fig]", document).map(i => i.dataset.fig))].map(k => [FG[k][1], FG[k][2], FG[k][3]]);
-  return { est, credits, vue: v => est(v) ? () => v === "revision" ? accueil() : etape(v.slice(9)) : null, brancher };
+  return { est, credits, menu, vue: v => est(v) ? () => v === "revision" ? accueil() : etape(v.slice(9)) : null, brancher };
 }
 })();
