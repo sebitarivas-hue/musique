@@ -3,10 +3,10 @@
 // d'une fois et la boucle utilisent le même calcul. 2) `Boucle` : la boucle en direct. Chaque section a son tampon d'une durée égale à la cadence,
 // joué en boucle ; une modification (section ajoutée ou retirée, pizzicato, roulement, nuance, tempo, cadence…) refait le rendu et se met en place
 // au tour suivant, au même instant pour toutes les sections : la boucle ne s'arrête pas et ne se décale pas.
-import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=5738d2c46d";
-import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=5738d2c46d";
-import { voicerCadence } from "./cadences.js?v=5738d2c46d";
-import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=5738d2c46d";
+import { ROULEMENTS, ROULEMENTS_RECONSTITUES } from "./donnees.js?v=04eb9e37f6";
+import { appliquerNuance, evenementsMotif, arpege } from "./expression.js?v=04eb9e37f6";
+import { voicerCadence } from "./cadences.js?v=04eb9e37f6";
+import { contexte, rendreMelodie, sommer, placer, equilibrer, reverberation, filtrerLr } from "./audio.js?v=04eb9e37f6";
 
 // Un roulement : des coups rapprochés (13 par seconde), aux nuances qui varient sans hasard, de t0 à t0 + duree.
 export const NUANCES_ROUL = [0.62, 0.55, 0.68, 0.58, 0.72, 0.6, 0.66, 0.57];
